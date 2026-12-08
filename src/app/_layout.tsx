@@ -1,35 +1,44 @@
 import { useFonts } from "expo-font";
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
+import * as SystemUI from "expo-system-ui";
 import { useCallback, useState } from "react";
-import { StyleSheet, useColorScheme } from "react-native";
+import { StyleSheet, useColorScheme, View } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
 import { TEXT_FONTS } from "@/design-system";
-import { AuthProvider, useAuth } from "@/features/auth/auth-context";
+import { AuthProvider, useAuth } from "@/context/auth-context";
+import { InboxProvider } from "@/context/inbox-context";
 import {
   OnboardingProvider,
   useOnboarding,
-} from "@/features/onboarding/onboarding-context";
+} from "@/context/onboarding-context";
 import { NotificationIntroSheet } from "@/features/notifications/components/notification-intro-sheet";
-import { PushNotificationsProvider } from "@/features/notifications/push-notifications-context";
+import { PushNotificationsProvider } from "@/context/push-notifications-context";
 import { useNotificationDeepLinks } from "@/features/notifications/use-notification-deep-links";
 import { BrandSplash } from "@/features/splash/brand-splash";
 
 // Keep the native splash visible until fonts and the onboarding state are ready.
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({ fade: true, duration: 250 });
+// Root background = splash navy until the brand splash is gone: whatever shows between the native
+// splash and the first JS frame is navy, never black (dark mode) or white. (app.json sets the same
+// color natively for new builds.)
+const SPLASH_NAVY = "#0A1F3C";
+void SystemUI.setBackgroundColorAsync(SPLASH_NAVY).catch(() => undefined);
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts(TEXT_FONTS);
 
   return (
-    <GestureHandlerRootView style={styles.root}>
+    <GestureHandlerRootView style={[styles.root, { backgroundColor: SPLASH_NAVY }]}>
       <OnboardingProvider>
         <AuthProvider>
-          <PushNotificationsProvider>
-            <RootNavigator fontsReady={fontsLoaded || !!fontError} />
-          </PushNotificationsProvider>
+          <InboxProvider>
+            <PushNotificationsProvider>
+              <RootNavigator fontsReady={fontsLoaded || !!fontError} />
+            </PushNotificationsProvider>
+          </InboxProvider>
         </AuthProvider>
       </OnboardingProvider>
     </GestureHandlerRootView>
@@ -41,15 +50,20 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const { status } = useOnboarding();
   const auth = useAuth();
   const [showSplash, setShowSplash] = useState(true);
-  const hideSplash = useCallback(() => setShowSplash(false), []);
+  const hideSplash = useCallback(() => {
+    setShowSplash(false);
+    void SystemUI.setBackgroundColorAsync("#FFFFFF").catch(() => undefined);
+  }, []);
 
   const ready = fontsReady && status !== "loading" && auth.status !== "loading";
   const onboarded = status === "completed";
   const inApp = auth.status === "guest" || auth.status === "authenticated";
-  // Notification taps open their screen once the app (not the auth / onboarding flow) is shown.
-  useNotificationDeepLinks(ready && onboarded && inApp);
+  // Push taps open their notification once the session is restored and signed in (a tap made
+  // while signed out stays pending until login).
+  useNotificationDeepLinks(ready && onboarded && auth.status === "authenticated");
 
-  if (!ready) return null;
+  // Not ready yet: the native splash (navy) is still on screen.
+  if (!ready) return <View style={[styles.root, { backgroundColor: SPLASH_NAVY }]} />;
 
   return (
     <ThemeProvider value={colorScheme === "dark" ? DarkTheme : DefaultTheme}>
@@ -58,14 +72,26 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Protected guard={onboarded && inApp}>
           <Stack.Screen name="(tabs)" />
         </Stack.Protected>
+        {/* Notification inbox / push deep-link target: signed-in users only. */}
+        <Stack.Protected guard={onboarded && auth.status === "authenticated"}>
+          <Stack.Screen name="notifications" options={{ animation: "slide_from_left" }} />
+        </Stack.Protected>
         <Stack.Protected guard={onboarded && auth.status === "signedOut"}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
         <Stack.Protected guard={status === "pending"}>
           <Stack.Screen name="onboarding" />
         </Stack.Protected>
-        {/* Terms of Use / Privacy Policy: always reachable (no guard), pushed over the current screen. */}
-        <Stack.Screen name="legal" options={{ animation: "slide_from_left" }} />
+        {/*
+          Terms of Use / Privacy Policy: reachable from every screen after onboarding (auth screens,
+          guest or signed in), pushed over the current screen. Guarded by onboarding so that on a first
+          launch "/" (whose tabs are protected) resolves to the onboarding screen, never to a legal page.
+        */}
+        <Stack.Protected guard={onboarded}>
+          <Stack.Screen name="legal" options={{ animation: "slide_from_left" }} />
+          {/* Opened from Register: a native modal over the form, which stays mounted (state kept). */}
+          <Stack.Screen name="legal-modal" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
+        </Stack.Protected>
       </Stack>
 
       {/* Push intro: after login (case A) or guest entry (case B), never over the splash. */}

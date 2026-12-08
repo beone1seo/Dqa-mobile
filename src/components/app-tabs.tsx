@@ -1,32 +1,29 @@
-import { NativeTabs } from 'expo-router/native-tabs';
-import { useColorScheme } from 'react-native';
+import { TabSlot, Tabs } from 'expo-router/ui';
+import { StyleSheet } from 'react-native';
 
-import { Colors } from '@/constants/theme';
+import { FloatingTabBar, type FloatingTab } from '@/components/navigation/floating-tab-bar';
 
+/** The app's existing tab destinations (src/app/(tabs)). */
+const TABS: readonly FloatingTab[] = [
+  { name: 'index', href: '/', label: 'الرئيسية', icon: 'home' },
+  { name: 'explore', href: '/explore', label: 'استكشف', icon: 'explore' },
+];
+
+/**
+ * Main tabs: the screens fill the whole window and the floating bar is drawn over them, so content
+ * scrolls underneath it (screens pad their end with useFloatingTabBarInset). One implementation for
+ * iOS, Android and web, on Expo Router's headless tabs.
+ */
 export default function AppTabs() {
-  const scheme = useColorScheme();
-  const colors = Colors[scheme === 'dark' ? 'dark' : 'light'];
-
   return (
-    <NativeTabs
-      backgroundColor={colors.background}
-      indicatorColor={colors.backgroundElement}
-      labelStyle={{ selected: { color: colors.text } }}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
-
-      <NativeTabs.Trigger name="explore">
-        <NativeTabs.Trigger.Label>Explore</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
-        />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <Tabs style={styles.root}>
+      <TabSlot style={styles.slot} />
+      <FloatingTabBar tabs={TABS} />
+    </Tabs>
   );
 }
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  slot: { flex: 1 },
+});

@@ -3,13 +3,14 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 /**
  * Local push settings (no personal data):
  *  - installation id: random id of this app install, so a rotated token replaces the old one,
- *  - preference: 'enabled' (the user tapped "Enable") | 'dismissed' ("Not now").
+ *  - preference: 'enabled' (the user tapped "Enable") | 'disabled' (turned off in the notification
+ *    settings) | 'dismissed' ("Not now").
  *    null means the intro has never been answered, the only state in which it is shown.
  */
 const INSTALLATION_KEY = 'dqa.push.installation.v1';
 const PREFERENCE_KEY = 'dqa.push.preference.v1';
 
-export type PushPreference = 'enabled' | 'dismissed';
+export type PushPreference = 'enabled' | 'disabled' | 'dismissed';
 
 function randomId(): string {
   const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
@@ -31,7 +32,7 @@ export async function readInstallationId(): Promise<string> {
 export async function readPushPreference(): Promise<PushPreference | null> {
   try {
     const value = await AsyncStorage.getItem(PREFERENCE_KEY);
-    return value === 'enabled' || value === 'dismissed' ? value : null;
+    return value === 'enabled' || value === 'disabled' || value === 'dismissed' ? value : null;
   } catch {
     return null;
   }

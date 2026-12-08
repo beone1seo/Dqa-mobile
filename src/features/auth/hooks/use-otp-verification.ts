@@ -2,7 +2,7 @@ import { useState } from 'react';
 
 import { useAsyncTask } from '@/hooks/use-async-task';
 
-import type { OtpTimers } from '../auth-api';
+import type { OtpTimers } from '@/api/auth';
 import { retryAfterSeconds, splitApiError } from '../form-errors';
 import { useCountdown } from '../use-countdown';
 import { OTP_LENGTH } from '../validation';

@@ -8,14 +8,16 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Collapsible } from '@/components/ui/collapsible';
 import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useFloatingTabBarInset } from '@/components/navigation/floating-tab-bar';
+import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function TabTwoScreen() {
   const safeAreaInsets = useSafeAreaInsets();
+  // Room for the floating tab bar, so the last item can scroll above it.
   const insets = {
     ...safeAreaInsets,
-    bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
+    bottom: useFloatingTabBarInset(),
   };
   const theme = useTheme();
 
@@ -28,7 +30,7 @@ export default function TabTwoScreen() {
     },
     web: {
       paddingTop: Spacing.six,
-      paddingBottom: Spacing.four,
+      paddingBottom: insets.bottom,
     },
   });
 

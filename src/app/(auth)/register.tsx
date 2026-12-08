@@ -17,6 +17,7 @@ export default function RegisterScreen() {
   return (
     <AuthScreenLayout
       hero="register"
+      legalPresentation="modal"
       heroCaption="دقة للحلول المالية والمراجعة"
       title="انضم إلى DQA"
       subtitle="أنشئ حسابك وابدأ رحلتك نحو إدارة مالية أكثر دقة واحترافية."
@@ -54,11 +55,11 @@ export default function RegisterScreen() {
       </FormPasswordInput>
       <FormPasswordInput label="تأكيد كلمة المرور" icon="verified_user" placeholder="••••••••" autoComplete="new-password" {...field('confirmPassword')} />
 
-      {/* Required, unchecked by default. The documents open over this screen, so nothing typed is lost. */}
+      {/* Required, unchecked by default. The documents open in a native modal over this screen, so nothing typed is lost. */}
       <FormCheckbox accessibilityLabel="أوافق على شروط الاستخدام وسياسة الخصوصية" {...field('legalConsent')}>
-        أوافق على <LegalTextLink id="terms" label="شروط الاستخدام" />
+        أوافق على <LegalTextLink id="terms" label="شروط الاستخدام" presentation="modal" />
         {' و'}
-        <LegalTextLink id="privacy" label="سياسة الخصوصية" />
+        <LegalTextLink id="privacy" label="سياسة الخصوصية" presentation="modal" />
       </FormCheckbox>
 
       <FormAlert message={formError} />

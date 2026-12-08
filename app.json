@@ -7,6 +7,7 @@
     "icon": "./assets/images/icon.png",
     "scheme": "dqa",
     "userInterfaceStyle": "automatic",
+    "backgroundColor": "#0A1F3C",
     "ios": {
       "icon": "./assets/expo.icon"
     },
@@ -30,8 +31,8 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#0A1F3C",
-          "image": "./assets/images/brand/dqa-symbol-white-orange.png",
-          "imageWidth": 79
+          "image": "./assets/images/splash/native-splash-blank.png",
+          "imageWidth": 64
         }
       ],
       "expo-status-bar",

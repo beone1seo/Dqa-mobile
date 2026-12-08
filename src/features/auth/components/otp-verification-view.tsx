@@ -8,7 +8,7 @@ import { Icon } from '@/components/ui/icon';
 import { OtpInput } from '@/components/ui/otp-input';
 import { colors } from '@/design-system';
 
-import type { OtpTimers } from '../auth-api';
+import type { OtpTimers } from '@/api/auth';
 import { useOtpVerification } from '../hooks/use-otp-verification';
 import { formatSeconds } from '../use-countdown';
 import { OTP_LENGTH } from '../validation';

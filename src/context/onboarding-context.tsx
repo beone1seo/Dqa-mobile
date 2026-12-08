@@ -1,6 +1,6 @@
 import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { readOnboardingCompleted, writeOnboardingCompleted } from './onboarding-storage';
+import { readOnboardingCompleted, writeOnboardingCompleted } from '@/features/onboarding/onboarding-storage';
 
 export type OnboardingStatus = 'loading' | 'pending' | 'completed';
 

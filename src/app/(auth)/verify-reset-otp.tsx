@@ -1,6 +1,6 @@
 import { Redirect, router } from 'expo-router';
 
-import { useAuth } from '@/features/auth/auth-context';
+import { useAuth } from '@/context/auth-context';
 import { InlineLink } from '@/features/auth/components/auth-bits';
 import { OtpVerificationView } from '@/features/auth/components/otp-verification-view';
 

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { BackHandler } from 'react-native';
 
 import { OnboardingView } from '@/features/onboarding/components/onboarding-view';
-import { useOnboarding } from '@/features/onboarding/onboarding-context';
+import { useOnboarding } from '@/context/onboarding-context';
 import { ONBOARDING_SLIDES } from '@/features/onboarding/onboarding-slides';
 
 /**

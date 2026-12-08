@@ -4,10 +4,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
+import { DirectionView } from '@/components/ui/direction-view';
 import { Icon } from '@/components/ui/icon';
 import { colors, radius, spacing } from '@/design-system';
 
-import { usePushNotifications } from '../push-notifications-context';
+import { usePushNotifications } from '@/context/push-notifications-context';
 
 /** Lets the screen behind settle (navigation from login / guest entry) before the sheet slides in. */
 const SHOW_DELAY_MS = 700;
@@ -33,7 +34,7 @@ export function NotificationIntroSheet({ allowed }: { allowed: boolean }) {
     <Modal visible={visible && wanted} transparent animationType="slide" statusBarTranslucent onRequestClose={dismiss}>
       <View style={styles.backdrop}>
         <Pressable style={StyleSheet.absoluteFill} accessibilityLabel="إغلاق" onPress={busy ? undefined : dismiss} />
-        <View style={[styles.sheet, { paddingBottom: spacing.xl + insets.bottom }]} accessibilityViewIsModal>
+        <DirectionView direction="rtl" style={[styles.sheet, { paddingBottom: spacing.xl + insets.bottom }]} accessibilityViewIsModal>
           <View style={styles.handle} />
           <View style={styles.iconWrap}>
             <Icon name="notifications" size={30} color="accent" />
@@ -48,7 +49,7 @@ export function NotificationIntroSheet({ allowed }: { allowed: boolean }) {
             <Button label="تفعيل الإشعارات" variant="strong" loading={busy} onPress={() => void enable()} />
             <Button label="ليس الآن" variant="secondary" disabled={busy} onPress={dismiss} />
           </View>
-        </View>
+        </DirectionView>
       </View>
     </Modal>
   );
@@ -61,7 +62,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(8, 26, 51, 0.45)',
   },
   sheet: {
-    direction: 'rtl',
     backgroundColor: colors.background,
     borderTopLeftRadius: radius.lg + 8,
     borderTopRightRadius: radius.lg + 8,

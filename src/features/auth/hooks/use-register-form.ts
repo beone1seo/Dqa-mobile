@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 
 import { legalConsentBody } from '@/features/legal/legal';
 
-import type { RegisterBody } from '../auth-api';
-import { useAuth } from '../auth-context';
+import type { RegisterBody } from '@/api/auth';
+import { useAuth } from '@/context/auth-context';
 import { registerSchema, type RegisterValues } from '../schemas';
 import { normalizeEmail, normalizeName, type AnnualTransactionVolume } from '../validation';
 import { useAuthForm } from './use-auth-form';

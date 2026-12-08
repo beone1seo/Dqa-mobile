@@ -2,10 +2,10 @@ import { createContext, use, useCallback, useEffect, useMemo, useRef, useState, 
 
 import { isApiClientError, setAuthTokenProvider, setSessionRefresher, setUnauthorizedHandler } from '@/api';
 
-import { authApi, type OtpTimers, type RegisterBody, type SessionPayload, type User, type VerificationTicket } from './auth-api';
-import { readGuestMode, writeGuestMode } from './guest-storage';
-import { tokenStorage } from './token-storage';
-import { normalizeEmail } from './validation';
+import { authApi, type OtpTimers, type RegisterBody, type SessionPayload, type User, type VerificationTicket } from '@/api/auth';
+import { readGuestMode, writeGuestMode } from '@/features/auth/guest-storage';
+import { tokenStorage } from '@/features/auth/token-storage';
+import { normalizeEmail } from '@/features/auth/validation';
 
 /**
  * Session states:
@@ -49,6 +49,10 @@ type AuthContextValue = {
   verifyRecoveryOtp: (otp: string) => Promise<void>;
   resetPassword: (newPassword: string, confirmNewPassword: string) => Promise<void>;
   endRecovery: () => void;
+
+  /** True right after a successful registration (email verified): Home shows the welcome toast once. */
+  welcomePending: boolean;
+  consumeWelcome: () => void;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -58,6 +62,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [verification, setVerification] = useState<PendingVerification | null>(null);
   const [recovery, setRecovery] = useState<RecoveryState | null>(null);
+  /** Memory only: never shown again after it was displayed, on a relaunch or for another session. */
+  const [welcomePending, setWelcomePending] = useState(false);
   const statusRef = useRef(status);
   useEffect(() => {
     statusRef.current = status;
@@ -160,6 +166,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (otp: string) => {
       if (!verification) throw new Error('No pending verification');
       await applySession(await authApi.verifyEmail(verification.verificationToken, otp));
+      setWelcomePending(true);
     },
     [verification, applySession],
   );
@@ -186,6 +193,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       /* the local session is cleared regardless */
     }
     await writeGuestMode(false);
+    setWelcomePending(false);
     await clearSession('signedOut');
   }, [clearSession]);
 
@@ -231,6 +239,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   const endRecovery = useCallback(() => setRecovery(null), []);
+  const consumeWelcome = useCallback(() => setWelcomePending(false), []);
 
   const value = useMemo<AuthContextValue>(
     () => ({
@@ -250,8 +259,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       verifyRecoveryOtp,
       resetPassword,
       endRecovery,
+      welcomePending,
+      consumeWelcome,
     }),
-    [status, user, verification, recovery, login, register, verifyEmail, resendVerification, cancelVerification, continueAsGuest, logout, startRecovery, resendRecovery, verifyRecoveryOtp, resetPassword, endRecovery],
+    [welcomePending, consumeWelcome, status, user, verification, recovery, login, register, verifyEmail, resendVerification, cancelVerification, continueAsGuest, logout, startRecovery, resendRecovery, verifyRecoveryOtp, resetPassword, endRecovery],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

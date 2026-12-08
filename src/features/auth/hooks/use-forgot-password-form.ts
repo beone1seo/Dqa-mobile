@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 
-import { useAuth } from '../auth-context';
+import { useAuth } from '@/context/auth-context';
 import { forgotPasswordSchema, type ForgotPasswordValues } from '../schemas';
 import { useAuthForm } from './use-auth-form';
 

@@ -1,0 +1,193 @@
+import { createContext, use, useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { AppState, Linking, Platform } from 'react-native';
+
+import { isApiClientError } from '@/api';
+import { notificationsApi } from '@/api/notifications';
+import { useAuth } from '@/context/auth-context';
+import { useInbox } from '@/context/inbox-context';
+import {
+  getPushToken,
+  onPushTokenChange,
+  PUSH_PLATFORM,
+  pushUnavailableReason,
+  readPermission,
+  requestPermission,
+  type PushPermission,
+} from '@/features/notifications/push-registration';
+import { readInstallationId, readPushPreference, writePushPreference, type PushPreference } from '@/features/notifications/push-storage';
+
+export type PushNotice = { tone: 'info' | 'error'; text: string } | null;
+
+type PushContextValue = {
+  permission: PushPermission | null;
+  /** True when the intro should be offered: in the app, never answered, OS prompt still possible. */
+  shouldPrompt: boolean;
+  /**
+   * Notifications really reach this device: OS permission granted, turned on here, and (signed in)
+   * the account preference on. Never true when the OS denied the permission.
+   */
+  enabled: boolean;
+  /** Signed in and push turned off for the account (possibly from the website). */
+  accountOff: boolean;
+  /** Push cannot work in this build (Expo Go, web, no EAS project id). */
+  unavailable: boolean;
+  busy: boolean;
+  notice: PushNotice;
+  enable: () => Promise<void>;
+  disable: () => Promise<void>;
+  dismiss: () => void;
+  /** Opens the app's page in the system settings (to allow notifications after a denial). */
+  openSystemSettings: () => void;
+};
+
+const PushContext = createContext<PushContextValue | null>(null);
+
+/** Registers the Expo token for the current session: the user when signed in, otherwise as a guest. */
+async function registerToken(): Promise<void> {
+  const token = await getPushToken();
+  if (!token) return;
+  await notificationsApi.registerExpoToken({ installationId: await readInstallationId(), platform: PUSH_PLATFORM, token });
+}
+
+/** Removes this device's token from the server (it stops receiving push). */
+async function unregisterToken(): Promise<void> {
+  const token = await getPushToken().catch(() => null);
+  if (!token) return;
+  await notificationsApi.removeExpoToken({ installationId: await readInstallationId(), token });
+}
+
+const DENIED_TEXT = 'إذن الإشعارات مرفوض من إعدادات الجهاز. افتح الإعدادات واسمح بالإشعارات لتطبيق دقة، ثم ارجع وفعّلها.';
+
+/**
+ * Push notifications on mobile.
+ *
+ *  - The OS dialog is only shown after the user explicitly chooses to enable notifications (intro
+ *    sheet or the notification panel's "تفعيل الإشعارات").
+ *  - Signed in, the choice is also the account's preference on the server (shared with the
+ *    website): "غلق الإشعارات" stops push on every device of the account; the in-app inbox keeps
+ *    working. Guests only control this device.
+ *  - With permission granted and the device turned on, the token is (re-)registered on every
+ *    session change (moving it between the user and guest scopes) and whenever the OS rotates it.
+ */
+export function PushNotificationsProvider({ children }: { children: ReactNode }) {
+  const { status } = useAuth();
+  const inbox = useInbox();
+  const signedIn = status === 'authenticated';
+  const [permission, setPermission] = useState<PushPermission | null>(null);
+  const [preference, setPreference] = useState<PushPreference | null | undefined>(undefined);
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState<PushNotice>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void Promise.all([readPermission(), readPushPreference()]).then(([current, stored]) => {
+      if (cancelled) return;
+      setPermission(current);
+      setPreference(stored);
+    });
+    // The user may change the permission in the system settings while the app is in background.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') void readPermission().then((current) => !cancelled && setPermission(current));
+    });
+    return () => {
+      cancelled = true;
+      subscription.remove();
+    };
+  }, []);
+
+  const inApp = status === 'guest' || signedIn;
+  const deviceOn = permission === 'granted' && preference === 'enabled';
+  const registering = deviceOn && status !== 'loading';
+
+  useEffect(() => {
+    if (!registering) return;
+    const sync = () =>
+      registerToken().catch((error: unknown) => {
+        // Never logs the token itself; retried on the next session change or launch.
+        if (__DEV__) console.warn('[push] token registration failed:', (error as Error)?.message);
+      });
+    void sync();
+    return onPushTokenChange(() => void sync());
+  }, [registering, status]);
+
+  const enable = useCallback(async () => {
+    setBusy(true);
+    setNotice(null);
+    try {
+      const result = await requestPermission();
+      setPermission(result);
+      if (result !== 'granted') {
+        if (preference === null) {
+          await writePushPreference('dismissed');
+          setPreference('dismissed');
+        }
+        setNotice({ tone: 'error', text: DENIED_TEXT });
+        return;
+      }
+      // Account preference first: if it cannot be saved, the device is not reported as enabled.
+      if (signedIn) await inbox.setPushPreference(true);
+      await writePushPreference('enabled');
+      setPreference('enabled');
+      await registerToken().catch(() => undefined);
+      setNotice({
+        tone: 'info',
+        text: pushUnavailableReason() ? 'تم حفظ الإعداد، لكن الإشعارات الخارجية غير متاحة في هذه النسخة من التطبيق.' : 'تم تفعيل الإشعارات',
+      });
+    } catch (error) {
+      setNotice({ tone: 'error', text: isApiClientError(error) && error.kind === 'http' ? error.message : 'تعذر تفعيل الإشعارات، حاول مرة أخرى' });
+    } finally {
+      setBusy(false);
+    }
+  }, [preference, signedIn, inbox]);
+
+  const disable = useCallback(async () => {
+    setBusy(true);
+    setNotice(null);
+    try {
+      if (signedIn) await inbox.setPushPreference(false);
+      await unregisterToken().catch(() => undefined);
+      await writePushPreference('disabled');
+      setPreference('disabled');
+      setNotice({ tone: 'info', text: 'تم غلق الإشعارات. هتفضل الإشعارات تظهر داخل التطبيق.' });
+    } catch (error) {
+      setNotice({ tone: 'error', text: isApiClientError(error) && error.kind === 'http' ? error.message : 'تعذر غلق الإشعارات، حاول مرة أخرى' });
+    } finally {
+      setBusy(false);
+    }
+  }, [signedIn, inbox]);
+
+  const dismiss = useCallback(() => {
+    void writePushPreference('dismissed');
+    setPreference('dismissed');
+  }, []);
+
+  const openSystemSettings = useCallback(() => {
+    if (Platform.OS !== 'web') void Linking.openSettings().catch(() => undefined);
+  }, []);
+
+  const accountOff = signedIn && inbox.pushEnabled === false;
+  const value = useMemo<PushContextValue>(
+    () => ({
+      permission,
+      shouldPrompt: inApp && pushUnavailableReason() !== 'web' && permission === 'undetermined' && preference === null,
+      enabled: deviceOn && !accountOff,
+      accountOff,
+      unavailable: pushUnavailableReason() !== null,
+      busy,
+      notice,
+      enable,
+      disable,
+      dismiss,
+      openSystemSettings,
+    }),
+    [permission, inApp, preference, deviceOn, accountOff, busy, notice, enable, disable, dismiss, openSystemSettings],
+  );
+
+  return <PushContext value={value}>{children}</PushContext>;
+}
+
+export function usePushNotifications(): PushContextValue {
+  const value = use(PushContext);
+  if (!value) throw new Error('usePushNotifications must be used inside <PushNotificationsProvider>');
+  return value;
+}

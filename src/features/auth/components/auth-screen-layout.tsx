@@ -9,6 +9,7 @@ import { BrandLockup } from '@/components/ui/brand-logo';
 import { DirectionView } from '@/components/ui/direction-view';
 import { colors, spacing } from '@/design-system';
 import { LegalLinks } from '@/features/legal/components/legal-links';
+import type { LegalPresentation } from '@/features/legal/legal';
 
 export const AUTH_HEROES = {
   login: require('@/assets/images/auth/auth-login-hero.webp'),
@@ -30,13 +31,15 @@ export type AuthScreenLayoutProps = {
   children: ReactNode;
   /** Pinned to the bottom of the card (e.g. "ليس لديك حساب؟ إنشاء حساب جديد"). */
   footer?: ReactNode;
+  /** How the footer's legal links open: 'modal' on Register (the form stays mounted), else 'page'. */
+  legalPresentation?: LegalPresentation;
 };
 
 /**
  * Shared frame of the authentication screens (design screens 6-9): navy illustration hero with
  * the white DQA lockup, overlapped by a white card with rounded top corners holding the form.
  */
-export function AuthScreenLayout({ hero, heroCaption, title, subtitle, children, footer }: AuthScreenLayoutProps) {
+export function AuthScreenLayout({ hero, heroCaption, title, subtitle, children, footer, legalPresentation = 'page' }: AuthScreenLayoutProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -73,7 +76,7 @@ export function AuthScreenLayout({ hero, heroCaption, title, subtitle, children,
             <View style={styles.footer}>
               {footer}
               {/* Persistent access to the legal documents from every auth screen. */}
-              <LegalLinks />
+              <LegalLinks presentation={legalPresentation} />
             </View>
           </View>
         </ScrollView>

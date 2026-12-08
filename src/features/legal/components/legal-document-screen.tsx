@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useRef, useState, type ComponentRef } from 'react';
+import { Platform, Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
@@ -9,7 +10,7 @@ import { DirectionView } from '@/components/ui/direction-view';
 import { Icon } from '@/components/ui/icon';
 import { colors, fontFamily, palette, type IconName } from '@/design-system';
 
-import { LEGAL_DOCUMENTS, type LegalDocumentId, type LegalSection } from '../legal';
+import { LEGAL_DOCUMENTS, type LegalDocumentId, type LegalPresentation, type LegalSection } from '../legal';
 
 /** Design references س1-س2 (privacy) and ش1-ش2 (terms). */
 const HEADER_ICONS: Record<LegalDocumentId, IconName> = { terms: 'description', privacy: 'verified_user' };
@@ -18,15 +19,36 @@ const MARKERS: Record<NonNullable<LegalSection['marker']>, IconName> = { circle:
 const PAGE_BACKGROUND = '#F4F6FA';
 const CARD_BORDER = '#E6EBF3';
 
-/** Back: to the previous screen (e.g. registration, with everything typed kept), else to the app. */
-function goBack() {
+/**
+ * Back from a document:
+ *  - modal (opened from Register): dismiss onto the Register screen, still mounted with its state;
+ *    if there is nothing under it (e.g. opened by a deep link), open Register;
+ *  - page: the previous screen, or Home when there is none.
+ */
+function goBack(presentation: LegalPresentation) {
   if (router.canGoBack()) router.back();
-  else router.replace('/');
+  else router.replace(presentation === 'modal' ? '/register' : '/');
 }
 
-function Section({ section, number }: { section: LegalSection; number: number }) {
+/** Distance below the top of the scroll view at which a section counts as "being read". */
+const READING_LINE = 80;
+
+type SectionProps = {
+  section: LegalSection;
+  index: number;
+  active: boolean;
+  onMeasure: (index: number, y: number) => void;
+  onSelect: (index: number) => void;
+};
+
+function Section({ section, index, active, onMeasure, onSelect }: SectionProps) {
+  const number = index + 1;
   return (
-    <View style={[styles.card, section.highlight && styles.cardHighlight]}>
+    <Pressable
+      onLayout={(event) => onMeasure(index, event.nativeEvent.layout.y)}
+      onPress={() => onSelect(index)}
+      accessibilityState={{ selected: active }}
+      style={[styles.card, active && styles.cardHighlight]}>
       <AppText style={styles.sectionTitle} accessibilityRole="header">
         {number}. {section.title}
       </AppText>
@@ -43,8 +65,56 @@ function Section({ section, number }: { section: LegalSection; number: number })
           ))}
         </View>
       )}
-    </View>
+    </Pressable>
   );
+}
+
+/**
+ * Exactly one active (orange) section: the one under the reading line while scrolling, the last one
+ * at the bottom of the document. A tapped section becomes active, scrolls to the top and stays
+ * active until the user scrolls by hand again.
+ */
+function useActiveSection(count: number) {
+  const [active, setActive] = useState(0);
+  const offsets = useRef<number[]>([]);
+  const columnY = useRef(0);
+  const held = useRef(false);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+
+  const onScroll = useCallback(
+    (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+      if (held.current) return;
+      const { contentOffset, layoutMeasurement, contentSize } = event.nativeEvent;
+      const y = contentOffset.y;
+      let next = 0;
+      if (y + layoutMeasurement.height >= contentSize.height - 4) next = count - 1;
+      else {
+        const line = y + READING_LINE - columnY.current;
+        for (let i = 0; i < count; i += 1) if ((offsets.current[i] ?? Infinity) <= line) next = i;
+      }
+      setActive((current) => (current === next ? current : next));
+    },
+    [count],
+  );
+
+  const select = useCallback((index: number) => {
+    held.current = true;
+    setActive(index);
+    const top = offsets.current[index];
+    if (top !== undefined) scrollRef.current?.scrollTo({ y: Math.max(0, columnY.current + top - 12), animated: true });
+  }, []);
+
+  const release = useCallback(() => {
+    held.current = false;
+  }, []);
+  const onColumnLayout = useCallback((event: LayoutChangeEvent) => {
+    columnY.current = event.nativeEvent.layout.y;
+  }, []);
+  const measure = useCallback((index: number, y: number) => {
+    offsets.current[index] = y;
+  }, []);
+
+  return { active, scrollRef, onScroll, select, release, onColumnLayout, measure };
 }
 
 /**
@@ -52,17 +122,26 @@ function Section({ section, number }: { section: LegalSection; number: number })
  * the layout reproduces the approved mobile designs: white header (back button, title, DQA mark),
  * navy document card, then one white card per numbered section, scrolling vertically.
  */
-export function LegalDocumentScreen({ documentId }: { documentId: LegalDocumentId }) {
+export function LegalDocumentScreen({ documentId, presentation = 'page' }: { documentId: LegalDocumentId; presentation?: LegalPresentation }) {
+  const isModal = presentation === 'modal';
   const insets = useSafeAreaInsets();
   const doc = LEGAL_DOCUMENTS[documentId];
+  // An iOS modal is a page sheet that already starts below the status bar.
+  const headerTop = isModal && Platform.OS === 'ios' ? 14 : insets.top + 10;
+  const { active, scrollRef, onScroll, select, release, onColumnLayout, measure } = useActiveSection(doc.sections.length);
 
   return (
     <DirectionView direction="rtl" style={styles.root}>
       <StatusBar style="dark" />
-      <View style={[styles.header, { paddingTop: insets.top + 10 }]}>
-        <Pressable onPress={goBack} hitSlop={8} accessibilityRole="button" accessibilityLabel="رجوع" style={({ pressed }) => [styles.back, pressed && styles.pressed]}>
-          {/* Arrow pointing to the start side (right) of the RTL screen. */}
-          <Icon name="arrow_forward" size={18} direction="ltr" />
+      <View style={[styles.header, { paddingTop: headerTop }]}>
+        <Pressable
+          onPress={() => goBack(presentation)}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={isModal ? 'إغلاق والعودة إلى إنشاء الحساب' : 'رجوع'}
+          style={({ pressed }) => [styles.back, pressed && styles.pressed]}>
+          {/* Modal: close (X). Page: arrow pointing to the start side (right) of the RTL screen. */}
+          {isModal ? <Icon name="close" size={18} /> : <Icon name="arrow_forward" size={18} direction="ltr" />}
         </Pressable>
         <View style={styles.headerTitle}>
           <AppText style={styles.headerTitleText} numberOfLines={2} accessibilityRole="header">
@@ -74,10 +153,14 @@ export function LegalDocumentScreen({ documentId }: { documentId: LegalDocumentI
       </View>
 
       <ScrollView
+        ref={scrollRef}
+        onScroll={onScroll}
+        scrollEventThrottle={32}
+        onScrollBeginDrag={release}
         style={styles.scroll}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 28 }]}
         showsVerticalScrollIndicator={false}>
-        <View style={styles.column}>
+        <View style={styles.column} onLayout={onColumnLayout}>
           <View style={styles.banner}>
             <View style={styles.bannerText}>
               <AppText style={styles.bannerTitle}>{doc.title}</AppText>
@@ -89,7 +172,14 @@ export function LegalDocumentScreen({ documentId }: { documentId: LegalDocumentI
           </View>
 
           {doc.sections.map((section, index) => (
-            <Section key={section.title} section={section} number={index + 1} />
+            <Section
+              key={section.title}
+              section={section}
+              index={index}
+              active={index === active}
+              onMeasure={measure}
+              onSelect={select}
+            />
           ))}
         </View>
       </ScrollView>

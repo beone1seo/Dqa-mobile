@@ -1,98 +1,92 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useCallback, useRef, type ComponentRef } from 'react';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+import { useFloatingTabBarInset } from '@/components/navigation/floating-tab-bar';
+import { AppText } from '@/components/ui/app-text';
+import { DirectionView } from '@/components/ui/direction-view';
+import { SearchInput } from '@/components/ui/search-input';
+import { Toast } from '@/components/ui/toast';
+import { colors, pageGutter, spacing } from '@/design-system';
+import { ContactSection } from '@/features/home/components/contact-section';
+import { HealthCheckCard } from '@/features/home/components/health-check-card';
+import { HomeFooter } from '@/features/home/components/home-footer';
+import { HomeHeader } from '@/features/home/components/home-header';
+import { HomeMenuSheet } from '@/features/home/components/home-menu-sheet';
+import { ServicesSection } from '@/features/home/components/services-section';
+import { WhyDqaSection } from '@/features/home/components/why-dqa-section';
+import { useHome } from '@/features/home/hooks/use-home';
+import { NotificationPanel } from '@/features/notifications/components/notification-panel';
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
-  }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
-  }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
-  return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
-
+/**
+ * Home (design reference "home screen", Design B, initial + scrolled views): header with the
+ * notification bell and the menu, greeting, search, quick health check, services, why DQA, the
+ * contact form and the footer (social channels, legal links). The floating tab bar never covers
+ * the content (bottom inset). Side menu (left edge) and notification panel (right edge) are
+ * independent drawers.
+ */
 export default function HomeScreen() {
+  const home = useHome();
+  const insets = useSafeAreaInsets();
+  const bottomPadding = useFloatingTabBarInset(0);
+  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+  const contactY = useRef(0);
+
+  const goToContact = useCallback(() => scrollRef.current?.scrollTo({ y: contactY.current, animated: true }), []);
+
   return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
-
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
-
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
+    <DirectionView direction="rtl" style={[styles.root, { paddingTop: insets.top }]}>
+      <HomeHeader onOpenMenu={home.openMenu} onOpenNotifications={home.openNotifications} unreadCount={home.unreadCount} />
+      <ScrollView
+        ref={scrollRef}
+        style={styles.scroll}
+        contentContainerStyle={{ paddingBottom: bottomPadding }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}>
+        <View style={styles.top}>
+          <View style={styles.greeting}>
+            <AppText variant="tagline" style={styles.greetingTitle}>
+              {home.greeting} 👋
+            </AppText>
+            <AppText variant="caption" color="textSecondary">
+              كيف يمكننا مساعدتك اليوم؟
+            </AppText>
+          </View>
+          <SearchInput
+            value={home.query}
+            onChangeText={home.setQuery}
+            placeholder="ابحث عن خدمة أو استشارة..."
+            accessibilityLabel="ابحث عن خدمة أو استشارة"
           />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+          <HealthCheckCard onStart={home.showComingSoon} />
+          <ServicesSection services={home.services} onOpenService={home.showComingSoon} onShowAll={home.showComingSoon} />
+        </View>
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        <WhyDqaSection />
+        <View onLayout={(event) => (contactY.current = event.nativeEvent.layout.y)}>
+          <ContactSection />
+        </View>
+        <HomeFooter onOpenUrl={home.openUrl} />
+      </ScrollView>
+
+      <HomeMenuSheet
+        visible={home.menuOpen}
+        isGuest={home.isGuest}
+        onClose={home.closeMenu}
+        onSessionAction={home.leaveSession}
+        onContact={goToContact}
+        onComingSoon={home.showComingSoon}
+      />
+      <NotificationPanel visible={home.notificationsOpen} onClose={home.closeNotifications} onRequestLogin={home.leaveSession} />
+      {home.welcome && <Toast message={home.welcome} onHide={home.hideWelcome} durationMs={5000} />}
+    </DirectionView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
-  },
-  title: {
-    textAlign: 'center',
-  },
-  code: {
-    textTransform: 'uppercase',
-  },
-  stepContainer: {
-    gap: Spacing.three,
-    alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
-  },
+  root: { flex: 1, backgroundColor: colors.background },
+  scroll: { flex: 1 },
+  top: { paddingHorizontal: pageGutter - 4, paddingTop: spacing.xs, paddingBottom: spacing.xl, gap: spacing.md },
+  greeting: { alignItems: 'flex-start' },
+  greetingTitle: { fontSize: 18, lineHeight: 28 },
 });

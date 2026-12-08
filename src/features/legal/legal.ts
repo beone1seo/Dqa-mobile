@@ -4,12 +4,21 @@ import documents from './legal-documents.json';
  * Terms of Use and Privacy Policy.
  *
  * legal-documents.json is the shared source of both documents' text AND versions. The website
- * holds a byte-identical copy (DQA website: src/features/legal/legal-documents.json); edit both
+ * holds a byte-identical copy (DQA website: src/content/legal/legal-documents.json); edit both
  * together so the platforms never diverge. The versions must equal the ones in force on the
  * backend (DQA Backend: src/modules/legal/legal-documents.ts), which refuses registrations that
  * accepted any other version.
  */
 export type LegalDocumentId = 'terms' | 'privacy';
+
+export const isLegalDocumentId = (value: unknown): value is LegalDocumentId => value === 'terms' || value === 'privacy';
+
+/**
+ * How a document opens:
+ *  - 'modal': from Register only, a native modal over the form (route /legal-modal),
+ *  - 'page':  anywhere else, a regular screen pushed on the stack (routes /legal/terms, /legal/privacy).
+ */
+export type LegalPresentation = 'page' | 'modal';
 
 export type LegalSection = {
   title: string;
@@ -31,6 +40,8 @@ export type LegalDocument = {
 export const LEGAL_DOCUMENTS: Record<LegalDocumentId, LegalDocument> = documents as Record<LegalDocumentId, LegalDocument>;
 
 /** Screens of the documents (outside the auth / app groups: reachable signed in or out). */
+export const LEGAL_MODAL_ROUTE = '/legal-modal' as const;
+
 export const LEGAL_ROUTES = {
   terms: '/legal/terms',
   privacy: '/legal/privacy',

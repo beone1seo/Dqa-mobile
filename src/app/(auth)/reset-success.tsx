@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
-import { useAuth } from '@/features/auth/auth-context';
+import { useAuth } from '@/context/auth-context';
 import { AuthScreenLayout } from '@/features/auth/components/auth-screen-layout';
 import { colors } from '@/design-system';
 

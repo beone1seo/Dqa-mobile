@@ -1,0 +1,32 @@
+import type { InboxNotification } from '@/api/notifications';
+import type { IconName } from '@/design-system';
+
+/** Display helpers shared by the notification panel and the notifications screen. */
+const TYPE_ICONS: Record<string, IconName> = {
+  account_created: 'celebration',
+  new_login: 'login',
+  password_changed: 'key',
+  password_reset: 'lock_reset',
+};
+
+export const iconOf = (notification: InboxNotification): IconName =>
+  TYPE_ICONS[notification.type] ?? (notification.category === 'security' ? 'shield' : 'notifications');
+
+const plural = (n: number, one: string, two: string, few: string, many: string) => (n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`);
+
+/** "منذ 5 دقائق", "منذ ساعة", "أمس", "منذ 3 أيام", then the date (as in reference 25). */
+export function relativeTime(iso: string, now = Date.now()): string {
+  const date = new Date(iso);
+  const seconds = Math.max(0, Math.round((now - date.getTime()) / 1000));
+  if (seconds < 60) return 'الآن';
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `منذ ${plural(minutes, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة')}`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `منذ ${plural(hours, 'ساعة', 'ساعتين', 'ساعات', 'ساعة')}`;
+  const days = Math.round(hours / 24);
+  if (days === 1) return 'أمس';
+  if (days < 7) return `منذ ${plural(days, 'يوم', 'يومين', 'أيام', 'يوماً')}`;
+  return new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' }).format(date);
+}
+
+export const badgeText = (count: number) => (count > 99 ? '99+' : String(count));
