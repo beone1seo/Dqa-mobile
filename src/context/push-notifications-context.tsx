@@ -34,6 +34,11 @@ type PushContextValue = {
   busy: boolean;
   notice: PushNotice;
   enable: () => Promise<void>;
+  /**
+   * Home screen entry: shows the OS permission dialog when the permission is still undetermined
+   * (at most once per app run). Never prompts users who already allowed or denied it.
+   */
+  requestOnHome: () => Promise<void>;
   disable: () => Promise<void>;
   dismiss: () => void;
   /** Opens the app's page in the system settings (to allow notifications after a denial). */
@@ -41,6 +46,9 @@ type PushContextValue = {
 };
 
 const PushContext = createContext<PushContextValue | null>(null);
+
+/** The automatic Home request runs at most once per app run. */
+let homeRequestStarted = false;
 
 /** Registers the Expo token for the current session: the user when signed in, otherwise as a guest. */
 async function registerToken(): Promise<void> {
@@ -61,8 +69,9 @@ const DENIED_TEXT = 'إذن الإشعارات مرفوض من إعدادات ا
 /**
  * Push notifications on mobile.
  *
- *  - The OS dialog is only shown after the user explicitly chooses to enable notifications (intro
- *    sheet or the notification panel's "تفعيل الإشعارات").
+ *  - Entering the Home screen requests the OS permission automatically while it is undetermined
+ *    (once per app run); allowed / denied users are never asked again. The intro sheet and the
+ *    notification panel's "تفعيل الإشعارات" use the same flow.
  *  - Signed in, the choice is also the account's preference on the server (shared with the
  *    website): "غلق الإشعارات" stops push on every device of the account; the in-app inbox keeps
  *    working. Guests only control this device.
@@ -77,6 +86,8 @@ export function PushNotificationsProvider({ children }: { children: ReactNode })
   const [preference, setPreference] = useState<PushPreference | null | undefined>(undefined);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<PushNotice>(null);
+  /** The automatic Home request has started (the intro sheet then stays hidden). */
+  const [homeRequested, setHomeRequested] = useState(homeRequestStarted);
 
   useEffect(() => {
     let cancelled = false;
@@ -140,6 +151,18 @@ export function PushNotificationsProvider({ children }: { children: ReactNode })
     }
   }, [preference, signedIn, inbox]);
 
+  const requestOnHome = useCallback(async () => {
+    if (homeRequestStarted || busy || pushUnavailableReason() === 'web') return;
+    // Claimed before any await: the intro sheet stays hidden and the dialog is requested once.
+    homeRequestStarted = true;
+    setHomeRequested(true);
+    // Read the OS state directly: only an undetermined permission is ever requested here.
+    const current = await readPermission();
+    setPermission(current);
+    if (current !== 'undetermined') return;
+    await enable();
+  }, [busy, enable]);
+
   const disable = useCallback(async () => {
     setBusy(true);
     setNotice(null);
@@ -169,18 +192,19 @@ export function PushNotificationsProvider({ children }: { children: ReactNode })
   const value = useMemo<PushContextValue>(
     () => ({
       permission,
-      shouldPrompt: inApp && pushUnavailableReason() !== 'web' && permission === 'undetermined' && preference === null,
+      shouldPrompt: inApp && !homeRequested && pushUnavailableReason() !== 'web' && permission === 'undetermined' && preference === null,
       enabled: deviceOn && !accountOff,
       accountOff,
       unavailable: pushUnavailableReason() !== null,
       busy,
       notice,
       enable,
+      requestOnHome,
       disable,
       dismiss,
       openSystemSettings,
     }),
-    [permission, inApp, preference, deviceOn, accountOff, busy, notice, enable, disable, dismiss, openSystemSettings],
+    [permission, inApp, homeRequested, preference, deviceOn, accountOff, busy, notice, enable, requestOnHome, disable, dismiss, openSystemSettings],
   );
 
   return <PushContext value={value}>{children}</PushContext>;
