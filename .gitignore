@@ -46,6 +46,8 @@ example
 .env
 .env.*
 !.env.example
+# Public production backend origin (no secrets), committed like the website's .env.production.
+!.env.production
 
 # Backups (e.g. app.json.bak-*), coverage and local tool settings
 *.bak

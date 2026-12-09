@@ -44,10 +44,17 @@ function toPermission(status: NotificationPermissionsStatus): PushPermission {
   return 'denied';
 }
 
-/** Android 13+ shows the permission prompt and issues tokens only once a channel exists. */
+/**
+ * Android 13+ shows the permission prompt and issues tokens only once a channel exists. A failure
+ * here must not block the permission request itself (the request then still works on targetSdk 33+).
+ */
 async function ensureChannel(): Promise<void> {
   if (Platform.OS !== 'android') return;
-  await setNotificationChannelAsync('default', { name: 'DQA', importance: AndroidImportance.DEFAULT });
+  try {
+    await setNotificationChannelAsync('default', { name: 'DQA', importance: AndroidImportance.DEFAULT });
+  } catch (error) {
+    if (__DEV__) console.warn('[push] notification channel setup failed:', (error as Error)?.message);
+  }
 }
 
 export async function readPermission(): Promise<PushPermission> {
@@ -61,7 +68,14 @@ export async function readPermission(): Promise<PushPermission> {
 /** Shows the OS permission dialog. Only called after the user tapped "Enable" in the intro. */
 export async function requestPermission(): Promise<PushPermission> {
   await ensureChannel();
-  return toPermission(await requestPermissionsAsync());
+  try {
+    return toPermission(await requestPermissionsAsync());
+  } catch (error) {
+    // e.g. a second request while the system dialog from the automatic Home request is still
+    // open: report the real current state instead of failing the whole "تفعيل" action.
+    if (__DEV__) console.warn('[push] permission request failed:', (error as Error)?.message);
+    return readPermission();
+  }
 }
 
 /** Expo push token of this device, or null when push is not available in this build. */

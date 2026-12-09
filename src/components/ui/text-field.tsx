@@ -5,6 +5,7 @@ import { colors, fontFamily, type IconName } from '@/design-system';
 
 import { AppText } from './app-text';
 import { Icon } from './icon';
+import { useRevealFocusedInput } from './keyboard-aware-scroll-view';
 
 /** Instance type of a React Native TextInput (focus(), blur(), ...). */
 export type TextInputHandle = ComponentRef<typeof TextInput>;
@@ -45,6 +46,8 @@ export const TextField = memo(
   ) {
     // Focus only drives the border colour: local UI state, never form state.
     const [focused, setFocused] = useState(false);
+    // Inside a KeyboardAwareScrollView (auth screens): keep this field above the keyboard.
+    const revealFocused = useRevealFocusedInput();
     const borderColor = error ? colors.danger : focused ? colors.fieldBorderFocus : colors.fieldBorder;
     const multilineStyle = multiline ? { minHeight: 20 * minLines + 24 } : null;
 
@@ -68,6 +71,7 @@ export const TextField = memo(
             textAlignVertical={multiline ? 'top' : 'center'}
             onFocus={(event) => {
               setFocused(true);
+              revealFocused?.();
               onFocus?.(event);
             }}
             onBlur={(event) => {

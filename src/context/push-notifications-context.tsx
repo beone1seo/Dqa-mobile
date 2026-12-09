@@ -66,6 +66,11 @@ async function unregisterToken(): Promise<void> {
 
 const DENIED_TEXT = 'إذن الإشعارات مرفوض من إعدادات الجهاز. افتح الإعدادات واسمح بالإشعارات لتطبيق دقة، ثم ارجع وفعّلها.';
 
+/** User-facing (Arabic) message of a failed request: the API client's own message (server reply, network, timeout). */
+function messageOf(error: unknown, fallback: string): string {
+  return isApiClientError(error) && error.kind !== 'canceled' ? error.message : fallback;
+}
+
 /**
  * Push notifications on mobile.
  *
@@ -139,13 +144,23 @@ export function PushNotificationsProvider({ children }: { children: ReactNode })
       if (signedIn) await inbox.setPushPreference(true);
       await writePushPreference('enabled');
       setPreference('enabled');
-      await registerToken().catch(() => undefined);
-      setNotice({
-        tone: 'info',
-        text: pushUnavailableReason() ? 'تم حفظ الإعداد، لكن الإشعارات الخارجية غير متاحة في هذه النسخة من التطبيق.' : 'تم تفعيل الإشعارات',
-      });
+      if (pushUnavailableReason()) {
+        setNotice({ tone: 'info', text: 'تم حفظ الإعداد، لكن الإشعارات الخارجية غير متاحة في هذه النسخة من التطبيق.' });
+        return;
+      }
+      // The device only receives push once the backend knows its token: report a failed
+      // registration instead of claiming success (it is retried on the next launch / session change).
+      try {
+        await registerToken();
+      } catch (error) {
+        if (__DEV__) console.warn('[push] token registration failed:', (error as Error)?.message);
+        setNotice({ tone: 'error', text: `تم السماح بالإشعارات، لكن تعذر ربط الجهاز بالخادم: ${messageOf(error, 'حاول مرة أخرى')}` });
+        return;
+      }
+      setNotice({ tone: 'info', text: 'تم تفعيل الإشعارات' });
     } catch (error) {
-      setNotice({ tone: 'error', text: isApiClientError(error) && error.kind === 'http' ? error.message : 'تعذر تفعيل الإشعارات، حاول مرة أخرى' });
+      if (__DEV__) console.warn('[push] enable failed:', (error as Error)?.message);
+      setNotice({ tone: 'error', text: messageOf(error, 'تعذر تفعيل الإشعارات، حاول مرة أخرى') });
     } finally {
       setBusy(false);
     }
@@ -173,7 +188,7 @@ export function PushNotificationsProvider({ children }: { children: ReactNode })
       setPreference('disabled');
       setNotice({ tone: 'info', text: 'تم غلق الإشعارات. هتفضل الإشعارات تظهر داخل التطبيق.' });
     } catch (error) {
-      setNotice({ tone: 'error', text: isApiClientError(error) && error.kind === 'http' ? error.message : 'تعذر غلق الإشعارات، حاول مرة أخرى' });
+      setNotice({ tone: 'error', text: messageOf(error, 'تعذر غلق الإشعارات، حاول مرة أخرى') });
     } finally {
       setBusy(false);
     }

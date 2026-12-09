@@ -185,16 +185,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus('guest');
   }, []);
 
+  /**
+   * Leaves the current session and shows the auth screens.
+   *  - Guests have no server session: they leave guest mode immediately, with no request (the
+   *    notification panel's "تسجيل الدخول" used to wait on a pointless /auth/logout call and
+   *    looked stuck, or never moved on when the server was slow or unreachable).
+   *  - Signed-in users: the local session is cleared first so the UI never waits on the network,
+   *    then the server session is revoked with the captured refresh token.
+   */
   const logout = useCallback(async () => {
-    const refreshToken = tokenStorage.usesBearerTokens ? await tokenStorage.getRefreshToken() : undefined;
-    try {
-      await authApi.logout(refreshToken ?? undefined);
-    } catch {
-      /* the local session is cleared regardless */
-    }
+    const wasAuthenticated = statusRef.current === 'authenticated';
+    const refreshToken = wasAuthenticated && tokenStorage.usesBearerTokens ? await tokenStorage.getRefreshToken() : undefined;
+    const accessToken = wasAuthenticated ? tokenStorage.getAccessToken() : null;
     await writeGuestMode(false);
     setWelcomePending(false);
     await clearSession('signedOut');
+    if (!wasAuthenticated) return;
+    try {
+      await authApi.logout(refreshToken ?? undefined, accessToken);
+    } catch (error) {
+      // The device no longer holds the session; the server copy expires on its own.
+      if (__DEV__) console.warn('[auth] server logout failed:', (error as Error)?.message);
+    }
   }, [clearSession]);
 
   // ---------------------------------------------------------------- recovery

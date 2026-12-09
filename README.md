@@ -38,6 +38,11 @@ npm start                # Expo dev server
 | --------------------- | ----------- |
 | `EXPO_PUBLIC_API_URL` | Backend origin without `/api`. iOS simulator / web: `http://localhost:5000`. Android emulator: `http://10.0.2.2:5000`. Physical device: `http://<your-computer-LAN-IP>:5000` |
 
+Release builds (`NODE_ENV=production`: Gradle/Xcode release, `expo export`, EAS production) read
+`.env.production` (committed, public: `https://api.dqaaccounting.com`) before `.env`, so an APK
+never ships with the local development URL. A `localhost` URL on a phone points at the phone
+itself, and every login / notification request fails with "تعذر الاتصال بالخادم".
+
 `EXPO_PUBLIC_*` values are bundled into the app. **Never put secrets in them.**
 
 ## Push notifications

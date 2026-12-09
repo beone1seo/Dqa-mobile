@@ -39,7 +39,8 @@ type InboxContextValue = InboxState & {
 
 const EMPTY: InboxState = { status: 'idle', items: [], nextCursor: null, unreadCount: 0, loadingMore: false, pushEnabled: null };
 
-const messageOf = (error: unknown, fallback: string) => (isApiClientError(error) && error.kind === 'http' ? error.message : fallback);
+/** The API client's messages are user-facing Arabic for every kind (server reply, network, timeout). */
+const messageOf = (error: unknown, fallback: string) => (isApiClientError(error) && error.kind !== 'canceled' ? error.message : fallback);
 
 type StreamData = {
   kind?: string;

@@ -1,12 +1,13 @@
 import { Image, type ImageSource } from 'expo-image';
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
 import { BrandLockup } from '@/components/ui/brand-logo';
 import { DirectionView } from '@/components/ui/direction-view';
+import { KeyboardAwareScrollView } from '@/components/ui/keyboard-aware-scroll-view';
 import { colors, spacing } from '@/design-system';
 import { LegalLinks } from '@/features/legal/components/legal-links';
 import type { LegalPresentation } from '@/features/legal/legal';
@@ -45,42 +46,41 @@ export function AuthScreenLayout({ hero, heroCaption, title, subtitle, children,
   return (
     <DirectionView direction="rtl" style={styles.root}>
       <StatusBar style="light" />
-      <KeyboardAvoidingView style={styles.root} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView
-          style={styles.root}
-          contentContainerStyle={styles.scrollContent}
-          keyboardShouldPersistTaps="handled"
-          showsVerticalScrollIndicator={false}
-          bounces={false}>
-          <View style={[styles.hero, { height: HERO_HEIGHT + insets.top }]}>
-            <Image source={AUTH_HEROES[hero]} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} accessible={false} />
-            <View style={styles.heroShade} pointerEvents="none" />
-            <View style={[styles.heroBar, { marginTop: insets.top + 16 }]}>
-              <BrandLockup tone="light" />
-              <AppText variant="caption" color="textInverse" style={styles.heroCaption}>
-                {heroCaption}
-              </AppText>
-            </View>
-          </View>
-
-          <View style={[styles.card, { paddingBottom: Math.max(insets.bottom, spacing.md) + spacing.md }]}>
-            <AppText variant="title" color="textPrimary" accessibilityRole="header">
-              {title}
+      {/* Keeps the focused field above the keyboard (the Android window is edge-to-edge, not resized). */}
+      <KeyboardAwareScrollView
+        style={styles.root}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        bounces={false}>
+        <View style={[styles.hero, { height: HERO_HEIGHT + insets.top }]}>
+          <Image source={AUTH_HEROES[hero]} style={StyleSheet.absoluteFill} contentFit="cover" transition={150} accessible={false} />
+          <View style={styles.heroShade} pointerEvents="none" />
+          <View style={[styles.heroBar, { marginTop: insets.top + 16 }]}>
+            <BrandLockup tone="light" />
+            <AppText variant="caption" color="textInverse" style={styles.heroCaption}>
+              {heroCaption}
             </AppText>
-            {!!subtitle && (
-              <AppText variant="body" color="textSecondary" style={styles.subtitle}>
-                {subtitle}
-              </AppText>
-            )}
-            <View style={styles.form}>{children}</View>
-            <View style={styles.footer}>
-              {footer}
-              {/* Persistent access to the legal documents from every auth screen. */}
-              <LegalLinks presentation={legalPresentation} />
-            </View>
           </View>
-        </ScrollView>
-      </KeyboardAvoidingView>
+        </View>
+
+        <View style={[styles.card, { paddingBottom: Math.max(insets.bottom, spacing.md) + spacing.md }]}>
+          <AppText variant="title" color="textPrimary" accessibilityRole="header">
+            {title}
+          </AppText>
+          {!!subtitle && (
+            <AppText variant="body" color="textSecondary" style={styles.subtitle}>
+              {subtitle}
+            </AppText>
+          )}
+          <View style={styles.form}>{children}</View>
+          <View style={styles.footer}>
+            {footer}
+            {/* Persistent access to the legal documents from every auth screen. */}
+            <LegalLinks presentation={legalPresentation} />
+          </View>
+        </View>
+      </KeyboardAwareScrollView>
     </DirectionView>
   );
 }
