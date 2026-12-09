@@ -11,16 +11,16 @@ export function normalizeArabic(text: string): string {
     .toLowerCase();
 }
 
-/** Text a service is searched by: its own copy plus every sub-service title, at every level. */
+/** Text a service is searched by: its own copy plus every sub-service title and keywords, at every level. */
 function searchText(service: Service): string {
   const titles: string[] = [];
-  const walk = (items: Service['subServices']) => {
+  const walk = (items: readonly Service[]) => {
     for (const item of items) {
-      titles.push(item.title, item.listTitle ?? '');
-      if (item.children) walk(item.children);
+      titles.push(item.title, item.listTitle, item.keywords);
+      walk(item.children);
     }
   };
-  walk(service.subServices);
+  walk(service.children);
   return `${service.category} ${service.title} ${service.description} ${service.keywords} ${titles.join(' ')}`;
 }
 

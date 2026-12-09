@@ -6,9 +6,16 @@ export const servicesNav = {
   openAll: () => router.push('/services'),
   /** Sub-services of one service (reference 17). */
   openService: (serviceId: string) => router.push({ pathname: '/services/[serviceId]', params: { serviceId } }),
-  /** A sub-service, by its id path under the service (e.g. ['licenses-registers', 'needs-card']). */
+  /** A sub-service, by its slug path under the service (e.g. ['licenses-registers', 'needs-card']). */
   openSubService: (serviceId: string, path: readonly string[]) =>
     router.push({ pathname: '/services/[serviceId]/[...path]', params: { serviceId, path: [...path] } }),
+  /** A node by its full slug path from the main service (health-check destinations). */
+  openPath: (path: readonly string[]) => {
+    const [serviceId, ...rest] = path;
+    if (!serviceId) return;
+    if (rest.length) router.push({ pathname: '/services/[serviceId]/[...path]', params: { serviceId, path: rest } });
+    else router.push({ pathname: '/services/[serviceId]', params: { serviceId } });
+  },
   /** Quick health check entry (situations -> services). */
   openHealthCheck: () => router.push('/services/health-check'),
   /** The office contact form on Home (the existing way to reach DQA). */

@@ -1,5 +1,5 @@
 import { memo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
@@ -11,10 +11,13 @@ type ServicesSectionProps = {
   services: readonly HomeService[];
   onOpenService: (id: string) => void;
   onShowAll: () => void;
+  /** Loading state of the backend catalogue the cards come from. */
+  status?: 'loading' | 'success' | 'error';
+  onRetry?: () => void;
 };
 
 /** "خدماتنا": heading with "عرض جميع الخدمات", then a two-column grid of service cards. */
-export const ServicesSection = memo(function ServicesSection({ services, onOpenService, onShowAll }: ServicesSectionProps) {
+export const ServicesSection = memo(function ServicesSection({ services, onOpenService, onShowAll, status = 'success', onRetry }: ServicesSectionProps) {
   return (
     <View style={styles.section}>
       <View style={styles.heading}>
@@ -39,7 +42,24 @@ export const ServicesSection = memo(function ServicesSection({ services, onOpenS
         </Pressable>
       </View>
 
-      {services.length === 0 ? (
+      {status === 'loading' ? (
+        <View style={styles.empty} accessibilityRole="progressbar" accessibilityLabel="جارٍ تحميل الخدمات">
+          <ActivityIndicator color={colors.accent} />
+        </View>
+      ) : status === 'error' ? (
+        <View style={styles.errorBox}>
+          <AppText variant="caption" color="textSecondary" align="center">
+            تعذر تحميل الخدمات. تحقق من اتصالك بالإنترنت.
+          </AppText>
+          {onRetry && (
+            <Pressable accessibilityRole="button" hitSlop={8} onPress={onRetry} style={({ pressed }) => pressed && styles.pressedText}>
+              <AppText variant="captionStrong" color="accentStrong">
+                إعادة المحاولة
+              </AppText>
+            </Pressable>
+          )}
+        </View>
+      ) : services.length === 0 ? (
         <AppText variant="body" color="textSecondary" align="center" style={styles.empty}>
           لا توجد خدمات مطابقة لبحثك.
         </AppText>
@@ -99,4 +119,5 @@ const styles = StyleSheet.create({
   },
   cardTitle: { color: colors.textPrimary, lineHeight: 19 },
   empty: { paddingVertical: spacing.lg },
+  errorBox: { paddingVertical: spacing.md, alignItems: 'center', gap: spacing.xs },
 });

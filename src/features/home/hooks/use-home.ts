@@ -3,9 +3,11 @@ import { Alert, Linking } from 'react-native';
 
 import { useAuth } from '@/context/auth-context';
 import { useInbox } from '@/context/inbox-context';
+import { useServiceTree } from '@/features/services/catalog-store';
 import { normalizeArabic as normalize } from '@/features/services/search';
+import { toIconName } from '@/features/services/service-catalog';
 
-import { COMING_SOON, HOME_SERVICES } from '../home-content';
+import { COMING_SOON, type HomeService } from '../home-content';
 
 export const WELCOME_TOAST = 'أهلاً بيك في DQA! تم إنشاء حسابك بنجاح 🎉';
 
@@ -20,11 +22,26 @@ export function useHome() {
 
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);
+  // "خدماتنا": main services marked "show on Home" in the Admin Dashboard, in their configured order.
+  const serviceTree = useServiceTree();
+  const homeServices = useMemo<readonly HomeService[]>(
+    () =>
+      (serviceTree.data ?? [])
+        .filter((service) => service.showOnHome)
+        .map((service) => ({
+          id: service.slug,
+          title: service.title,
+          icon: toIconName(service.icon),
+          keywords: `${service.category} ${service.description} ${service.keywords}`,
+        })),
+    [serviceTree.data],
+  );
   const services = useMemo(() => {
     const q = normalize(deferredQuery);
-    if (!q) return HOME_SERVICES;
-    return HOME_SERVICES.filter((service) => normalize(`${service.title} ${service.keywords}`).includes(q));
-  }, [deferredQuery]);
+    if (!q) return homeServices;
+    return homeServices.filter((service) => normalize(`${service.title} ${service.keywords}`).includes(q));
+  }, [deferredQuery, homeServices]);
+  const servicesState = serviceTree.data ? ('success' as const) : serviceTree.status;
 
   const [menuOpen, setMenuOpen] = useState(false);
   const openMenu = useCallback(() => setMenuOpen(true), []);
@@ -67,6 +84,8 @@ export function useHome() {
     query,
     setQuery,
     services,
+    servicesState,
+    retryServices: serviceTree.retry,
     menuOpen,
     openMenu,
     closeMenu,

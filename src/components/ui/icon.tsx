@@ -38,6 +38,7 @@ export const Icon = memo(function Icon({
 
   if (!loaded) return <View style={box} />;
 
+  // Names can come from the backend (services catalogue); an unknown one draws a neutral icon, never crashes.
   const mirrored = direction === 'rtl' && DIRECTIONAL_ICONS.has(name);
   return (
     <Text
@@ -51,7 +52,7 @@ export const Icon = memo(function Icon({
         { fontSize: size, lineHeight: size, color: colors[color] },
         mirrored && styles.mirrored,
       ]}>
-      {String.fromCodePoint(ICON_GLYPHS[name])}
+      {String.fromCodePoint(ICON_GLYPHS[name] ?? ICON_GLYPHS.folder_open)}
     </Text>
   );
 });

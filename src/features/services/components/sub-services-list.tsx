@@ -14,7 +14,7 @@ export function SubServicesList({ items, onOpen }: { items: readonly SubService[
         اختر الخدمة الفرعية
       </AppText>
       {items.map((item) => (
-        <SubServiceCard key={item.id} item={item} onPress={onOpen} />
+        <SubServiceCard key={item.slug} item={item} onPress={onOpen} />
       ))}
     </View>
   );

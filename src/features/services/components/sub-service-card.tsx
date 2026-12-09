@@ -5,7 +5,7 @@ import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { colors, radius, spacing } from '@/design-system';
 
-import type { SubService } from '../service-catalog';
+import { toIconName, type SubService } from '../service-catalog';
 
 type SubServiceCardProps = {
   item: SubService;
@@ -17,22 +17,22 @@ type SubServiceCardProps = {
 /** One sub-service: icon on the start side, copy, forward arrow on the end side. */
 export const SubServiceCard = memo(function SubServiceCard({ item, onPress, variant = 'full' }: SubServiceCardProps) {
   const compact = variant === 'compact';
-  const title = compact ? (item.listTitle ?? item.title) : item.title;
+  const title = compact ? item.listTitle || item.title : item.title;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={title}
-      accessibilityHint={item.children ? 'يعرض الخدمات الفرعية' : undefined}
+      accessibilityHint={item.children.length ? 'يعرض الخدمات الفرعية' : undefined}
       onPress={() => onPress(item)}
       style={({ pressed }) => [styles.card, compact && styles.compact, pressed && styles.pressed]}>
       <View style={[styles.iconWrap, compact && styles.iconWrapCompact]}>
-        <Icon name={item.icon} size={compact ? 17 : 21} color="accent" />
+        <Icon name={toIconName(item.icon)} size={compact ? 17 : 21} color="accent" />
       </View>
       <View style={styles.copy}>
         <AppText variant={compact ? 'caption' : 'captionStrong'} style={compact ? styles.compactTitle : styles.title}>
           {title}
         </AppText>
-        {!compact && (
+        {!compact && !!item.description && (
           <AppText variant="caption" color="textSecondary" style={styles.text}>
             {item.description}
           </AppText>

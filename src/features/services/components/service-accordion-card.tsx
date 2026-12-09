@@ -5,7 +5,7 @@ import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { colors, palette, radius, spacing } from '@/design-system';
 
-import type { Service, SubService } from '../service-catalog';
+import { toIconName, type Service, type SubService } from '../service-catalog';
 import { SubServiceCard } from './sub-service-card';
 
 type ServiceAccordionCardProps = {
@@ -13,6 +13,8 @@ type ServiceAccordionCardProps = {
   expanded: boolean;
   onToggle: (serviceId: string) => void;
   onOpenSubService: (service: Service, item: SubService) => void;
+  /** Opens the service itself (used when it has no sub-services). */
+  onOpenService: (service: Service) => void;
 };
 
 /**
@@ -24,6 +26,7 @@ export const ServiceAccordionCard = memo(function ServiceAccordionCard({
   expanded,
   onToggle,
   onOpenSubService,
+  onOpenService,
 }: ServiceAccordionCardProps) {
   return (
     <View style={[styles.card, expanded && styles.cardExpanded]}>
@@ -32,21 +35,25 @@ export const ServiceAccordionCard = memo(function ServiceAccordionCard({
         accessibilityLabel={service.title}
         accessibilityHint={expanded ? 'إخفاء الخدمات الفرعية' : 'عرض الخدمات الفرعية'}
         accessibilityState={{ expanded }}
-        onPress={() => onToggle(service.id)}
+        onPress={() => onToggle(service.slug)}
         style={({ pressed }) => [styles.header, pressed && styles.headerPressed]}>
         <View style={[styles.iconWrap, expanded && styles.iconWrapExpanded]}>
-          <Icon name={service.icon} size={20} color={expanded ? 'onAccent' : 'accent'} />
+          <Icon name={toIconName(service.icon)} size={20} color={expanded ? 'onAccent' : 'accent'} />
         </View>
         <View style={styles.copy}>
-          <AppText variant="caption" color="accentStrong" style={styles.category}>
-            {service.category}
-          </AppText>
+          {!!service.category && (
+            <AppText variant="caption" color="accentStrong" style={styles.category}>
+              {service.category}
+            </AppText>
+          )}
           <AppText variant="captionStrong" style={styles.title}>
             {service.title}
           </AppText>
-          <AppText variant="caption" color="textSecondary" style={styles.text}>
-            {service.description}
-          </AppText>
+          {!!service.description && (
+            <AppText variant="caption" color="textSecondary" style={styles.text}>
+              {service.description}
+            </AppText>
+          )}
         </View>
         <View style={[styles.toggle, expanded && styles.toggleExpanded]}>
           <Icon name={expanded ? 'remove' : 'add'} size={18} color={expanded ? 'onAccent' : 'textPrimary'} />
@@ -55,11 +62,15 @@ export const ServiceAccordionCard = memo(function ServiceAccordionCard({
 
       {expanded && (
         <View style={styles.panel}>
-          <AppText variant="captionStrong" style={styles.panelHeading}>
-            {service.subServicesHeading}
-          </AppText>
-          {service.subServices.map((item) => (
-            <SubServiceCard key={item.id} item={item} variant="compact" onPress={(sub) => onOpenSubService(service, sub)} />
+          {service.children.length === 0 ? (
+            <SubServiceCard item={service} variant="compact" onPress={() => onOpenService(service)} />
+          ) : (
+            <AppText variant="captionStrong" style={styles.panelHeading}>
+              {service.subServicesHeading || 'الخدمات الفرعية:'}
+            </AppText>
+          )}
+          {service.children.map((item) => (
+            <SubServiceCard key={item.slug} item={item} variant="compact" onPress={(sub) => onOpenSubService(service, sub)} />
           ))}
         </View>
       )}

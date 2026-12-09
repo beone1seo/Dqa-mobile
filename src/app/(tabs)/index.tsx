@@ -72,7 +72,13 @@ export default function HomeScreen() {
             accessibilityLabel="ابحث عن خدمة أو استشارة"
           />
           <HealthCheckCard onStart={servicesNav.openHealthCheck} />
-          <ServicesSection services={home.services} onOpenService={servicesNav.openService} onShowAll={servicesNav.openAll} />
+          <ServicesSection
+            services={home.services}
+            status={home.servicesState}
+            onRetry={home.retryServices}
+            onOpenService={servicesNav.openService}
+            onShowAll={servicesNav.openAll}
+          />
         </View>
 
         <WhyDqaSection />

@@ -5,7 +5,7 @@ import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { colors, palette, radius, spacing } from '@/design-system';
 
-import type { HealthCheckAnswer } from '../service-catalog';
+import { toIconName, type HealthCheckOptionData as HealthCheckAnswer } from '../service-catalog';
 
 type HealthCheckOptionProps = {
   answer: HealthCheckAnswer;
@@ -21,20 +21,22 @@ export const HealthCheckOption = memo(function HealthCheckOption({ answer, state
     <Pressable
       accessibilityRole="radio"
       accessibilityLabel={answer.label}
-      accessibilityHint={answer.description}
+      accessibilityHint={answer.description || undefined}
       accessibilityState={{ checked: selected }}
       onPress={() => onSelect(answer)}
       style={({ pressed }) => [styles.card, selected && styles.cardSelected, pressed && !selected && styles.pressed]}>
       <View style={[styles.iconWrap, selected && styles.iconWrapSelected, state === 'dimmed' && styles.dimmed]}>
-        <Icon name={answer.icon} size={19} color={selected ? 'onAccent' : 'accent'} />
+        <Icon name={toIconName(answer.icon)} size={19} color={selected ? 'onAccent' : 'accent'} />
       </View>
       <View style={[styles.copy, state === 'dimmed' && styles.dimmed]}>
         <AppText variant="captionStrong" style={styles.title}>
           {answer.label}
         </AppText>
-        <AppText variant="caption" color="textSecondary" style={styles.text}>
-          {answer.description}
-        </AppText>
+        {!!answer.description && (
+          <AppText variant="caption" color="textSecondary" style={styles.text}>
+            {answer.description}
+          </AppText>
+        )}
       </View>
       {selected ? (
         <Icon name="check_circle" size={20} color="accent" />
