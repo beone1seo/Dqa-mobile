@@ -7,6 +7,7 @@ const TYPE_ICONS: Record<string, IconName> = {
   new_login: 'login',
   password_changed: 'key',
   password_reset: 'lock_reset',
+  campaign: 'notifications_active',
 };
 
 export const iconOf = (notification: InboxNotification): IconName =>

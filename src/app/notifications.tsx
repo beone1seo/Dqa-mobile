@@ -13,7 +13,7 @@ import { colors, fontFamily, radius, spacing } from '@/design-system';
 import { useInbox } from '@/context/inbox-context';
 import { NotificationInbox } from '@/features/notifications/components/notification-inbox';
 import { PushSettingsBar } from '@/features/notifications/components/push-settings-bar';
-import { destinationHref, isNotificationId } from '@/features/notifications/destinations';
+import { destinationHref, isNotificationId, openExternalDestination } from '@/features/notifications/destinations';
 
 /**
  * Notification inbox screen (signed in only), also the entry point of push deep links:
@@ -37,6 +37,11 @@ export default function NotificationsScreen() {
     notificationsApi.get(openId).then(
       async ({ notification }) => {
         if (!notification.read) await markRead(notification.id);
+        // External link (admin announcement): open the browser and show the notification in the inbox.
+        if (await openExternalDestination(notification.destination)) {
+          router.replace({ pathname: '/notifications', params: { focus: notification.id } });
+          return;
+        }
         router.replace(destinationHref(notification.destination));
       },
       (failure: unknown) => {

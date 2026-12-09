@@ -8,7 +8,7 @@ import { Icon } from '@/components/ui/icon';
 import { colors, fontFamily, palette, radius, spacing } from '@/design-system';
 import { useInbox } from '@/context/inbox-context';
 
-import { destinationHref } from '../destinations';
+import { destinationHref, openExternalDestination } from '../destinations';
 import { iconOf, relativeTime } from '../format';
 
 const UNREAD_BG = '#FFF6F1';
@@ -122,6 +122,8 @@ export function NotificationInbox({ onNavigate, onRequestLogin, focusId = null }
 
   const open = async (notification: InboxNotification) => {
     if (!notification.read) await inbox.markRead(notification.id);
+    // External link (admin announcement): open the browser, stay on the inbox.
+    if (await openExternalDestination(notification.destination)) return;
     const href: Href = destinationHref(notification.destination);
     onNavigate?.();
     router.navigate(href);

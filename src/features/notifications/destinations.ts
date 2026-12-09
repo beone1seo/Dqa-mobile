@@ -1,4 +1,5 @@
 import type { Href } from 'expo-router';
+import { Linking } from 'react-native';
 
 import type { NotificationDestination } from '@/api/notifications';
 
@@ -12,10 +13,48 @@ const OBJECT_ID = /^[a-f0-9]{24}$/i;
 
 export const isNotificationId = (value: unknown): value is string => typeof value === 'string' && OBJECT_ID.test(value);
 
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Service / sub-service screen from its slug path ("company-formation/new-company"). */
+function serviceHref(path: unknown): Href {
+  const parts = typeof path === 'string' ? path.split('/') : [];
+  const [serviceId, ...rest] = parts;
+  if (!serviceId || parts.length > 8 || !parts.every((part) => SLUG.test(part))) return '/services';
+  return rest.length
+    ? { pathname: '/services/[serviceId]/[...path]', params: { serviceId, path: rest } }
+    : { pathname: '/services/[serviceId]', params: { serviceId } };
+}
+
+/** External https link of an admin announcement (no credentials), or null. */
+export function externalLinkOf(destination: NotificationDestination | undefined): string | null {
+  if (destination?.screen !== 'link') return null;
+  const value = destination.params?.url;
+  if (typeof value !== 'string' || !/^https:\/\/[^\s"'<>\\@]+$/i.test(value)) return null;
+  return value;
+}
+
+/** Opens an external link in the browser; false when there is nothing to open. */
+export async function openExternalDestination(destination: NotificationDestination | undefined): Promise<boolean> {
+  const url = externalLinkOf(destination);
+  if (!url) return false;
+  try {
+    await Linking.openURL(url);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function destinationHref(destination: NotificationDestination | undefined): Href {
   switch (destination?.screen) {
     case 'home':
       return '/';
+    case 'services':
+      return '/services';
+    case 'service':
+      return serviceHref(destination.params?.path);
+    case 'health-check':
+      return '/services/health-check';
     case 'terms':
       return '/legal/terms';
     case 'privacy':
