@@ -15,9 +15,6 @@ export type Service = ServiceNode;
 /** A sub-service at any depth. */
 export type SubService = ServiceNode;
 
-/** Hero text of a sub-services screen when the service has no intro of its own (reference 17). */
-export const SUB_SERVICES_INTRO = 'اختر الخدمة الفرعية المناسبة لوضع شركتك وسنوجّهك عبر الأسئلة اللازمة للوصول للتوصية الدقيقة.';
-
 const FALLBACK_ICON: IconName = 'folder_open';
 
 /** Icon names come from the backend; anything this app version cannot draw gets a neutral icon. */

@@ -16,12 +16,12 @@ function searchText(service: Service): string {
   const titles: string[] = [];
   const walk = (items: readonly Service[]) => {
     for (const item of items) {
-      titles.push(item.title, item.listTitle, item.keywords);
+      titles.push(item.title, item.listTitle, item.subtitle, item.keywords);
       walk(item.children);
     }
   };
   walk(service.children);
-  return `${service.category} ${service.title} ${service.description} ${service.keywords} ${titles.join(' ')}`;
+  return `${service.category} ${service.title} ${service.subtitle} ${service.description} ${service.keywords} ${titles.join(' ')}`;
 }
 
 /** Services matching the query (all services for an empty query). */

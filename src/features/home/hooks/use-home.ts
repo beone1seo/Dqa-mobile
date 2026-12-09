@@ -5,6 +5,7 @@ import { useAuth } from '@/context/auth-context';
 import { useInbox } from '@/context/inbox-context';
 import { useServiceTree } from '@/features/services/catalog-store';
 import { normalizeArabic as normalize } from '@/features/services/search';
+import { serviceImageUri, usesServiceImage } from '@/features/services/components/service-visual';
 import { toIconName } from '@/features/services/service-catalog';
 
 import { COMING_SOON, type HomeService } from '../home-content';
@@ -32,7 +33,8 @@ export function useHome() {
           id: service.slug,
           title: service.title,
           icon: toIconName(service.icon),
-          keywords: `${service.category} ${service.description} ${service.keywords}`,
+          imageUri: usesServiceImage(service) ? serviceImageUri(service.imageUrl) : null,
+          keywords: `${service.category} ${service.subtitle} ${service.description} ${service.keywords}`,
         })),
     [serviceTree.data],
   );

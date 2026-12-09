@@ -5,7 +5,8 @@ import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { colors, radius, spacing } from '@/design-system';
 
-import { toIconName, type SubService } from '../service-catalog';
+import type { SubService } from '../service-catalog';
+import { ServiceVisual, usesServiceImage } from './service-visual';
 
 type SubServiceCardProps = {
   item: SubService;
@@ -25,13 +26,18 @@ export const SubServiceCard = memo(function SubServiceCard({ item, onPress, vari
       accessibilityHint={item.children.length ? 'يعرض الخدمات الفرعية' : undefined}
       onPress={() => onPress(item)}
       style={({ pressed }) => [styles.card, compact && styles.compact, pressed && styles.pressed]}>
-      <View style={[styles.iconWrap, compact && styles.iconWrapCompact]}>
-        <Icon name={toIconName(item.icon)} size={compact ? 17 : 21} color="accent" />
+      <View style={[styles.iconWrap, compact && styles.iconWrapCompact, usesServiceImage(item) && styles.imageWrap]}>
+        <ServiceVisual node={item} size={compact ? 17 : 21} />
       </View>
       <View style={styles.copy}>
         <AppText variant={compact ? 'caption' : 'captionStrong'} style={compact ? styles.compactTitle : styles.title}>
           {title}
         </AppText>
+        {!compact && !!item.subtitle && (
+          <AppText variant="caption" color="accentStrong" style={styles.subtitle}>
+            {item.subtitle}
+          </AppText>
+        )}
         {!compact && !!item.description && (
           <AppText variant="caption" color="textSecondary" style={styles.text}>
             {item.description}
@@ -67,8 +73,10 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(240, 90, 34, 0.1)',
   },
   iconWrapCompact: { width: 32, height: 32, borderRadius: radius.sm },
+  imageWrap: { overflow: 'hidden', backgroundColor: colors.surfaceMuted },
   copy: { flex: 1, alignItems: 'flex-start', gap: 2 },
   title: { fontSize: 13.5, lineHeight: 21 },
   compactTitle: { color: colors.textPrimary, lineHeight: 19 },
+  subtitle: { fontSize: 12, lineHeight: 18 },
   text: { lineHeight: 19 },
 });

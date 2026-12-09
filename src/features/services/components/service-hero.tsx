@@ -10,11 +10,13 @@ type ServiceHeroProps = {
   badge: string;
   badgeIcon: IconName;
   title: string;
+  /** Optional short line under the title (from the backend). */
+  subtitle?: string;
   text: string;
 };
 
 /** Navy hero of the sub-services screen (reference 17). */
-export const ServiceHero = memo(function ServiceHero({ badge, badgeIcon, title, text }: ServiceHeroProps) {
+export const ServiceHero = memo(function ServiceHero({ badge, badgeIcon, title, subtitle, text }: ServiceHeroProps) {
   return (
     <View style={styles.card}>
       <View style={styles.glow} pointerEvents="none" />
@@ -27,9 +29,16 @@ export const ServiceHero = memo(function ServiceHero({ badge, badgeIcon, title, 
       <AppText variant="tagline" color="textInverse" accessibilityRole="header" style={styles.title}>
         {title}
       </AppText>
-      <AppText variant="caption" color="textInverseMuted" style={styles.text}>
-        {text}
-      </AppText>
+      {!!subtitle && (
+        <AppText variant="captionStrong" color="textInverse" style={styles.text}>
+          {subtitle}
+        </AppText>
+      )}
+      {!!text && (
+        <AppText variant="caption" color="textInverseMuted" style={styles.text}>
+          {text}
+        </AppText>
+      )}
     </View>
   );
 });

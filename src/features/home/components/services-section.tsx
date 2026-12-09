@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { memo } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
@@ -72,9 +73,13 @@ export const ServicesSection = memo(function ServicesSection({ services, onOpenS
               accessibilityLabel={service.title}
               onPress={() => onOpenService(service.id)}
               style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}>
-              <View style={styles.iconWrap}>
-                <Icon name={service.icon} size={20} color="accent" />
-              </View>
+              {service.imageUri ? (
+                <Image source={{ uri: service.imageUri }} style={styles.image} contentFit="cover" transition={150} accessibilityIgnoresInvertColors />
+              ) : (
+                <View style={styles.iconWrap}>
+                  <Icon name={service.icon} size={20} color="accent" />
+                </View>
+              )}
               <AppText variant="captionStrong" align="center" style={styles.cardTitle}>
                 {service.title}
               </AppText>
@@ -117,6 +122,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: 'rgba(240, 90, 34, 0.1)',
   },
+  image: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.md, backgroundColor: colors.surfaceMuted },
   cardTitle: { color: colors.textPrimary, lineHeight: 19 },
   empty: { paddingVertical: spacing.lg },
   errorBox: { paddingVertical: spacing.md, alignItems: 'center', gap: spacing.xs },

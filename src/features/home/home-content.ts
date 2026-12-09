@@ -11,6 +11,8 @@ export type HomeService = {
   id: string;
   title: string;
   icon: IconName;
+  /** Card image (full URL) when the service is pictured by an image in the Admin Dashboard; null = icon. */
+  imageUri: string | null;
   /** Extra words matched by the search field. */
   keywords: string;
 };

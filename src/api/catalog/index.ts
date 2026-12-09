@@ -14,10 +14,16 @@ export type ServiceNode = {
   /** Own category, or the main service's. */
   category: string;
   description: string;
+  /** Short line under the title. */
+  subtitle: string;
   /** Material Symbols name (the backend only accepts names the app can render). */
   icon: string;
   /** Optional picture: absolute https URL or a backend `/uploads/...` path. */
   imageUrl: string;
+  /** Cards show the image (`image`, only sent when an image is set) or the icon. */
+  visualType: 'icon' | 'image';
+  /** Header image of the service screen ('' = none). Same URL forms as `imageUrl`. */
+  heroImageUrl: string;
   /** Heading above the inline sub-services of an expanded card. */
   subServicesHeading: string;
   /** Hero text of the node's sub-services screen; empty = `description`. */

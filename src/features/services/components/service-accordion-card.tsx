@@ -5,7 +5,8 @@ import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { colors, palette, radius, spacing } from '@/design-system';
 
-import { toIconName, type Service, type SubService } from '../service-catalog';
+import type { Service, SubService } from '../service-catalog';
+import { ServiceVisual, usesServiceImage } from './service-visual';
 import { SubServiceCard } from './sub-service-card';
 
 type ServiceAccordionCardProps = {
@@ -37,8 +38,8 @@ export const ServiceAccordionCard = memo(function ServiceAccordionCard({
         accessibilityState={{ expanded }}
         onPress={() => onToggle(service.slug)}
         style={({ pressed }) => [styles.header, pressed && styles.headerPressed]}>
-        <View style={[styles.iconWrap, expanded && styles.iconWrapExpanded]}>
-          <Icon name={toIconName(service.icon)} size={20} color={expanded ? 'onAccent' : 'accent'} />
+        <View style={[styles.iconWrap, expanded && styles.iconWrapExpanded, usesServiceImage(service) && styles.imageWrap]}>
+          <ServiceVisual node={service} size={20} color={expanded ? 'onAccent' : 'accent'} />
         </View>
         <View style={styles.copy}>
           {!!service.category && (
@@ -49,6 +50,11 @@ export const ServiceAccordionCard = memo(function ServiceAccordionCard({
           <AppText variant="captionStrong" style={styles.title}>
             {service.title}
           </AppText>
+          {!!service.subtitle && (
+            <AppText variant="caption" color="textSecondary" style={styles.subtitle}>
+              {service.subtitle}
+            </AppText>
+          )}
           {!!service.description && (
             <AppText variant="caption" color="textSecondary" style={styles.text}>
               {service.description}
@@ -106,6 +112,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(240, 90, 34, 0.1)',
   },
   iconWrapExpanded: { borderRadius: radius.md, backgroundColor: palette.orange500 },
+  imageWrap: { overflow: 'hidden', borderRadius: radius.md, backgroundColor: colors.surfaceMuted },
+  subtitle: { fontWeight: '600', lineHeight: 18 },
   copy: { flex: 1, alignItems: 'flex-start', gap: 1 },
   category: { fontSize: 11.5, lineHeight: 17 },
   title: { fontSize: 14, lineHeight: 22 },
