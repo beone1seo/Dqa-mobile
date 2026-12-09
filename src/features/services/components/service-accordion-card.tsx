@@ -1,0 +1,123 @@
+import { memo } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { AppText } from '@/components/ui/app-text';
+import { Icon } from '@/components/ui/icon';
+import { colors, palette, radius, spacing } from '@/design-system';
+
+import type { Service, SubService } from '../service-catalog';
+import { SubServiceCard } from './sub-service-card';
+
+type ServiceAccordionCardProps = {
+  service: Service;
+  expanded: boolean;
+  onToggle: (serviceId: string) => void;
+  onOpenSubService: (service: Service, item: SubService) => void;
+};
+
+/**
+ * Service card of "جميع الخدمات" (references 12, 13): category, title and description with a +
+ * toggle. Expanded, the card turns orange and lists the service's sub-services inline.
+ */
+export const ServiceAccordionCard = memo(function ServiceAccordionCard({
+  service,
+  expanded,
+  onToggle,
+  onOpenSubService,
+}: ServiceAccordionCardProps) {
+  return (
+    <View style={[styles.card, expanded && styles.cardExpanded]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={service.title}
+        accessibilityHint={expanded ? 'إخفاء الخدمات الفرعية' : 'عرض الخدمات الفرعية'}
+        accessibilityState={{ expanded }}
+        onPress={() => onToggle(service.id)}
+        style={({ pressed }) => [styles.header, pressed && styles.headerPressed]}>
+        <View style={[styles.iconWrap, expanded && styles.iconWrapExpanded]}>
+          <Icon name={service.icon} size={20} color={expanded ? 'onAccent' : 'accent'} />
+        </View>
+        <View style={styles.copy}>
+          <AppText variant="caption" color="accentStrong" style={styles.category}>
+            {service.category}
+          </AppText>
+          <AppText variant="captionStrong" style={styles.title}>
+            {service.title}
+          </AppText>
+          <AppText variant="caption" color="textSecondary" style={styles.text}>
+            {service.description}
+          </AppText>
+        </View>
+        <View style={[styles.toggle, expanded && styles.toggleExpanded]}>
+          <Icon name={expanded ? 'remove' : 'add'} size={18} color={expanded ? 'onAccent' : 'textPrimary'} />
+        </View>
+      </Pressable>
+
+      {expanded && (
+        <View style={styles.panel}>
+          <AppText variant="captionStrong" style={styles.panelHeading}>
+            {service.subServicesHeading}
+          </AppText>
+          {service.subServices.map((item) => (
+            <SubServiceCard key={item.id} item={item} variant="compact" onPress={(sub) => onOpenSubService(service, sub)} />
+          ))}
+        </View>
+      )}
+    </View>
+  );
+});
+
+const styles = StyleSheet.create({
+  card: {
+    overflow: 'hidden',
+    borderRadius: radius.lg + 2,
+    borderWidth: 1,
+    borderColor: colors.fieldBorder,
+    backgroundColor: colors.background,
+    boxShadow: '0 2px 8px rgba(8, 26, 51, 0.04)',
+  },
+  cardExpanded: { borderWidth: 1.5, borderColor: palette.orange500 },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.md,
+  },
+  headerPressed: { backgroundColor: colors.surfaceMuted },
+  iconWrap: {
+    alignSelf: 'flex-start',
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(240, 90, 34, 0.1)',
+  },
+  iconWrapExpanded: { borderRadius: radius.md, backgroundColor: palette.orange500 },
+  copy: { flex: 1, alignItems: 'flex-start', gap: 1 },
+  category: { fontSize: 11.5, lineHeight: 17 },
+  title: { fontSize: 14, lineHeight: 22 },
+  text: { lineHeight: 19 },
+  toggle: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: colors.surfaceMuted,
+    borderWidth: 1,
+    borderColor: colors.fieldBorder,
+  },
+  toggleExpanded: { backgroundColor: palette.orange500, borderColor: palette.orange500 },
+  panel: {
+    gap: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(240, 90, 34, 0.15)',
+    backgroundColor: 'rgba(240, 90, 34, 0.04)',
+  },
+  panelHeading: { fontSize: 12, alignSelf: 'flex-start', marginBottom: 2 },
+});

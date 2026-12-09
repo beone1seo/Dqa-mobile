@@ -1,4 +1,5 @@
-import { useCallback, useRef, type ComponentRef } from 'react';
+import { router, useLocalSearchParams } from 'expo-router';
+import { useCallback, useEffect, useRef, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -16,6 +17,7 @@ import { HomeMenuSheet } from '@/features/home/components/home-menu-sheet';
 import { ServicesSection } from '@/features/home/components/services-section';
 import { WhyDqaSection } from '@/features/home/components/why-dqa-section';
 import { useHome } from '@/features/home/hooks/use-home';
+import { servicesNav } from '@/features/services/navigation';
 import { NotificationPanel } from '@/features/notifications/components/notification-panel';
 
 /**
@@ -33,6 +35,17 @@ export default function HomeScreen() {
   const contactY = useRef(0);
 
   const goToContact = useCallback(() => scrollRef.current?.scrollTo({ y: contactY.current, animated: true }), []);
+
+  // ?focus=contact (services "book with DQA" actions): scroll to the contact form once laid out.
+  const { focus } = useLocalSearchParams<{ focus?: string }>();
+  useEffect(() => {
+    if (focus !== 'contact') return;
+    const timer = setTimeout(() => {
+      goToContact();
+      router.setParams({ focus: undefined });
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [focus, goToContact]);
 
   return (
     <DirectionView direction="rtl" style={[styles.root, { paddingTop: insets.top }]}>
@@ -58,8 +71,8 @@ export default function HomeScreen() {
             placeholder="ابحث عن خدمة أو استشارة..."
             accessibilityLabel="ابحث عن خدمة أو استشارة"
           />
-          <HealthCheckCard onStart={home.showComingSoon} />
-          <ServicesSection services={home.services} onOpenService={home.showComingSoon} onShowAll={home.showComingSoon} />
+          <HealthCheckCard onStart={servicesNav.openHealthCheck} />
+          <ServicesSection services={home.services} onOpenService={servicesNav.openService} onShowAll={servicesNav.openAll} />
         </View>
 
         <WhyDqaSection />

@@ -3,21 +3,11 @@ import { Alert, Linking } from 'react-native';
 
 import { useAuth } from '@/context/auth-context';
 import { useInbox } from '@/context/inbox-context';
+import { normalizeArabic as normalize } from '@/features/services/search';
 
 import { COMING_SOON, HOME_SERVICES } from '../home-content';
 
 export const WELCOME_TOAST = 'أهلاً بيك في DQA! تم إنشاء حسابك بنجاح 🎉';
-
-/** Arabic-insensitive normalisation for the local service search (alef/ya/ta marbuta forms, diacritics). */
-function normalize(text: string): string {
-  return text
-    .replace(/[ً-ْـ]/g, '')
-    .replace(/[أإآ]/g, 'ا')
-    .replace(/ى/g, 'ي')
-    .replace(/ة/g, 'ه')
-    .trim()
-    .toLowerCase();
-}
 
 /**
  * Home screen state and actions. The screen component only renders; everything it needs

@@ -72,6 +72,8 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         {/* Splash -> onboarding -> login (or guest) -> Home */}
         <Stack.Protected guard={onboarded && inApp}>
           <Stack.Screen name="(tabs)" />
+          {/* Services catalogue: all services, sub-services, health check entry (guest or signed in). */}
+          <Stack.Screen name="services" options={{ animation: "slide_from_left" }} />
         </Stack.Protected>
         {/* Notification inbox / push deep-link target: signed-in users only. */}
         <Stack.Protected guard={onboarded && auth.status === "authenticated"}>
