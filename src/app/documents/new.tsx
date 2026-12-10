@@ -7,7 +7,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { isApiClientError } from '@/api';
 import { documentsApi, type DocumentCategory, type DocumentType } from '@/api/documents';
+import { AppText } from '@/components/ui/app-text';
 import { DirectionView } from '@/components/ui/direction-view';
+import { Icon } from '@/components/ui/icon';
 import { KeyboardAwareScrollView } from '@/components/ui/keyboard-aware-scroll-view';
 import { TextArea } from '@/components/ui/text-area';
 import { TextField } from '@/components/ui/text-field';
@@ -41,6 +43,8 @@ export default function NewDocumentScreen() {
   const [errors, setErrors] = useState<Errors>({});
   const [progress, setProgress] = useState<number | null>(null);
   const [maxBytes, setMaxBytes] = useState(DEFAULT_MAX_FILE_BYTES);
+  /** The server refuses uploads right now (private storage not ready): said before a file is picked. */
+  const [uploadsOff, setUploadsOff] = useState(false);
   const mounted = useRef(true);
 
   // The server's own size limit (DOCUMENT_MAX_MB) for the hint and the local check.
@@ -48,7 +52,11 @@ export default function NewDocumentScreen() {
     mounted.current = true;
     documentsApi
       .summary()
-      .then((summary) => mounted.current && setMaxBytes(summary.limits.maxFileBytes))
+      .then((summary) => {
+        if (!mounted.current) return;
+        setMaxBytes(summary.limits.maxFileBytes);
+        setUploadsOff(summary.uploadsAvailable === false);
+      })
       .catch(() => undefined);
     return () => {
       mounted.current = false;
@@ -156,11 +164,20 @@ export default function NewDocumentScreen() {
             minLines={3}
             disabled={uploading}
           />
+          {uploadsOff && (
+            <View style={styles.unavailable} accessibilityRole="alert">
+              <Icon name="error" size={18} color="accentStrong" />
+              <AppText variant="caption" color="textPrimary" style={styles.unavailableText}>
+                رفع المستندات غير متاح حاليًا، حاول مرة أخرى لاحقًا. مستنداتك المحفوظة متاحة كالمعتاد.
+              </AppText>
+            </View>
+          )}
           <View style={styles.actions}>
             <PillButton
               label={uploading ? `جارٍ رفع المستند… ${percent}٪` : 'حفظ المستند'}
               icon="save"
               loading={uploading}
+              disabled={uploadsOff}
               onPress={() => void save()}
             />
           </View>
@@ -172,6 +189,17 @@ export default function NewDocumentScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: DOCS.page },
+  unavailable: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.xs,
+    padding: spacing.sm,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: '#F5C2B0',
+    backgroundColor: '#FFEDE8',
+  },
+  unavailableText: { flex: 1, lineHeight: 19 },
   top: { backgroundColor: colors.background, zIndex: 1 },
   scroll: { flex: 1 },
   content: { paddingHorizontal: pageGutter - 4, paddingTop: spacing.md },

@@ -105,6 +105,10 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="legal-modal" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
           {/* "من نحن" (Home menu): managed content page, signed in, guest or signed out. */}
           <Stack.Screen name="about" options={{ animation: "slide_from_left" }} />
+          {/* "أسعارنا" (Home menu): prices managed in the Dashboard's "إدارة الأسعار". */}
+          <Stack.Screen name="pricing" options={{ animation: "slide_from_left" }} />
+          {/* Any managed content page by its stable key (pages added in the Dashboard, notification links). */}
+          <Stack.Screen name="pages/[key]" options={{ animation: "slide_from_left" }} />
         </Stack.Protected>
       </Stack>
 

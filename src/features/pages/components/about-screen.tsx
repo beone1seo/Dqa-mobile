@@ -69,9 +69,10 @@ function useSpotlightAction() {
  * sections published from the Admin Dashboard (hero, content cards, numbered features, spotlight
  * with its call to action). Reloaded on focus and by pull to refresh; nothing is bundled.
  */
-export function AboutScreen() {
+export function AboutScreen({ pageKey = 'about' }: { pageKey?: string }) {
   const insets = useSafeAreaInsets();
-  const { status, page, refreshing, error, retry, refresh } = useContentPage('about');
+  // "من نحن", or any page added in the Dashboard with the "sections" layout (same design).
+  const { status, page, refreshing, error, retry, refresh } = useContentPage(pageKey);
   const onAction = useSpotlightAction();
   const sections = Array.isArray(page?.sections) ? page.sections : [];
 

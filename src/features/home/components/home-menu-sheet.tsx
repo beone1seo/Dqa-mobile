@@ -7,7 +7,9 @@ import { AppText, SINGLE_LINE_LABEL } from '@/components/ui/app-text';
 import { BrandLockup } from '@/components/ui/brand-logo';
 import { Icon } from '@/components/ui/icon';
 import { colors, fontFamily, palette, radius, spacing, type ColorToken, type IconName } from '@/design-system';
-import { openLegalDocument } from '@/features/legal/components/legal-links';
+import { openLegalDocument, useLegalLabels } from '@/features/legal/components/legal-links';
+import { pageRoute } from '@/features/pages/page-routes';
+import { useMenuPages } from '@/features/pages/use-public-pages';
 
 type HomeMenuSheetProps = {
   visible: boolean;
@@ -31,6 +33,9 @@ export const HomeMenuSheet = memo(function HomeMenuSheet({ visible, isGuest, onC
     onClose();
     action();
   };
+  // Pages added in the Dashboard and marked "show in menus", and the legal documents' titles.
+  const menuPages = useMenuPages();
+  const legalLabels = useLegalLabels();
 
   return (
     <SideDrawer visible={visible} side="left" onClose={onClose} accessibilityLabel="القائمة">
@@ -48,9 +53,12 @@ export const HomeMenuSheet = memo(function HomeMenuSheet({ visible, isGuest, onC
       <ScrollView style={styles.items} contentContainerStyle={styles.itemsContent}>
         <MenuRow icon="info" label="من نحن" onPress={run(() => router.push('/about'))} />
         <MenuRow icon="headset_mic" label="تواصل معنا" onPress={run(onContact)} />
-        <MenuRow icon="account_balance_wallet" label="أسعارنا" onPress={run(onComingSoon)} />
-        <MenuRow icon="verified_user" label="سياسة الخصوصية" onPress={run(() => openLegalDocument('privacy', 'page'))} />
-        <MenuRow icon="description" label="الشروط والأحكام" onPress={run(() => openLegalDocument('terms', 'page'))} />
+        <MenuRow icon="account_balance_wallet" label="أسعارنا" onPress={run(() => router.push('/pricing'))} />
+        {menuPages.map((page) => (
+          <MenuRow key={page.key} icon={page.layout === 'legal' ? 'description' : 'info'} label={page.title} onPress={run(() => router.push(pageRoute(page.key)))} />
+        ))}
+        <MenuRow icon="verified_user" label={legalLabels.privacy} onPress={run(() => openLegalDocument('privacy', 'page'))} />
+        <MenuRow icon="description" label={legalLabels.terms} onPress={run(() => openLegalDocument('terms', 'page'))} />
         {/* Trash icon: "person_remove" draws a minus sign that reads as a stray dash next to the label. */}
         {!isGuest && <MenuRow icon="delete" label="حذف الحساب" tone="danger" onPress={run(onComingSoon)} />}
       </ScrollView>

@@ -26,6 +26,20 @@ export function getService(services: readonly Service[] | null | undefined, serv
   return services?.find((service) => service.slug === serviceId);
 }
 
+/** Slug path from the main service (['company-formation', 'new-company']) of the node with this id, or null. */
+export function findPathById(services: readonly Service[] | null | undefined, id: string): string[] | null {
+  const walk = (nodes: readonly ServiceNode[], prefix: string[]): string[] | null => {
+    for (const node of nodes) {
+      const path = [...prefix, node.slug];
+      if (node.id === id) return path;
+      const found = walk(node.children ?? [], path);
+      if (found) return found;
+    }
+    return null;
+  };
+  return services ? walk(services, []) : null;
+}
+
 /** Resolves a sub-service by its slug path under a service (e.g. ['licenses-registers', 'needs-card']). */
 export function getSubService(service: Service, path: readonly string[]): SubService | undefined {
   let level: readonly SubService[] = service.children;

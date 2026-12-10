@@ -90,7 +90,14 @@ focus and pull to refresh); nothing of their content is bundled in the app. Regi
 versions in force (`GET /api/pages/legal/versions`) and sends
 `legalConsent: { accepted: true, termsVersion, privacyVersion }`; if the backend refuses them
 (documents updated meanwhile), the app refetches the versions and shows the backend message.
-"من نحن" (`/about`, from the Home menu) is served the same way (`GET /api/pages/about`).
+"من نحن" (`/about`, from the Home menu) is served the same way (`GET /api/pages/about`). The
+link labels and the consent text use the documents' published titles (`GET /api/pages/legal/versions`).
+
+Pages added in the Dashboard open at `/pages/[key]` (by their stable key, never their website
+address), drawn with their layout (`sections` = the من نحن screen, `legal` = the legal document
+screen); those marked "show in menus" are listed in the Home menu (`GET /api/pages`). Notification
+links open a service by its stable id and a page by its key; a service address that is no longer
+current (slug changed) is resolved by id, or through `GET /api/redirects/resolve`, and replaced.
 
 ## Project structure
 

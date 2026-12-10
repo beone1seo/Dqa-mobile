@@ -25,10 +25,11 @@ import { LegalPageSkeleton, PageError } from '@/features/pages/components/page-s
 import { clauseCount, formatPublishedAt } from '@/features/pages/format';
 import { useContentPage } from '@/features/pages/use-content-page';
 
-import { LEGAL_LINK_LABELS, type LegalDocumentId, type LegalPresentation } from '../legal';
+import { isLegalDocumentId, LEGAL_LINK_LABELS, type LegalDocumentId, type LegalPresentation } from '../legal';
 
-/** Design references س1-س2 (privacy) and ش1-ش2 (terms). */
+/** Design references س1-س2 (privacy) and ش1-ش2 (terms); pages added in the Dashboard use the first. */
 const HEADER_ICONS: Record<LegalDocumentId, IconName> = { terms: 'description', privacy: 'verified_user' };
+const headerIcon = (key: string): IconName => (isLegalDocumentId(key) ? HEADER_ICONS[key] : 'description');
 /** Page background and card border sampled from the references. */
 const PAGE_BACKGROUND = '#F4F6FA';
 const CARD_BORDER = '#E6EBF3';
@@ -127,7 +128,11 @@ function useActiveSection(count: number) {
  * reproduces the approved mobile designs: white header (back button, title, DQA mark), navy
  * document card, then one white card per numbered section, scrolling vertically.
  */
-export function LegalDocumentScreen({ documentId, presentation = 'page' }: { documentId: LegalDocumentId; presentation?: LegalPresentation }) {
+/**
+ * `documentId` is a page key: the two registration documents, or any page added in the Dashboard
+ * with the "legal" layout (same design, neutral header icon).
+ */
+export function LegalDocumentScreen({ documentId, presentation = 'page' }: { documentId: string; presentation?: LegalPresentation }) {
   const isModal = presentation === 'modal';
   const insets = useSafeAreaInsets();
   const { status, page, refreshing, error, retry, refresh } = useContentPage(documentId);
@@ -143,7 +148,7 @@ export function LegalDocumentScreen({ documentId, presentation = 'page' }: { doc
   const updated = formatPublishedAt(page?.publishedAt);
   const clauses = page?.statusNote?.trim() || (sections.length ? clauseCount(sections.length) : '');
   const meta = [updated && `آخر تحديث: ${updated}`, clauses].filter(Boolean).join(' · ');
-  const headerTitle = page?.title || LEGAL_LINK_LABELS[documentId];
+  const headerTitle = page?.title || (isLegalDocumentId(documentId) ? LEGAL_LINK_LABELS[documentId] : '');
 
   return (
     <DirectionView direction="rtl" style={styles.root}>
@@ -195,7 +200,7 @@ export function LegalDocumentScreen({ documentId, presentation = 'page' }: { doc
                 <TextParagraphs text={page.intro} style={styles.bannerIntro} gap={4} />
               </View>
               <View style={styles.bannerIcon}>
-                <Icon name={HEADER_ICONS[documentId]} size={18} color="accent" />
+                <Icon name={headerIcon(documentId)} size={18} color="accent" />
               </View>
             </View>
 

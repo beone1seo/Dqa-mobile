@@ -57,6 +57,8 @@ export type DocumentSummary = {
   byCategory: Record<DocumentCategory, number>;
   lastUploadedAt: string | null;
   limits: { maxFileBytes: number; maxDocuments: number; fileTypes: string[] };
+  /** False while the server refuses uploads (its private storage is not ready); reading still works. */
+  uploadsAvailable?: boolean;
 };
 
 /** A picked file: a local URI on iOS / Android, a browser File on Expo web. */

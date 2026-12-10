@@ -25,10 +25,20 @@ export type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   icon?: IconName;
 };
 
+/**
+ * Labels longer than this (e.g. a service's booking action "احصل على عرض سعر لباقة ...") use a
+ * smaller font and may wrap to two lines inside the same button height, instead of one shrunken,
+ * clipped line. Short labels keep the single-line style.
+ */
+const LONG_LABEL = 26;
+/** Two lines of 13.5/19 fit the 52px (and 44px) button heights with room to spare. */
+const LONG_LABEL_TEXT = { numberOfLines: 2, adjustsFontSizeToFit: true, minimumFontScale: 0.8 } as const;
+
 /** Full-width call-to-action button. */
 export const Button = memo(function Button({ label, variant = 'primary', loading = false, disabled, icon, ...rest }: ButtonProps) {
   const tokens = VARIANTS[variant];
   const inactive = !!disabled || loading;
+  const long = label.length > LONG_LABEL;
   return (
     <Pressable
       accessibilityRole="button"
@@ -52,7 +62,8 @@ export const Button = memo(function Button({ label, variant = 'primary', loading
             variant={variant === 'secondary' ? 'buttonSecondary' : 'button'}
             color={tokens.label}
             align="center"
-            {...SINGLE_LINE_LABEL}>
+            style={long ? styles.longLabel : styles.label}
+            {...(long ? LONG_LABEL_TEXT : SINGLE_LINE_LABEL)}>
             {label}
           </AppText>
         </View>
@@ -75,6 +86,9 @@ const styles = StyleSheet.create({
     maxWidth: '100%',
     paddingHorizontal: 12,
   },
+  /** Lets the label take the room left by the icon (and wrap there) instead of overflowing. */
+  label: { flexShrink: 1 },
+  longLabel: { flexShrink: 1, fontSize: 13.5, lineHeight: 19 },
   pressed: {
     opacity: 0.88,
   },

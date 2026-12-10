@@ -1,13 +1,19 @@
 import { api } from '../client';
 
 /**
- * Managed content pages (/api/pages, public): "من نحن", Privacy Policy and Terms of Use. Their
- * whole text is written and published from the Admin Dashboard; the website shows the same pages.
+ * Managed content pages (/api/pages, public): the system pages ("من نحن", Privacy Policy, Terms of
+ * Use) and every page added in the Admin Dashboard. Their text, address (slug), design (layout) and
+ * menu visibility are managed there; the website shows the same pages. Pages are opened by their
+ * stable key, never by their slug (which an admin can change).
  * Every text field is plain text (rendered as text, never HTML); paragraphs may contain line
  * breaks. Optional fields are absent when not set.
  */
 
-export type ContentPageKey = 'about' | 'privacy' | 'terms';
+/** "about", "privacy", "terms", or "page-…" for a page added in the Dashboard. */
+export type ContentPageKey = string;
+
+/** Design of a page: "sections" = the من نحن design, "legal" = the legal document design. */
+export type PageLayout = 'sections' | 'legal';
 
 export type ContentImage = { url: string; alt: string };
 
@@ -39,7 +45,12 @@ export type ContentSection =
 
 export type ContentPage = {
   key: ContentPageKey;
+  /** Website address ("/about"), managed in the Dashboard. */
   path: string;
+  slug: string;
+  layout: PageLayout;
+  /** A registration document (terms / privacy): versioned. */
+  legal: boolean;
   title: string;
   heading: string;
   intro: string;
@@ -55,11 +66,48 @@ export type ContentPage = {
   version: string | null;
 };
 
+/** A published page in the list (menus, page layouts). */
+export type PageSummary = {
+  key: ContentPageKey;
+  slug: string;
+  path: string;
+  layout: PageLayout;
+  legal: boolean;
+  /** System pages (من نحن, legal documents) have their own entries in the app. */
+  system: boolean;
+  title: string;
+  summary: string;
+  showInMenu: boolean;
+  order: number;
+};
+
 /** Versions of the legal documents in force (the ones a registration must accept). */
 export type LegalVersions = { terms: string; privacy: string };
 
+/** Title (consent and link labels) and address of each registration document. */
+export type LegalDocumentLink = { key: 'terms' | 'privacy'; title: string; slug: string; path: string; version: string };
+
 export const pagesApi = {
+  /** Published pages, in the Dashboard order. */
+  list: () => api.get<{ pages: PageSummary[] }>('/pages').then((data) => data.pages ?? []),
   /** A published page; 404 CONTENT_PAGE_NOT_FOUND when it is not published. */
-  get: (key: ContentPageKey) => api.get<{ page: ContentPage }>(`/pages/${key}`).then((data) => data.page),
+  get: (key: ContentPageKey) => api.get<{ page: ContentPage }>(`/pages/${encodeURIComponent(key)}`).then((data) => data.page),
   legalVersions: () => api.get<{ versions: LegalVersions }>('/pages/legal/versions').then((data) => data.versions),
+  /** Versions in force plus the documents' titles and addresses. */
+  legal: () =>
+    api
+      .get<{ versions: LegalVersions; documents?: LegalDocumentLink[] }>('/pages/legal/versions')
+      .then((data) => ({ versions: data.versions, documents: data.documents ?? [] })),
+};
+
+/**
+ * Old addresses (a slug changed): the current address of what lived at `path` ("/services/a/b",
+ * "/about-us"), or null. The backend answers with live addresses only, so this never loops.
+ */
+export const redirectsApi = {
+  resolve: (path: string) =>
+    api
+      .get<{ path: string; kind: 'service' | 'page' }>('/redirects/resolve', { params: { path } })
+      .then((data) => data)
+      .catch(() => null),
 };

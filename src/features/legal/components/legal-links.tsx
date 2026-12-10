@@ -5,7 +5,20 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { fontFamily } from '@/design-system';
 
+import { useLegalDocuments } from '@/features/pages/use-public-pages';
+
 import { LEGAL_LINK_LABELS, LEGAL_MODAL_ROUTE, LEGAL_ROUTES, type LegalDocumentId, type LegalPresentation } from '../legal';
+
+/**
+ * Labels of the links to the registration documents: their published titles (managed in the
+ * Dashboard, GET /api/pages/legal/versions); the app's navigation labels only until they are known
+ * (first launch offline).
+ */
+export function useLegalLabels(): Record<LegalDocumentId, string> {
+  const { data } = useLegalDocuments();
+  const titleOf = (id: LegalDocumentId) => data?.find((doc) => doc.key === id)?.title || LEGAL_LINK_LABELS[id];
+  return { terms: titleOf('terms'), privacy: titleOf('privacy') };
+}
 
 /**
  * Opens a legal document inside the app (never an external browser or WebView):
@@ -34,11 +47,11 @@ export function LegalTextLink({ id, label, presentation = 'page' }: { id: LegalD
   );
 }
 
-function FooterLink({ id, presentation }: { id: LegalDocumentId; presentation: LegalPresentation }) {
+function FooterLink({ id, label, presentation }: { id: LegalDocumentId; label: string; presentation: LegalPresentation }) {
   return (
     <Pressable onPress={() => openLegalDocument(id, presentation)} accessibilityRole="link" hitSlop={6} style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
       <AppText variant="caption" color="textSecondary">
-        {LEGAL_LINK_LABELS[id]}
+        {label}
       </AppText>
     </Pressable>
   );
@@ -46,13 +59,14 @@ function FooterLink({ id, presentation }: { id: LegalDocumentId; presentation: L
 
 /** "الشروط والأحكام · سياسة الخصوصية": persistent access from the auth screens' footer. */
 export const LegalLinks = memo(function LegalLinks({ presentation = 'page' }: { presentation?: LegalPresentation }) {
+  const labels = useLegalLabels();
   return (
     <View style={styles.row} accessibilityRole="none">
-      <FooterLink id="terms" presentation={presentation} />
+      <FooterLink id="terms" label={labels.terms} presentation={presentation} />
       <AppText variant="caption" color="placeholder" importantForAccessibility="no">
         ·
       </AppText>
-      <FooterLink id="privacy" presentation={presentation} />
+      <FooterLink id="privacy" label={labels.privacy} presentation={presentation} />
     </View>
   );
 });

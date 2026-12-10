@@ -1,5 +1,9 @@
 import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { Alert, StyleSheet, View } from 'react-native';
+
+import { redirectsApi } from '@/api/pages';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
@@ -9,7 +13,7 @@ import { colors, radius, spacing } from '@/design-system';
 
 import { useServiceTree } from '../catalog-store';
 import { servicesNav } from '../navigation';
-import { getService, getSubService, toIconName, type Service, type SubService } from '../service-catalog';
+import { findPathById, getService, getSubService, toIconName, type Service, type SubService } from '../service-catalog';
 import { ServiceHero } from './service-hero';
 import { serviceImageUri } from './service-visual';
 import { CatalogError, CatalogLoading, ServiceNotFound, ServicesScreen } from './services-screen';
@@ -22,6 +26,53 @@ function HeaderImage({ url }: { url: string }) {
   return <Image source={{ uri }} style={styles.image} contentFit="cover" accessibilityIgnoresInvertColors transition={150} />;
 }
 
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Replaces the current screen by the node at this slug path (no extra entry in the stack). */
+function replaceWithPath(path: readonly string[]) {
+  const [serviceId, ...rest] = path;
+  if (!serviceId) return;
+  if (rest.length) router.replace({ pathname: '/services/[serviceId]/[...path]', params: { serviceId, path: rest } });
+  else router.replace({ pathname: '/services/[serviceId]', params: { serviceId } });
+}
+
+/**
+ * An address that matches no current service (its slug, or a parent's, changed since the link
+ * was made): the node is found by its stable id when the link carries one (notification links),
+ * otherwise the backend resolves the old address (database redirect mapping). The screen is
+ * replaced by the node's current address; "not found" only when nothing lives there any more.
+ * The backend answers with live addresses only, and one lookup is made per address, so no loop.
+ */
+function OldServiceAddress({ slugPath, stableId, tree }: { slugPath: readonly string[]; stableId?: string; tree: readonly Service[] }) {
+  const key = slugPath.join('/');
+  const [missing, setMissing] = useState<string | null>(null);
+
+  useEffect(() => {
+    const byId = stableId ? findPathById(tree, stableId) : null;
+    if (byId && byId.join('/') !== key) {
+      replaceWithPath(byId);
+      return undefined;
+    }
+    let cancelled = false;
+    void redirectsApi.resolve(`/services/${key}`).then((result) => {
+      if (cancelled) return;
+      const parts = result?.kind === 'service' ? result.path.replace(/^\/services\/?/, '').split('/').filter(Boolean) : [];
+      if (parts.length && parts.every((part) => SLUG.test(part)) && parts.join('/') !== key) replaceWithPath(parts);
+      else setMissing(key);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [key, stableId, tree]);
+
+  if (missing === key) return <ServiceNotFound />;
+  return (
+    <ServicesScreen title="الخدمات">
+      <CatalogLoading layout="detail" />
+    </ServicesScreen>
+  );
+}
+
 /**
  * One node of the backend service tree, addressed by the main service's slug and the slug path
  * below it (empty = the main service).
@@ -29,7 +80,7 @@ function HeaderImage({ url }: { url: string }) {
  *  - Without: the service itself and the way to book it.
  * Content, icons / images and the header image all come from the backend (no SEO data in the app).
  */
-export function ServiceNodeScreen({ serviceId, path }: { serviceId: string; path: readonly string[] }) {
+export function ServiceNodeScreen({ serviceId, path, stableId }: { serviceId: string; path: readonly string[]; stableId?: string }) {
   const tree = useServiceTree();
   const auth = useAuth();
   if (!tree.data) {
@@ -42,7 +93,7 @@ export function ServiceNodeScreen({ serviceId, path }: { serviceId: string; path
 
   const service: Service | undefined = getService(tree.data, serviceId);
   const node: SubService | undefined = service ? (path.length ? getSubService(service, path) : service) : undefined;
-  if (!service || !node) return <ServiceNotFound />;
+  if (!service || !node) return <OldServiceAddress slugPath={[serviceId, ...path]} stableId={stableId} tree={tree.data} />;
 
   if (node.children.length) {
     return (

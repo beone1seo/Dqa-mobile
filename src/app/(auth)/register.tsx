@@ -8,11 +8,12 @@ import { AuthScreenLayout } from '@/features/auth/components/auth-screen-layout'
 import { PasswordStrengthMeter } from '@/features/auth/components/password-strength-meter';
 import { useRegisterForm } from '@/features/auth/hooks/use-register-form';
 import { ANNUAL_TRANSACTION_VOLUME_QUESTION, ANNUAL_TRANSACTION_VOLUMES } from '@/features/auth/validation';
-import { LegalTextLink } from '@/features/legal/components/legal-links';
+import { LegalTextLink, useLegalLabels } from '@/features/legal/components/legal-links';
 
 /** Registration (design screen 7). On success the user continues to email verification. */
 export default function RegisterScreen() {
   const { field, submit, submitting, formError, password, volume, setVolume } = useRegisterForm();
+  const legalLabels = useLegalLabels();
 
   return (
     <AuthScreenLayout
@@ -55,11 +56,12 @@ export default function RegisterScreen() {
       </FormPasswordInput>
       <FormPasswordInput label="تأكيد كلمة المرور" icon="verified_user" placeholder="••••••••" autoComplete="new-password" {...field('confirmPassword')} />
 
-      {/* Required, unchecked by default. The documents open in a native modal over this screen, so nothing typed is lost. */}
-      <FormCheckbox accessibilityLabel="أوافق على الشروط والأحكام وسياسة الخصوصية" {...field('legalConsent')}>
-        أوافق على <LegalTextLink id="terms" label="الشروط والأحكام" presentation="modal" />
+      {/* Required, unchecked by default. The documents open in a native modal over this screen, so nothing typed is lost.
+          Labels: the documents' published titles (Dashboard). */}
+      <FormCheckbox accessibilityLabel={`أوافق على ${legalLabels.terms} و${legalLabels.privacy}`} {...field('legalConsent')}>
+        أوافق على <LegalTextLink id="terms" label={legalLabels.terms} presentation="modal" />
         {' و'}
-        <LegalTextLink id="privacy" label="سياسة الخصوصية" presentation="modal" />
+        <LegalTextLink id="privacy" label={legalLabels.privacy} presentation="modal" />
       </FormCheckbox>
 
       <FormAlert message={formError} />

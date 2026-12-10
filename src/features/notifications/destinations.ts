@@ -2,6 +2,7 @@ import type { Href } from 'expo-router';
 import { Linking } from 'react-native';
 
 import type { NotificationDestination } from '@/api/notifications';
+import { isPageKey, pageRoute } from '@/features/pages/page-routes';
 
 /**
  * Notification deep links. The backend stores a stable destination identifier with each
@@ -15,14 +16,19 @@ export const isNotificationId = (value: unknown): value is string => typeof valu
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/** Service / sub-service screen from its slug path ("company-formation/new-company"). */
-function serviceHref(path: unknown): Href {
+/**
+ * Service / sub-service screen from its slug path ("company-formation/new-company", refreshed by
+ * the backend when the notification is sent) and its stable id: if the path is no longer current
+ * (a slug changed later), the screen finds the service by id, or resolves the old address.
+ */
+function serviceHref(path: unknown, id: unknown): Href {
   const parts = typeof path === 'string' ? path.split('/') : [];
   const [serviceId, ...rest] = parts;
   if (!serviceId || parts.length > 8 || !parts.every((part) => SLUG.test(part))) return '/services';
+  const stable = isNotificationId(id) ? { id } : {};
   return rest.length
-    ? { pathname: '/services/[serviceId]/[...path]', params: { serviceId, path: rest } }
-    : { pathname: '/services/[serviceId]', params: { serviceId } };
+    ? { pathname: '/services/[serviceId]/[...path]', params: { serviceId, path: rest, ...stable } }
+    : { pathname: '/services/[serviceId]', params: { serviceId, ...stable } };
 }
 
 /** External https link of an admin announcement (no credentials), or null. */
@@ -52,7 +58,12 @@ export function destinationHref(destination: NotificationDestination | undefined
     case 'services':
       return '/services';
     case 'service':
-      return serviceHref(destination.params?.path);
+      return serviceHref(destination.params?.path, destination.params?.serviceId);
+    case 'page': {
+      // A content page by its stable key (its screen loads it; never by its website address).
+      const key = destination.params?.key;
+      return isPageKey(key) ? pageRoute(key) : '/';
+    }
     case 'health-check':
       return '/services/health-check';
     case 'terms':
