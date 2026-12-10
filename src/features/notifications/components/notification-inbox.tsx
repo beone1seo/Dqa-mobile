@@ -3,7 +3,7 @@ import { memo } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import type { InboxNotification } from '@/api/notifications';
-import { AppText } from '@/components/ui/app-text';
+import { AppText, SINGLE_LINE_LABEL } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { colors, fontFamily, palette, radius, spacing } from '@/design-system';
 import { useInbox } from '@/context/inbox-context';
@@ -113,7 +113,9 @@ export function NotificationInbox({ onNavigate, onRequestLogin, focusId = null }
         <AppText style={styles.emptyText}>إشعارات حسابك وتنبيهات الأمان هتظهر هنا بعد تسجيل الدخول.</AppText>
         {onRequestLogin && (
           <Pressable onPress={onRequestLogin} accessibilityRole="button" style={({ pressed }) => [styles.loginButton, pressed && styles.pressed]}>
-            <AppText style={styles.loginText}>تسجيل الدخول</AppText>
+            <AppText {...SINGLE_LINE_LABEL} style={styles.loginText}>
+              تسجيل الدخول
+            </AppText>
           </Pressable>
         )}
       </View>
@@ -237,8 +239,10 @@ const styles = StyleSheet.create({
   alertText: { flex: 1, fontFamily: fontFamily.arabic[500], fontSize: 12.5, lineHeight: 19, color: colors.danger },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6, paddingHorizontal: spacing.xl, paddingVertical: spacing.xxl },
   emptyIcon: { width: 60, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceMuted, marginBottom: 6 },
-  emptyTitle: { fontFamily: fontFamily.arabic[700], fontSize: 15, lineHeight: 24, color: colors.textPrimary, textAlign: 'center' },
-  emptyText: { fontFamily: fontFamily.arabic[400], fontSize: 12.5, lineHeight: 20, color: colors.textSecondary, textAlign: 'center' },
+  // Full width (not shrink-wrapped by the centered column): a measured-vs-drawn width gap on some
+  // Android devices otherwise adds a line that overflows onto the button below.
+  emptyTitle: { alignSelf: 'stretch', fontFamily: fontFamily.arabic[700], fontSize: 15, lineHeight: 24, color: colors.textPrimary, textAlign: 'center' },
+  emptyText: { alignSelf: 'stretch', fontFamily: fontFamily.arabic[400], fontSize: 12.5, lineHeight: 20, color: colors.textSecondary, textAlign: 'center' },
   loginButton: { marginTop: spacing.sm, height: 44, paddingHorizontal: spacing.xl, borderRadius: radius.md, backgroundColor: palette.orange400, alignItems: 'center', justifyContent: 'center' },
   loginText: { fontFamily: fontFamily.arabic[700], fontSize: 14, lineHeight: 22, color: colors.textPrimary },
   more: { marginVertical: spacing.md },

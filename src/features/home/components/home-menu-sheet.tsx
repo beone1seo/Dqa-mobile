@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { SideDrawer } from '@/components/overlay/side-drawer';
-import { AppText } from '@/components/ui/app-text';
+import { AppText, SINGLE_LINE_LABEL } from '@/components/ui/app-text';
 import { BrandLockup } from '@/components/ui/brand-logo';
 import { Icon } from '@/components/ui/icon';
 import { colors, fontFamily, palette, radius, spacing, type ColorToken, type IconName } from '@/design-system';
@@ -50,7 +50,8 @@ export const HomeMenuSheet = memo(function HomeMenuSheet({ visible, isGuest, onC
         <MenuRow icon="account_balance_wallet" label="أسعارنا" onPress={run(onComingSoon)} />
         <MenuRow icon="verified_user" label="سياسة الخصوصية" onPress={run(() => openLegalDocument('privacy', 'page'))} />
         <MenuRow icon="description" label="الشروط والأحكام" onPress={run(() => openLegalDocument('terms', 'page'))} />
-        {!isGuest && <MenuRow icon="person_remove" label="حذف الحساب" tone="danger" onPress={run(onComingSoon)} />}
+        {/* Trash icon: "person_remove" draws a minus sign that reads as a stray dash next to the label. */}
+        {!isGuest && <MenuRow icon="delete" label="حذف الحساب" tone="danger" onPress={run(onComingSoon)} />}
       </ScrollView>
 
       <View style={styles.footer}>
@@ -59,7 +60,9 @@ export const HomeMenuSheet = memo(function HomeMenuSheet({ visible, isGuest, onC
           accessibilityRole="button"
           style={({ pressed }) => [styles.session, isGuest ? styles.login : styles.logout, pressed && styles.pressed]}>
           <Icon name={isGuest ? 'login' : 'logout'} size={18} color={isGuest ? 'textPrimary' : 'danger'} />
-          <AppText style={[styles.sessionText, !isGuest && styles.logoutText]}>{isGuest ? 'تسجيل الدخول' : 'تسجيل الخروج'}</AppText>
+          <AppText {...SINGLE_LINE_LABEL} style={[styles.sessionText, !isGuest && styles.logoutText]}>
+            {isGuest ? 'تسجيل الدخول' : 'تسجيل الخروج'}
+          </AppText>
         </Pressable>
       </View>
     </SideDrawer>
@@ -89,7 +92,7 @@ const styles = StyleSheet.create({
   rowPressed: { backgroundColor: colors.surfaceMuted },
   rowLabel: { flex: 1, fontFamily: fontFamily.arabic[500], fontSize: 14, lineHeight: 22, color: colors.textPrimary },
   footer: { paddingHorizontal: spacing.lg, paddingTop: spacing.md, paddingBottom: spacing.md, borderTopWidth: 1, borderTopColor: '#EDF0F5' },
-  session: { height: 46, borderRadius: radius.md + 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs },
+  session: { height: 46, borderRadius: radius.md + 2, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: spacing.xs, paddingHorizontal: spacing.md },
   login: { backgroundColor: palette.orange400 },
   logout: { backgroundColor: '#FFF1F0', borderWidth: 1, borderColor: '#F3B8B2' },
   sessionText: { fontFamily: fontFamily.arabic[700], fontSize: 14.5, lineHeight: 22, color: colors.textPrimary },

@@ -10,7 +10,7 @@ export const OrDivider = memo(function OrDivider() {
   return (
     <View style={styles.divider} accessible={false}>
       <View style={styles.line} />
-      <AppText variant="caption" color="textSecondary">
+      <AppText variant="caption" color="textSecondary" numberOfLines={1} style={styles.orText}>
         أو
       </AppText>
       <View style={styles.line} />
@@ -107,6 +107,11 @@ const styles = StyleSheet.create({
     flex: 1,
     height: 1,
     backgroundColor: colors.indicatorInactive,
+  },
+  /** Never squeezed by the flexible lines (it was drawn as a clipped "أ" above the line). */
+  orText: {
+    flexShrink: 0,
+    paddingHorizontal: 2,
   },
   link: {
     flexDirection: 'row',

@@ -3,7 +3,7 @@ import { ActivityIndicator, Pressable, StyleSheet, View, type PressableProps } f
 
 import { colors, radius, type ColorToken, type IconName } from '@/design-system';
 
-import { AppText } from './app-text';
+import { AppText, SINGLE_LINE_LABEL } from './app-text';
 import { Icon } from './icon';
 
 type ButtonVariant = 'primary' | 'accent' | 'strong' | 'secondary';
@@ -48,7 +48,11 @@ export const Button = memo(function Button({ label, variant = 'primary', loading
       ) : (
         <View style={styles.content}>
           {icon && <Icon name={icon} size={18} color="fieldIcon" />}
-          <AppText variant={variant === 'secondary' ? 'buttonSecondary' : 'button'} color={tokens.label} align="center">
+          <AppText
+            variant={variant === 'secondary' ? 'buttonSecondary' : 'button'}
+            color={tokens.label}
+            align="center"
+            {...SINGLE_LINE_LABEL}>
             {label}
           </AppText>
         </View>
@@ -68,6 +72,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    maxWidth: '100%',
+    paddingHorizontal: 12,
   },
   pressed: {
     opacity: 0.88,

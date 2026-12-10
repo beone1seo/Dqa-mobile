@@ -20,6 +20,14 @@ export type AppTextProps = TextProps & {
  * "الدخول" and "تسجيل الدخول" as "تسجيل", depending on device and font scale. The `simple`
  * strategy breaks lines exactly as measured. Callers can still override it (iOS/web ignore it).
  */
+/**
+ * Props for one-line action labels (buttons, menu actions). A label that is shrink-wrapped by a
+ * centered row can still need a few pixels more than measured on some Android devices; instead of
+ * wrapping its last word onto a clipped second line ("تسجيل الدخول" shown as "تسجيل"), it stays
+ * on one line and scales down slightly if needed.
+ */
+export const SINGLE_LINE_LABEL = { numberOfLines: 1, adjustsFontSizeToFit: true, minimumFontScale: 0.85 } as const;
+
 export function AppText({ variant = 'body', color = 'textPrimary', align, style, ...rest }: AppTextProps) {
   return (
     <Text

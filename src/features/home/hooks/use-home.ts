@@ -10,6 +10,9 @@ import { toIconName } from '@/features/services/service-catalog';
 
 import { COMING_SOON, type HomeService } from '../home-content';
 
+/** Service cards shown in Home's "خدماتنا" grid (two rows of two). */
+const HOME_SERVICES_LIMIT = 4;
+
 export const WELCOME_TOAST = 'أهلاً بيك في DQA! تم إنشاء حسابك بنجاح 🎉';
 
 /**
@@ -40,7 +43,9 @@ export function useHome() {
   );
   const services = useMemo(() => {
     const q = normalize(deferredQuery);
-    if (!q) return homeServices;
+    // Home previews the first HOME_SERVICES_LIMIT (configured order); "عرض جميع الخدمات" lists them
+    // all, and a search still looks through every Home service.
+    if (!q) return homeServices.slice(0, HOME_SERVICES_LIMIT);
     return homeServices.filter((service) => normalize(`${service.title} ${service.keywords}`).includes(q));
   }, [deferredQuery, homeServices]);
   const servicesState = serviceTree.data ? ('success' as const) : serviceTree.status;
