@@ -163,6 +163,8 @@ export function timelineText(event: ReviewTimelineEvent): string {
       return 'وافقت على عرض السعر';
     case 'offer_rejected':
       return 'رفضت عرض السعر';
+    case 'document_removed':
+      return event.data.fileName ? `حذفت المستند "${event.data.fileName}" من مستنداتك` : 'حذفت أحد مستندات الطلب';
     case 'file_visibility_changed':
       return event.data.fileName ? `ملف جديد متاح: ${event.data.fileName}` : 'ملف جديد متاح';
     default:

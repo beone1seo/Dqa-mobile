@@ -13,7 +13,14 @@ export type DocumentCategory = 'tax' | 'legal' | 'identity';
 export type DocumentType = 'commercial_register' | 'tax_card' | 'form_19' | 'financial_statements' | 'notice' | 'other';
 
 /** A review request a document is attached to. */
-export type DocumentRequestLink = { id: string; number: string; status: string; statusLabel: string };
+export type DocumentRequestLink = {
+  id: string;
+  number: string;
+  status: string;
+  statusLabel: string;
+  /** The request is under active review: the document cannot be deleted meanwhile. */
+  locksDeletion: boolean;
+};
 
 export type CustomerDocument = {
   id: string;
@@ -36,7 +43,10 @@ export type CustomerDocument = {
   updatedAt: string;
   /** Review requests using this document. */
   requests: DocumentRequestLink[];
-  /** Attached to a review request: part of its history, cannot be deleted (rename / notes stay possible). */
+  /**
+   * Cannot be deleted right now: a request using it is under active review (rename / notes stay
+   * possible). Deletable again once no request using it is under review.
+   */
   locked: boolean;
 };
 
@@ -54,7 +64,7 @@ export type UploadFile = { uri: string; name: string; mimeType: string; webFile?
 
 export type UploadDocumentInput = { name: string; category: DocumentCategory; notes?: string; docType?: DocumentType; file: UploadFile };
 
-/** Code of the 409 answered when deleting a document attached to a review request. */
+/** Code of the 409 answered when deleting a document while a request using it is under review. */
 export const DOCUMENT_LOCKED = 'DOCUMENT_LOCKED';
 
 const path = (id: string) => `/documents/${encodeURIComponent(id)}`;
@@ -65,7 +75,7 @@ export const documentsApi = {
   get: (id: string) => api.get<{ document: CustomerDocument }>(path(id)),
   update: (id: string, body: { name?: string; category?: DocumentCategory; notes?: string | null; docType?: DocumentType | null }) =>
     api.patch<{ document: CustomerDocument }>(path(id), body),
-  /** 409 DOCUMENT_LOCKED when the document is attached to a review request. */
+  /** 409 DOCUMENT_LOCKED while a review request using the document is under review. */
   remove: (id: string) => api.delete<{ deleted: true }>(path(id)),
 
   /** Multipart upload; `onProgress` receives the real fraction sent (0..1). */

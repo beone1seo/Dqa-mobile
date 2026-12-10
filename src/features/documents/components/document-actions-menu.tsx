@@ -19,8 +19,12 @@ const ITEMS: { id: DocumentAction; label: string; icon: IconName; danger?: boole
 ];
 
 const MENU_WIDTH = 176;
-/** A document attached to a review request cannot be deleted (it is part of the request's history). */
-const itemsFor = (document: CustomerDocument) => (document.locked ? ITEMS.filter((item) => item.id !== 'delete') : ITEMS);
+/**
+ * While a request using the document is under review, deleting it is locked: the item stays visible
+ * with a lock (tapping it explains why) instead of disappearing.
+ */
+const itemsFor = (document: CustomerDocument) =>
+  document.locked ? ITEMS.map((item) => (item.id === 'delete' ? { id: item.id, label: 'الحذف مقفل', icon: 'lock' as IconName } : item)) : ITEMS;
 
 /**
  * Floating actions menu of a document card (reference مستنداتي): opens under the card's "more"

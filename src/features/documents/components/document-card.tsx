@@ -62,7 +62,7 @@ export const DocumentCard = memo(function DocumentCard({
             accessibilityRole="link"
             accessibilityLabel={`مرفق بطلب ${request.number}، ${request.statusLabel}`}
             style={({ pressed }) => [styles.request, pressed && styles.pressed]}>
-            <Icon name="fact_check" size={13} color="accentStrong" />
+            <Icon name={request.locksDeletion ? 'lock' : 'fact_check'} size={13} color="accentStrong" />
             <AppText {...SINGLE_LINE_LABEL} style={styles.requestText}>
               {`مرفق بطلب ${request.number} · ${request.statusLabel}`}
             </AppText>

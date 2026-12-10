@@ -86,9 +86,15 @@ export default function DocumentsScreen() {
       } else if (action === 'rename') {
         setRenaming(document);
       } else if (document.locked) {
-        Alert.alert('لا يمكن حذف هذا المستند', 'المستند مرفق بطلب مراجعة وأصبح جزءاً من سجل الطلب. يمكنك تعديل اسمه فقط.');
+        const numbers = document.requests.filter((request) => request.locksDeletion).map((request) => request.number);
+        Alert.alert(
+          'لا يمكن حذف هذا المستند الآن',
+          `المستند قيد المراجعة${numbers.length ? ` ضمن الطلب ${numbers.join('، ')}` : ''}. يمكنك حذفه بعد انتهاء مرحلة المراجعة، ويمكنك تعديل اسمه الآن.`,
+        );
       } else {
-        Alert.alert('حذف المستند؟', `سيتم حذف "${document.name}" نهائياً من حسابك على التطبيق والموقع، ولا يمكن استرجاعه.`, [
+        const attached = document.requests.map((request) => request.number);
+        const historyNote = attached.length ? `\n\nالمستند مرفق بالطلب ${attached.join('، ')}؛ سيبقى اسمه في سجل الطلب فقط.` : '';
+        Alert.alert('حذف المستند؟', `سيتم حذف "${document.name}" نهائياً من حسابك على التطبيق والموقع، ولا يمكن استرجاعه.${historyNote}`, [
           { text: 'إلغاء', style: 'cancel' },
           {
             text: 'حذف',
@@ -99,7 +105,7 @@ export default function DocumentsScreen() {
                 .then(() => setNotice('تم حذف المستند'))
                 .catch((error: unknown) =>
                   isApiClientError(error) && error.code === DOCUMENT_LOCKED
-                    ? Alert.alert('لا يمكن حذف هذا المستند', error.message || 'المستند مرفق بطلب مراجعة وأصبح جزءاً من سجل الطلب. يمكنك تعديل اسمه فقط.')
+                    ? (Alert.alert('لا يمكن حذف هذا المستند الآن', error.message || 'المستند قيد المراجعة حالياً. يمكنك حذفه بعد انتهاء مرحلة المراجعة.'), void docs.refresh())
                     : Alert.alert('تعذر حذف المستند', errorMessage(error, 'حاول مرة أخرى.')),
                 ),
           },

@@ -131,7 +131,8 @@ export type ReviewTimelineType =
   | 'offer_sent'
   | 'offer_accepted'
   | 'offer_rejected'
-  | 'file_visibility_changed';
+  | 'file_visibility_changed'
+  | 'document_removed';
 
 export type ReviewTimelineEvent = {
   id: string;
