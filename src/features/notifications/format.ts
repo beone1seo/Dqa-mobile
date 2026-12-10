@@ -10,8 +10,18 @@ const TYPE_ICONS: Record<string, IconName> = {
   campaign: 'notifications_active',
 };
 
+/** Review request notifications (category 'review'): the request icon, or what the update is about. */
+const REVIEW_ICONS: Record<string, IconName> = {
+  review_request_info_required: 'notification_important',
+  review_request_offer_sent: 'request_quote',
+  review_request_message: 'mail',
+  review_request_completed: 'check_circle',
+  review_request_deliverable_added: 'download',
+};
+
 export const iconOf = (notification: InboxNotification): IconName =>
-  TYPE_ICONS[notification.type] ?? (notification.category === 'security' ? 'shield' : 'notifications');
+  TYPE_ICONS[notification.type] ??
+  (notification.category === 'security' ? 'shield' : notification.category === 'review' ? REVIEW_ICONS[notification.type] ?? 'fact_check' : 'notifications');
 
 const plural = (n: number, one: string, two: string, few: string, many: string) => (n === 1 ? one : n === 2 ? two : n <= 10 ? `${n} ${few}` : `${n} ${many}`);
 

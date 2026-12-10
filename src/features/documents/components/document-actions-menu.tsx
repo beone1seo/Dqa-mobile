@@ -8,17 +8,19 @@ import { colors, fontFamily, radius, spacing, type IconName } from '@/design-sys
 
 import type { MenuAnchor } from './document-card';
 
-export type DocumentAction = 'view' | 'download' | 'rename' | 'delete';
+export type DocumentAction = 'view' | 'download' | 'review' | 'rename' | 'delete';
 
 const ITEMS: { id: DocumentAction; label: string; icon: IconName; danger?: boolean }[] = [
   { id: 'view', label: 'عرض المستند', icon: 'visibility' },
   { id: 'download', label: 'تحميل المستند', icon: 'download' },
+  { id: 'review', label: 'إرسال للمراجعة', icon: 'fact_check' },
   { id: 'rename', label: 'إعادة تسمية', icon: 'edit' },
   { id: 'delete', label: 'حذف المستند', icon: 'delete', danger: true },
 ];
 
 const MENU_WIDTH = 176;
-const MENU_HEIGHT = ITEMS.length * 44 + 8;
+/** A document attached to a review request cannot be deleted (it is part of the request's history). */
+const itemsFor = (document: CustomerDocument) => (document.locked ? ITEMS.filter((item) => item.id !== 'delete') : ITEMS);
 
 /**
  * Floating actions menu of a document card (reference مستنداتي): opens under the card's "more"
@@ -36,6 +38,8 @@ export function DocumentActionsMenu({
   const window = useWindowDimensions();
   if (!target) return null;
   const { anchor, document } = target;
+  const items = itemsFor(document);
+  const MENU_HEIGHT = items.length * 44 + 8;
   const below = anchor.y + anchor.height + 6 + MENU_HEIGHT < window.height - 24;
   const top = below ? anchor.y + anchor.height + 6 : Math.max(12, anchor.y - MENU_HEIGHT - 6);
   const left = Math.min(Math.max(12, anchor.x), window.width - MENU_WIDTH - 12);
@@ -44,7 +48,7 @@ export function DocumentActionsMenu({
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="إغلاق القائمة" />
       <DirectionView direction="rtl" style={[styles.menu, { top, left }]} accessibilityRole="menu">
-        {ITEMS.map((item) => (
+        {items.map((item) => (
           <Pressable
             key={item.id}
             onPress={() => {

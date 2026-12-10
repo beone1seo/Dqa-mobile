@@ -6,7 +6,7 @@ import { Alert, Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { isApiClientError } from '@/api';
-import { documentsApi, type DocumentCategory } from '@/api/documents';
+import { documentsApi, type DocumentCategory, type DocumentType } from '@/api/documents';
 import { DirectionView } from '@/components/ui/direction-view';
 import { KeyboardAwareScrollView } from '@/components/ui/keyboard-aware-scroll-view';
 import { TextArea } from '@/components/ui/text-area';
@@ -17,6 +17,8 @@ import { documentNameError } from '@/features/documents/components/rename-docume
 import { CategorySelect, FilePickerField, type PickedFile } from '@/features/documents/components/upload-form-parts';
 import { ACCEPTED_EXTENSIONS, ACCEPTED_MIME_TYPES, DEFAULT_MAX_FILE_BYTES } from '@/features/documents/documents-meta';
 import { announceDocumentSaved } from '@/features/documents/documents-events';
+import { OptionSelect } from '@/features/reviews/components/option-select';
+import { DOCUMENT_TYPES } from '@/features/reviews/reviews-meta';
 
 type Errors = { name?: string | null; category?: string | null; file?: string | null; notes?: string | null };
 
@@ -32,6 +34,8 @@ export default function NewDocumentScreen() {
   const insets = useSafeAreaInsets();
   const [name, setName] = useState('');
   const [category, setCategory] = useState<DocumentCategory>('tax');
+  /** Optional: what the file is (used by review requests). */
+  const [docType, setDocType] = useState<DocumentType | null>(null);
   const [notes, setNotes] = useState('');
   const [file, setFile] = useState<PickedFile | null>(null);
   const [errors, setErrors] = useState<Errors>({});
@@ -85,7 +89,7 @@ export default function NewDocumentScreen() {
 
     setProgress(0);
     try {
-      await documentsApi.upload({ name: name.trim(), category, notes: notes.trim() || undefined, file }, (fraction) => mounted.current && setProgress(fraction));
+      await documentsApi.upload({ name: name.trim(), category, notes: notes.trim() || undefined, ...(docType && { docType }), file }, (fraction) => mounted.current && setProgress(fraction));
       if (!mounted.current) return;
       announceDocumentSaved('تم حفظ المستند');
       back();
@@ -137,6 +141,7 @@ export default function NewDocumentScreen() {
             error={errors.category}
             disabled={uploading}
           />
+          <OptionSelect label="نوع المستند" options={DOCUMENT_TYPES} value={docType} onChange={setDocType} optional disabled={uploading} placeholder="اختر نوع المستند" />
           <FilePickerField file={file} maxBytes={maxBytes} onPick={() => void pick()} error={errors.file} disabled={uploading} />
           <TextArea
             label="وصف أو ملاحظات (اختياري)"

@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { useAuth } from '@/context/auth-context';
 import { colors, radius, spacing } from '@/design-system';
 
 import { useServiceTree } from '../catalog-store';
@@ -30,6 +31,7 @@ function HeaderImage({ url }: { url: string }) {
  */
 export function ServiceNodeScreen({ serviceId, path }: { serviceId: string; path: readonly string[] }) {
   const tree = useServiceTree();
+  const auth = useAuth();
   if (!tree.data) {
     return (
       <ServicesScreen title="الخدمات">
@@ -75,6 +77,22 @@ export function ServiceNodeScreen({ serviceId, path }: { serviceId: string; path
         </AppText>
       </View>
       <Button label={node.bookingAction || 'تواصل مع مكتب دقة'} variant="accent" icon="headset_mic" onPress={servicesNav.contactOffice} />
+      {/* Review request for this service (entry B); the booking action above is unchanged. */}
+      <Button
+        label="أرفق مستنداتك للمراجعة"
+        variant="secondary"
+        icon="upload_file"
+        onPress={() => {
+          if (auth.status === 'authenticated') {
+            servicesNav.requestReview({ id: node.id, title: node.title });
+            return;
+          }
+          Alert.alert('سجّل الدخول لإرسال مستنداتك', 'مراجعة المستندات متاحة لأصحاب الحسابات، حتى تتابع طلبك وتستلم ردود فريق دقة.', [
+            { text: 'إلغاء', style: 'cancel' },
+            { text: 'تسجيل الدخول', onPress: () => void auth.logout() },
+          ]);
+        }}
+      />
     </ServicesScreen>
   );
 }

@@ -4,7 +4,8 @@ import { useCallback, useState, type ReactElement } from 'react';
 import { Alert, FlatList, RefreshControl, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { CustomerDocument } from '@/api/documents';
+import { isApiClientError } from '@/api';
+import { DOCUMENT_LOCKED, type CustomerDocument, type DocumentRequestLink } from '@/api/documents';
 import { useTabBarInset } from '@/components/navigation/bottom-tab-bar';
 import { DirectionView } from '@/components/ui/direction-view';
 import { Toast } from '@/components/ui/toast';
@@ -28,6 +29,7 @@ import { RenameDocumentDialog } from '@/features/documents/components/rename-doc
 import { saveDocument, viewDocument } from '@/features/documents/document-files';
 import { takeDocumentNotice } from '@/features/documents/documents-events';
 import { errorMessage, useDocuments } from '@/features/documents/use-documents';
+import { OutlinePill } from '@/features/reviews/components/review-parts';
 
 /**
  * "مستنداتي" (references مستنداتي, مستنداتي 1, 34): the signed-in customer's own documents from
@@ -65,6 +67,10 @@ export default function DocumentsScreen() {
 
   const back = useCallback(() => router.navigate('/'), []);
   const add = useCallback(() => router.push('/documents/new'), []);
+  // Review requests (entry A): a new request, optionally with documents already chosen, and the list.
+  const review = useCallback((documentIds?: string[]) => router.push({ pathname: '/reviews/new', params: documentIds?.length ? { documentIds: documentIds.join(',') } : {} }), []);
+  const openRequests = useCallback(() => router.push('/reviews'), []);
+  const openRequest = useCallback((request: DocumentRequestLink) => router.push({ pathname: '/reviews/[id]', params: { id: request.id } }), []);
   const openMenu = useCallback((document: CustomerDocument, anchor: MenuAnchor) => setMenu({ document, anchor }), []);
 
   const runAction = useCallback(
@@ -75,8 +81,12 @@ export default function DocumentsScreen() {
         saveDocument(document)
           .then((result) => result === 'saved' && setNotice('تم حفظ المستند على جهازك'))
           .catch((error: unknown) => Alert.alert('تعذر تحميل المستند', errorMessage(error, 'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.')));
+      } else if (action === 'review') {
+        review([document.id]);
       } else if (action === 'rename') {
         setRenaming(document);
+      } else if (document.locked) {
+        Alert.alert('لا يمكن حذف هذا المستند', 'المستند مرفق بطلب مراجعة وأصبح جزءاً من سجل الطلب. يمكنك تعديل اسمه فقط.');
       } else {
         Alert.alert('حذف المستند؟', `سيتم حذف "${document.name}" نهائياً من حسابك على التطبيق والموقع، ولا يمكن استرجاعه.`, [
           { text: 'إلغاء', style: 'cancel' },
@@ -87,12 +97,16 @@ export default function DocumentsScreen() {
               void docs
                 .remove(document.id)
                 .then(() => setNotice('تم حذف المستند'))
-                .catch((error: unknown) => Alert.alert('تعذر حذف المستند', errorMessage(error, 'حاول مرة أخرى.'))),
+                .catch((error: unknown) =>
+                  isApiClientError(error) && error.code === DOCUMENT_LOCKED
+                    ? Alert.alert('لا يمكن حذف هذا المستند', error.message || 'المستند مرفق بطلب مراجعة وأصبح جزءاً من سجل الطلب. يمكنك تعديل اسمه فقط.')
+                    : Alert.alert('تعذر حذف المستند', errorMessage(error, 'حاول مرة أخرى.')),
+                ),
           },
         ]);
       }
     },
-    [docs],
+    [docs, review],
   );
 
   let body: ReactElement;
@@ -134,6 +148,7 @@ export default function DocumentsScreen() {
         ListHeaderComponent={
           <View style={styles.headerBlock}>
             <DocumentsSummaryCard total={0} />
+            <ReviewActions onReview={() => review()} onRequests={openRequests} />
             <DocumentsEmptyState onAdd={add} />
           </View>
         }
@@ -145,7 +160,7 @@ export default function DocumentsScreen() {
       <FlatList
         data={listState === 'items' ? docs.items : []}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <DocumentCard document={item} onMore={openMenu} />}
+        renderItem={({ item }) => <DocumentCard document={item} onMore={openMenu} onOpenRequest={openRequest} />}
         ItemSeparatorComponent={Separator}
         contentContainerStyle={[styles.list, { paddingBottom: bottomPadding }]}
         showsVerticalScrollIndicator={false}
@@ -160,6 +175,7 @@ export default function DocumentsScreen() {
             <View style={styles.actionsRow}>
               <PillButton label="إضافة مستند جديد" icon="add_circle" onPress={add} />
             </View>
+            <ReviewActions onReview={() => review()} onRequests={openRequests} />
             <CategoryChips value={docs.filter} onChange={docs.setFilter} />
           </View>
         }
@@ -191,6 +207,16 @@ export default function DocumentsScreen() {
   );
 }
 
+/** "مراجعة مستنداتك" (new review request) and "طلبات المراجعة" (the customer's requests). */
+function ReviewActions({ onReview, onRequests }: { onReview: () => void; onRequests: () => void }) {
+  return (
+    <View style={styles.reviewRow}>
+      <OutlinePill label="مراجعة مستنداتك" icon="fact_check" onPress={onReview} />
+      <OutlinePill label="طلبات المراجعة" icon="assignment" onPress={onRequests} />
+    </View>
+  );
+}
+
 function Separator() {
   return <View style={styles.separator} />;
 }
@@ -202,6 +228,7 @@ const styles = StyleSheet.create({
   list: { paddingHorizontal: pageGutter - 4, paddingTop: spacing.md },
   headerBlock: { gap: spacing.md, marginBottom: spacing.md },
   actionsRow: { flexDirection: 'row' },
+  reviewRow: { flexDirection: 'row', gap: spacing.xs },
   separator: { height: spacing.sm },
   more: { marginTop: spacing.sm },
 });

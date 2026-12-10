@@ -83,6 +83,10 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="notifications" options={{ animation: "slide_from_left" }} />
           {/* "إضافة مستند جديد": signed-in customers only (documents belong to an account). */}
           <Stack.Screen name="documents/new" options={{ animation: "slide_from_left" }} />
+          {/* "طلبات المراجعة": list, new request, request details (signed-in customers only). */}
+          <Stack.Screen name="reviews/index" options={{ animation: "slide_from_left" }} />
+          <Stack.Screen name="reviews/new" options={{ animation: "slide_from_left" }} />
+          <Stack.Screen name="reviews/[id]" options={{ animation: "slide_from_left" }} />
         </Stack.Protected>
         <Stack.Protected guard={onboarded && auth.status === "signedOut"}>
           <Stack.Screen name="(auth)" />

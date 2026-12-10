@@ -3,7 +3,7 @@ import * as Sharing from 'expo-sharing';
 import { Platform } from 'react-native';
 
 import { API_CONFIG, apiClient, CLIENT_PLATFORM } from '@/api';
-import { documentsApi, type CustomerDocument } from '@/api/documents';
+import { documentsApi, type CustomerDocument as FullDocument } from '@/api/documents';
 import { tokenStorage } from '@/features/auth/token-storage';
 
 import { localFileName } from './documents-meta';
@@ -14,6 +14,9 @@ import { localFileName } from './documents-meta';
  * URL. A temporary copy is kept in the app's private cache for the platform viewer; previous
  * copies are removed before each new one.
  */
+
+/** Fields needed to open a document (a list item or a document attached to a review request). */
+type CustomerDocument = Pick<FullDocument, 'id' | 'name' | 'extension' | 'mimeType' | 'size'>;
 
 const IOS_UTI: Record<string, string> = { pdf: 'com.adobe.pdf', jpg: 'public.jpeg', png: 'public.png' };
 

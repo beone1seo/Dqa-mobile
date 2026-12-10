@@ -1,7 +1,7 @@
 import { memo, useRef } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import type { CustomerDocument } from '@/api/documents';
+import type { CustomerDocument, DocumentRequestLink } from '@/api/documents';
 import { AppText, SINGLE_LINE_LABEL } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { colors, fontFamily, radius, spacing } from '@/design-system';
@@ -15,7 +15,16 @@ export type MenuAnchor = { x: number; y: number; width: number; height: number }
  * Document card (reference 34): category icon on a tinted circle (start side), name, category
  * tag with "PDF • 1.2 MB", upload date, and the "more" button (end side) opening the actions menu.
  */
-export const DocumentCard = memo(function DocumentCard({ document, onMore }: { document: CustomerDocument; onMore: (document: CustomerDocument, anchor: MenuAnchor) => void }) {
+export const DocumentCard = memo(function DocumentCard({
+  document,
+  onMore,
+  onOpenRequest,
+}: {
+  document: CustomerDocument;
+  onMore: (document: CustomerDocument, anchor: MenuAnchor) => void;
+  /** Opens a review request this document is attached to. */
+  onOpenRequest?: (request: DocumentRequestLink) => void;
+}) {
   const meta = categoryMeta(document.category);
   const more = useRef<View>(null);
   const openMenu = () => more.current?.measureInWindow((x, y, width, height) => onMore(document, { x, y, width, height }));
@@ -45,6 +54,20 @@ export const DocumentCard = memo(function DocumentCard({ document, onMore }: { d
             {formatUploadDate(document.uploadedAt)}
           </AppText>
         </View>
+        {document.requests?.map((request) => (
+          <Pressable
+            key={request.id}
+            onPress={() => onOpenRequest?.(request)}
+            disabled={!onOpenRequest}
+            accessibilityRole="link"
+            accessibilityLabel={`مرفق بطلب ${request.number}، ${request.statusLabel}`}
+            style={({ pressed }) => [styles.request, pressed && styles.pressed]}>
+            <Icon name="fact_check" size={13} color="accentStrong" />
+            <AppText {...SINGLE_LINE_LABEL} style={styles.requestText}>
+              {`مرفق بطلب ${request.number} · ${request.statusLabel}`}
+            </AppText>
+          </Pressable>
+        ))}
       </View>
       <View ref={more} collapsable={false}>
         <Pressable
@@ -85,4 +108,6 @@ const styles = StyleSheet.create({
   date: { fontFamily: fontFamily.arabic[500], fontSize: 11.5, lineHeight: 18, color: colors.textSecondary },
   more: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: DOCS.chipMuted },
   pressed: { opacity: 0.7 },
+  request: { alignSelf: 'flex-start', maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 6, backgroundColor: DOCS.peach },
+  requestText: { flexShrink: 1, fontFamily: fontFamily.arabic[600], fontSize: 11.5, lineHeight: 18, color: colors.accentStrong },
 });

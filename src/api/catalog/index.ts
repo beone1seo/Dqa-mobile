@@ -7,6 +7,8 @@ import { api } from '../client';
 
 /** One service or sub-service; nested to any depth. Addressed by its slug path from the main service. */
 export type ServiceNode = {
+  /** Database id, when the backend sends it (ties a review request to the service). */
+  id?: string;
   slug: string;
   title: string;
   /** Wording of the inline row under an expanded service (reference 13); empty = `title`. */

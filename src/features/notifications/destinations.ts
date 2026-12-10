@@ -59,6 +59,11 @@ export function destinationHref(destination: NotificationDestination | undefined
       return '/legal/terms';
     case 'privacy':
       return '/legal/privacy';
+    case 'review-request': {
+      // A review request of the signed-in customer: its details screen (the list when the id is invalid).
+      const id = destination.params?.id;
+      return isNotificationId(id) ? { pathname: '/reviews/[id]', params: { id } } : '/reviews';
+    }
     case 'notifications':
     default: {
       const id = destination?.params?.id;

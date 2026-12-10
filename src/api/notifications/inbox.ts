@@ -6,7 +6,7 @@ export type NotificationDestination = { screen: string; params: Record<string, s
 export type InboxNotification = {
   id: string;
   type: 'account_created' | 'password_reset' | 'password_changed' | 'new_login' | 'campaign' | (string & {});
-  category: 'account' | 'security' | 'announcement' | (string & {});
+  category: 'account' | 'security' | 'announcement' | 'review' | (string & {});
   title: string;
   body: string;
   read: boolean;

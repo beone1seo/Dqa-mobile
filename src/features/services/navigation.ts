@@ -20,4 +20,7 @@ export const servicesNav = {
   openHealthCheck: () => router.push('/services/health-check'),
   /** The office contact form on Home (the existing way to reach DQA). */
   contactOffice: () => router.navigate({ pathname: '/', params: { focus: 'contact' } }),
+  /** "أرفق مستنداتك للمراجعة": a review request for this service (signed-in customers). */
+  requestReview: (service: { id?: string; title: string }) =>
+    router.push({ pathname: '/reviews/new', params: { ...(service.id && { serviceId: service.id }), serviceTitle: service.title } }),
 };
