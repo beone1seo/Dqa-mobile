@@ -8,16 +8,16 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Collapsible } from '@/components/ui/collapsible';
 import { WebBadge } from '@/components/web-badge';
-import { useFloatingTabBarInset } from '@/components/navigation/floating-tab-bar';
+import { useTabBarInset } from '@/components/navigation/bottom-tab-bar';
 import { MaxContentWidth, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 export default function TabTwoScreen() {
   const safeAreaInsets = useSafeAreaInsets();
-  // Room for the floating tab bar, so the last item can scroll above it.
+  // The docked tab bar owns the bottom safe area: only the end spacing is needed here.
   const insets = {
     ...safeAreaInsets,
-    bottom: useFloatingTabBarInset(),
+    bottom: useTabBarInset(16),
   };
   const theme = useTheme();
 

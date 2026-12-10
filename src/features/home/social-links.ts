@@ -16,7 +16,6 @@ export const SOCIAL_CHANNELS: readonly SocialChannel[] = [
   { id: 'facebook', label: 'فيسبوك', icon: require('@/assets/images/social/facebook.svg'), url: null },
   { id: 'instagram', label: 'إنستجرام', icon: require('@/assets/images/social/instagram.svg'), url: null },
   { id: 'linkedin', label: 'لينكدإن', icon: require('@/assets/images/social/linkedin.svg'), url: null },
-  { id: 'whatsapp', label: 'واتساب', icon: require('@/assets/images/social/whatsapp.svg'), url: null },
   { id: 'tiktok', label: 'تيك توك', icon: require('@/assets/images/social/tiktok.svg'), url: null },
 ];
 

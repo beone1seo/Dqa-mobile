@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useFloatingTabBarInset } from '@/components/navigation/floating-tab-bar';
+import { useTabBarInset } from '@/components/navigation/bottom-tab-bar';
 import { AppText } from '@/components/ui/app-text';
 import { DirectionView } from '@/components/ui/direction-view';
 import { SearchInput } from '@/components/ui/search-input';
@@ -23,14 +23,14 @@ import { NotificationPanel } from '@/features/notifications/components/notificat
 /**
  * Home (design reference "home screen", Design B, initial + scrolled views): header with the
  * notification bell and the menu, greeting, search, quick health check, services, why DQA, the
- * contact form and the footer (social channels, legal links). The floating tab bar never covers
- * the content (bottom inset). Side menu (left edge) and notification panel (right edge) are
+ * contact form and the footer (social channels, legal links). The bottom tab bar is docked below
+ * the content (never covers it). Side menu (left edge) and notification panel (right edge) are
  * independent drawers.
  */
 export default function HomeScreen() {
   const home = useHome();
   const insets = useSafeAreaInsets();
-  const bottomPadding = useFloatingTabBarInset(0);
+  const bottomPadding = useTabBarInset(0);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const contactY = useRef(0);
 
