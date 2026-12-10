@@ -14,7 +14,7 @@ import { useTheme } from '@/hooks/use-theme';
 
 export default function TabTwoScreen() {
   const safeAreaInsets = useSafeAreaInsets();
-  // The docked tab bar owns the bottom safe area: only the end spacing is needed here.
+  // Room for the floating tab bar, so the last item can scroll above it.
   const insets = {
     ...safeAreaInsets,
     bottom: useTabBarInset(16),

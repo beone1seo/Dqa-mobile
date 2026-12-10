@@ -1,4 +1,4 @@
-import Constants, { ExecutionEnvironment } from 'expo-constants';
+import Constants from 'expo-constants';
 import {
   addPushTokenListener,
   AndroidImportance,
@@ -11,6 +11,8 @@ import {
   type NotificationPermissionsStatus,
 } from 'expo-notifications';
 import { Platform } from 'react-native';
+
+import { IS_EXPO_GO } from '@/utils/runtime';
 
 /**
  * Native push plumbing (Expo push service, relayed to FCM / APNs).
@@ -28,7 +30,7 @@ export const PUSH_PLATFORM = Platform.OS === 'ios' ? 'ios' : 'android';
 const projectId: string | undefined = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
 
 export function pushUnavailableReason(): PushUnavailableReason | null {
-  if (Platform.OS === 'android' && Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return 'expo-go';
+  if (Platform.OS === 'android' && IS_EXPO_GO) return 'expo-go';
   if (!projectId) return 'missing-project-id';
   return null;
 }
@@ -45,16 +47,36 @@ function toPermission(status: NotificationPermissionsStatus): PushPermission {
 }
 
 /**
- * Android 13+ shows the permission prompt and issues tokens only once a channel exists. A failure
- * here must not block the permission request itself (the request then still works on targetSdk 33+).
+ * The app's own Android channel can only be created in a development / release build on Android 8+
+ * (API 26, where channels exist). Expo Go manages its own channels: creating ours there fails
+ * natively (NullPointerException), so it is not attempted.
  */
-async function ensureChannel(): Promise<void> {
-  if (Platform.OS !== 'android') return;
-  try {
-    await setNotificationChannelAsync('default', { name: 'DQA', importance: AndroidImportance.DEFAULT });
-  } catch (error) {
+function channelSupported(): boolean {
+  return Platform.OS === 'android' && !IS_EXPO_GO && Number(Platform.Version) >= 26;
+}
+
+/** Shared in-flight / successful setup; cleared on failure so a later call retries. */
+let channelSetup: Promise<boolean> | null = null;
+
+/**
+ * Creates the "default" notification channel once. Android 13+ shows the permission prompt and
+ * issues tokens only once a channel exists (apps targeting SDK < 33). Resolves `true` only when the
+ * channel really exists; a failure is reported (dev log) and resolves `false`, never throws, and
+ * never blocks the permission request itself (which still works when targeting SDK 33+).
+ */
+export function ensureChannel(): Promise<boolean> {
+  if (!channelSupported()) return Promise.resolve(false);
+  channelSetup ??= setNotificationChannelAsync('default', { name: 'DQA', importance: AndroidImportance.DEFAULT }).then(
+    (channel) => {
+      if (!channel) throw new Error('the channel was not created');
+      return true;
+    },
+  ).catch((error: unknown) => {
+    channelSetup = null;
     if (__DEV__) console.warn('[push] notification channel setup failed:', (error as Error)?.message);
-  }
+    return false;
+  });
+  return channelSetup;
 }
 
 export async function readPermission(): Promise<PushPermission> {
@@ -89,8 +111,12 @@ export async function getPushToken(): Promise<string | null> {
   return data;
 }
 
-/** Called when the OS rotates the device's push token. */
+/**
+ * Called when the OS rotates the device's push token. Where remote push is unavailable (Expo Go on
+ * Android, where addPushTokenListener throws; no EAS project id; web) nothing is subscribed.
+ */
 export function onPushTokenChange(listener: () => void): () => void {
+  if (pushUnavailableReason()) return () => undefined;
   const subscription = addPushTokenListener(() => listener());
   return () => subscription.remove();
 }

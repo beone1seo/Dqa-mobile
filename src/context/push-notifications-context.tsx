@@ -128,7 +128,9 @@ export function PushNotificationsProvider({ children }: { children: ReactNode })
   const registering = deviceOn && status !== 'loading';
 
   useEffect(() => {
-    if (!registering) return;
+    // Remote push unavailable (Expo Go on Android, no EAS project id): no token, no listener. The
+    // in-app inbox is independent and keeps working.
+    if (!registering || pushUnavailableReason()) return;
     const sync = () =>
       registerToken().catch((error: unknown) => {
         // Never logs the token itself; retried on the next session change or launch.

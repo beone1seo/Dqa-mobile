@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
-import { TabList, TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
+import { TabTrigger, type TabTriggerSlotProps } from 'expo-router/ui';
 import type { ComponentRef, Ref } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, SINGLE_LINE_LABEL } from '@/components/ui/app-text';
@@ -11,16 +11,26 @@ import { colors, fontFamily, palette, type IconName } from '@/design-system';
 /** Material Symbols "home" (filled): the selected Home icon of the reference. */
 const HOME_FILLED = require('@/assets/images/nav/home-filled.svg');
 
-/** Height of the bar's row (the bottom safe-area inset is added below it). */
-export const TAB_BAR_HEIGHT = 62;
+/** Height of the floating bar. */
+export const TAB_BAR_HEIGHT = 64;
 const ICON_SIZE = 24;
+/** Gap between the bar and the screen sides, and its bottom gap when there is no safe-area inset. */
+const EDGE_GAP = 16;
+/** Widest the bar gets (tablets, landscape): centered beyond that. */
+const MAX_WIDTH = 520;
+
+/** Distance of the bar from the bottom: above the home indicator / navigation bar, or EDGE_GAP. */
+function tabBarBottom(bottomInset: number): number {
+  return bottomInset > 0 ? bottomInset + 6 : EDGE_GAP;
+}
 
 /**
- * The bar is docked in the layout (not drawn over the screens), so a scrolling screen only needs
- * its own end spacing: nothing is hidden behind the bar, and the bar handles the safe area.
+ * The bar floats over the screens, which scroll underneath it: a scrolling screen pads its end
+ * with this value so its last content can scroll fully above the bar.
  */
 export function useTabBarInset(extra: number = 0): number {
-  return extra;
+  const insets = useSafeAreaInsets();
+  return tabBarBottom(insets.bottom) + TAB_BAR_HEIGHT + extra;
 }
 
 export type BottomTab =
@@ -30,36 +40,45 @@ export type BottomTab =
   | { kind: 'pending'; name: string; label: string; icon: IconName };
 
 /**
- * Bottom navigation of the main tabs (design reference "home screen", Design B): a flat white bar
- * docked at the bottom with a light top border, four items in Arabic reading order (first item on
- * the right). Selected: orange filled icon and dark-orange bold label; others: navy outlined icon
- * and label. Items without a screen yet call `onPending` instead of navigating.
+ * Floating bottom navigation of the main tabs (Instagram-style): a rounded, softly shadowed white
+ * bar centered above the bottom edge and safe area, staying in place while the screen scrolls
+ * underneath. Items and icons of the design reference ("home screen", Design B) in Arabic reading
+ * order (first item on the right). Selected: orange filled icon and dark-orange bold label; others:
+ * navy outlined icon and label. Items without a screen yet call `onPending` instead of navigating.
  */
 export function BottomTabBar({ tabs, onPending }: { tabs: readonly BottomTab[]; onPending: (tab: BottomTab) => void }) {
   const insets = useSafeAreaInsets();
   return (
-    // row-reverse puts the first item on the right (Arabic reading order) on every platform.
-    <TabList style={[styles.bar, { paddingBottom: insets.bottom, paddingLeft: insets.left, paddingRight: insets.right }]}>
-      {tabs.map((tab) =>
-        tab.kind === 'route' ? (
-          <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
-            <RouteItem icon={tab.icon} label={tab.label} />
-          </TabTrigger>
-        ) : (
-          <Pressable
-            key={tab.name}
-            onPress={() => onPending(tab)}
-            accessibilityRole="tab"
-            accessibilityLabel={tab.label}
-            accessibilityHint="قريباً"
-            accessibilityState={{ selected: false }}
-            hitSlop={4}
-            style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
-            <ItemContent icon={tab.icon} label={tab.label} selected={false} />
-          </Pressable>
-        ),
-      )}
-    </TabList>
+    // The dock spans the width (passes touches through) and centers the bar inside it.
+    <View
+      pointerEvents="box-none"
+      style={[styles.dock, { bottom: tabBarBottom(insets.bottom), left: EDGE_GAP + insets.left, right: EDGE_GAP + insets.right }]}>
+      {/*
+        Visible items only: the routes themselves are declared directly under <Tabs> (app-tabs).
+        row-reverse puts the first item on the right (Arabic reading order) on every platform.
+      */}
+      <View style={styles.bar} accessibilityRole="tablist">
+        {tabs.map((tab) =>
+          tab.kind === 'route' ? (
+            <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
+              <RouteItem icon={tab.icon} label={tab.label} />
+            </TabTrigger>
+          ) : (
+            <Pressable
+              key={tab.name}
+              onPress={() => onPending(tab)}
+              accessibilityRole="tab"
+              accessibilityLabel={tab.label}
+              accessibilityHint="قريباً"
+              accessibilityState={{ selected: false }}
+              hitSlop={4}
+              style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
+              <ItemContent icon={tab.icon} label={tab.label} selected={false} />
+            </Pressable>
+          ),
+        )}
+      </View>
+    </View>
   );
 }
 
@@ -99,12 +118,20 @@ function ItemContent({ icon, label, selected }: { icon: IconName; label: string;
 }
 
 const styles = StyleSheet.create({
+  dock: { position: 'absolute', alignItems: 'center' },
   bar: {
+    width: '100%',
+    maxWidth: MAX_WIDTH,
+    height: TAB_BAR_HEIGHT,
     flexDirection: 'row-reverse',
-    alignItems: 'flex-start',
+    alignItems: 'center',
+    paddingHorizontal: 6,
     backgroundColor: colors.background,
-    borderTopWidth: 1,
-    borderTopColor: '#E8EEF8',
+    borderRadius: 24,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: 'rgba(10, 31, 60, 0.08)',
+    boxShadow: '0 10px 28px rgba(8, 26, 51, 0.16), 0 2px 6px rgba(8, 26, 51, 0.08)',
+    ...Platform.select({ android: { elevation: 12 } }),
   },
   item: {
     flex: 1,

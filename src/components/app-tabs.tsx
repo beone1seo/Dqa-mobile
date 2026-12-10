@@ -1,4 +1,4 @@
-import { TabSlot, Tabs } from 'expo-router/ui';
+import { TabList, TabSlot, TabTrigger, Tabs } from 'expo-router/ui';
 import { useCallback } from 'react';
 import { Alert, StyleSheet } from 'react-native';
 
@@ -19,14 +19,24 @@ const TABS: readonly BottomTab[] = [
 ];
 
 /**
- * Main tabs: the screen above, the bar docked below it (it never covers content and owns the
- * bottom safe area). One implementation for iOS, Android and web, on Expo Router's headless tabs.
+ * Main tabs: the screens fill the window and the floating bar is drawn over them, so content
+ * scrolls underneath it (screens pad their end with useTabBarInset). One implementation for iOS,
+ * Android and web, on Expo Router's headless tabs.
  */
 export default function AppTabs() {
   const showComingSoon = useCallback(() => Alert.alert(COMING_SOON.title, COMING_SOON.message), []);
   return (
     <Tabs style={styles.root}>
       <TabSlot style={styles.slot} />
+      {/*
+        Route declarations: Expo Router builds the tabs navigator from the TabTriggers written
+        directly here (it cannot look inside <BottomTabBar>). One per screen file in src/app/(tabs);
+        never shown (the floating bar below draws the visible items). "explore" has no bar item.
+      */}
+      <TabList style={styles.declarations} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <TabTrigger name="index" href="/" />
+        <TabTrigger name="explore" href="/explore" />
+      </TabList>
       <BottomTabBar tabs={TABS} onPending={showComingSoon} />
     </Tabs>
   );
@@ -35,4 +45,5 @@ export default function AppTabs() {
 const styles = StyleSheet.create({
   root: { flex: 1 },
   slot: { flex: 1 },
+  declarations: { display: 'none' },
 });

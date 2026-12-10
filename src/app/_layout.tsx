@@ -18,10 +18,13 @@ import { NotificationIntroSheet } from "@/features/notifications/components/noti
 import { PushNotificationsProvider } from "@/context/push-notifications-context";
 import { useNotificationDeepLinks } from "@/features/notifications/use-notification-deep-links";
 import { BrandSplash } from "@/features/splash/brand-splash";
+import { IS_EXPO_GO } from "@/utils/runtime";
 
 // Keep the native splash visible until fonts and the onboarding state are ready.
 SplashScreen.preventAutoHideAsync();
-SplashScreen.setOptions({ fade: true, duration: 250 });
+// Fade-out options: development and release builds only. Expo Go does not support customizing its
+// splash screen (it warns and ignores them), so they are not set there; the splash still hides.
+if (!IS_EXPO_GO) SplashScreen.setOptions({ fade: true, duration: 250 });
 // Root background = splash navy until the brand splash is gone: whatever shows between the native
 // splash and the first JS frame is navy, never black (dark mode) or white. (app.json sets the same
 // color natively for new builds.)

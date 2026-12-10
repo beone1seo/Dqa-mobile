@@ -23,14 +23,15 @@ import { NotificationPanel } from '@/features/notifications/components/notificat
 /**
  * Home (design reference "home screen", Design B, initial + scrolled views): header with the
  * notification bell and the menu, greeting, search, quick health check, services, why DQA, the
- * contact form and the footer (social channels, legal links). The bottom tab bar is docked below
- * the content (never covers it). Side menu (left edge) and notification panel (right edge) are
+ * contact form and the footer (social channels, legal links). The floating tab bar never covers
+ * the content (bottom inset). Side menu (left edge) and notification panel (right edge) are
  * independent drawers.
  */
 export default function HomeScreen() {
   const home = useHome();
   const insets = useSafeAreaInsets();
-  const bottomPadding = useTabBarInset(0);
+  // The floating bar stays over the content: the last section can scroll fully above it.
+  const bottomPadding = useTabBarInset(spacing.sm);
   const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
   const contactY = useRef(0);
 
@@ -68,7 +69,7 @@ export default function HomeScreen() {
           <SearchInput
             value={home.query}
             onChangeText={home.setQuery}
-            placeholder="ابحث عن خدمة أو استشارة..."
+            placeholder="ابحث عن خدمة أو استشارة…"
             accessibilityLabel="ابحث عن خدمة أو استشارة"
           />
           <HealthCheckCard onStart={servicesNav.openHealthCheck} />
