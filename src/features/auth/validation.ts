@@ -21,7 +21,7 @@ export function nameError(raw: string): string | null {
   const name = normalizeName(raw);
   if (!name) return 'هذا الحقل مطلوب';
   const letters = name.replace(/[ '\-\u064B-\u0652\u0670]/g, '');
-  if (letters.length < 2) return 'يجب ألا يقل الاسم عن 2 حروف';
+  if (letters.length < 2) return 'يجب ألا يقل الاسم عن حرفين';
   if (name.length > 30) return 'يجب ألا يزيد الاسم عن 30 حرفاً';
   if (/\d|[\u0660-\u0669\u06F0-\u06F9]/.test(name)) return 'الاسم لا يمكن أن يحتوي على أرقام';
   if (!NAME_PATTERN.test(name)) return 'الاسم يجب أن يحتوي على حروف عربية أو إنجليزية فقط';
@@ -104,7 +104,7 @@ export function confirmPasswordError(password: string, confirm: string): string 
 
 // Financial classification ------------------------------------------------------
 /** Registration requires explicit acceptance of the legal documents (same message as the backend). */
-export const LEGAL_CONSENT_REQUIRED = 'يجب الموافقة على شروط الاستخدام وسياسة الخصوصية لإنشاء الحساب';
+export const LEGAL_CONSENT_REQUIRED = 'يجب الموافقة على الشروط والأحكام وسياسة الخصوصية لإنشاء الحساب';
 export function legalConsentError(accepted: boolean): string | null {
   return accepted === true ? null : LEGAL_CONSENT_REQUIRED;
 }

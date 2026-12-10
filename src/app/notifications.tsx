@@ -64,7 +64,7 @@ export default function NotificationsScreen() {
           <AppText style={styles.title} accessibilityRole="header">
             الإشعارات
           </AppText>
-          <AppText style={styles.subtitle}>تابع آخر التحديثات والطلبات الخاصة بي</AppText>
+          <AppText style={styles.subtitle}>تابع آخر التحديثات والطلبات الخاصة بك</AppText>
         </View>
       </View>
       {error && (
@@ -76,7 +76,7 @@ export default function NotificationsScreen() {
       {resolving ? (
         <View style={styles.center}>
           <ActivityIndicator color={colors.accent} />
-          <AppText style={styles.subtitle}>جارٍ فتح الإشعار...</AppText>
+          <AppText style={styles.subtitle}>جارٍ فتح الإشعار…</AppText>
         </View>
       ) : (
         <View style={styles.body}>

@@ -21,7 +21,7 @@ export function NotificationPanel({ visible, onClose, onRequestLogin }: { visibl
           <AppText style={styles.title} accessibilityRole="header">
             الإشعارات
           </AppText>
-          <AppText style={styles.subtitle}>تابع آخر التحديثات والطلبات الخاصة بي</AppText>
+          <AppText style={styles.subtitle}>تابع آخر التحديثات والطلبات الخاصة بك</AppText>
         </View>
         <Pressable onPress={onClose} accessibilityRole="button" accessibilityLabel="إغلاق الإشعارات" hitSlop={8} style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
           <Icon name="close" size={18} color="textPrimary" />

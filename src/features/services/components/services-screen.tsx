@@ -43,7 +43,7 @@ export function ServiceNotFound() {
         <AppText variant="body" color="textSecondary" align="center">
           ربما تم تغيير الرابط. ارجع واختر الخدمة من القائمة.
         </AppText>
-        <AppText variant="captionStrong" color="accentStrong" accessibilityRole="link" onPress={goBack} style={styles.backLink}>
+        <AppText variant="captionStrong" color="accentStrong" align="center" accessibilityRole="link" onPress={goBack} style={styles.backLink}>
           رجوع
         </AppText>
       </View>
@@ -114,12 +114,14 @@ export function CatalogEmpty({ title, text }: { title: string; text: string }) {
 }
 
 const styles = StyleSheet.create({
-  state: { paddingTop: spacing.xxl, alignItems: 'center', gap: spacing.sm },
+  // Stretch (texts are centered themselves): shrink-wrapped Arabic paragraphs can gain a clipped
+  // extra line on some Android devices.
+  state: { paddingTop: spacing.xxl, alignItems: 'stretch', gap: spacing.sm },
   /** Same spacing as the lists / screens the placeholders stand for. */
   skeleton: { gap: spacing.sm },
   root: { flex: 1, backgroundColor: colors.background },
   scroll: { flex: 1 },
   content: { paddingHorizontal: pageGutter - 4, paddingTop: spacing.xs, gap: spacing.md },
-  notFound: { paddingTop: spacing.xxxl, alignItems: 'center', gap: spacing.xs },
+  notFound: { paddingTop: spacing.xxxl, alignItems: 'stretch', gap: spacing.xs },
   backLink: { paddingTop: spacing.sm },
 });

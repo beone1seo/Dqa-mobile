@@ -101,7 +101,7 @@ export default function HealthCheckScreen() {
   if (!data.available || !question) {
     return (
       <ServicesScreen title={data.title || 'الفحص الصحي السريع'}>
-        <CatalogEmpty title="الفحص السريع غير متاح حالياً" text="يمكنك تصفح خدمات دقة أو التواصل مع المكتب مباشرة." />
+        <CatalogEmpty title="الفحص الصحي السريع غير متاح حالياً" text="يمكنك تصفح خدمات دقة أو التواصل مع المكتب مباشرة." />
         <Button label="تصفح جميع الخدمات" variant="secondary" onPress={servicesNav.openAll} />
       </ServicesScreen>
     );

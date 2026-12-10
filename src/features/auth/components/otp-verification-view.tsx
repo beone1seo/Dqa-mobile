@@ -35,7 +35,7 @@ export type OtpVerificationViewProps = {
 export function OtpVerificationView({ heroCaption, title = 'رمز التحقق', subtitle, maskedEmail, timers, onVerify, onResend, footer }: OtpVerificationViewProps) {
   const otp = useOtpVerification({ timers, onVerify, onResend });
   const resendLabel =
-    otp.cooldownRemaining > 0 ? `إعادة الإرسال بعد ${formatSeconds(otp.cooldownRemaining)}` : otp.resending ? 'جارٍ الإرسال...' : 'إعادة إرسال الرمز';
+    otp.cooldownRemaining > 0 ? `إعادة الإرسال بعد ${formatSeconds(otp.cooldownRemaining)}` : otp.resending ? 'جارٍ الإرسال…' : 'إعادة إرسال الرمز';
 
   return (
     <AuthScreenLayout hero="security" heroCaption={heroCaption} title={title} subtitle={subtitle} footer={footer}>

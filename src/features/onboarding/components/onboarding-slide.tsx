@@ -46,7 +46,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: spacing.xxl,
   },
+  // Title and body span the slide width (text centered): shrink-wrapped Arabic can need a few
+  // pixels more than measured on some Android devices and gain a clipped extra line.
   title: {
+    alignSelf: 'stretch',
     marginTop: spacing.xxxl,
     writingDirection: 'rtl',
   },
@@ -55,6 +58,7 @@ const styles = StyleSheet.create({
     letterSpacing: 2,
   },
   body: {
+    alignSelf: 'stretch',
     marginTop: spacing.xs,
     writingDirection: 'rtl',
   },

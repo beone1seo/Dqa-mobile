@@ -32,7 +32,7 @@ export default function AllServicesScreen() {
 
   return (
     <ServicesScreen>
-      <SearchInput value={query} onChangeText={setQuery} placeholder="ابحث عن خدمة..." accessibilityLabel="ابحث عن خدمة" />
+      <SearchInput value={query} onChangeText={setQuery} placeholder="ابحث عن خدمة…" accessibilityLabel="ابحث عن خدمة" />
       <View style={styles.heading}>
         <AppText variant="tagline" accessibilityRole="header" style={styles.title}>
           جميع الخدمات

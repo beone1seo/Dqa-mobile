@@ -58,7 +58,7 @@ export const ServicesSection = memo(function ServicesSection({ services, onOpenS
         </SkeletonGroup>
       ) : status === 'error' ? (
         <View style={styles.errorBox}>
-          <AppText variant="caption" color="textSecondary" align="center">
+          <AppText variant="caption" color="textSecondary" align="center" style={styles.errorText}>
             تعذر تحميل الخدمات. تحقق من اتصالك بالإنترنت.
           </AppText>
           {onRetry && (
@@ -135,4 +135,6 @@ const styles = StyleSheet.create({
   cardTitle: { color: colors.textPrimary, lineHeight: 19 },
   empty: { paddingVertical: spacing.lg },
   errorBox: { paddingVertical: spacing.md, alignItems: 'center', gap: spacing.xs },
+  /** Full width (centered text), never shrink-wrapped: see AppText. */
+  errorText: { alignSelf: 'stretch' },
 });

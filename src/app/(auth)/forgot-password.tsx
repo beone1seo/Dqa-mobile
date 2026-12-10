@@ -14,8 +14,8 @@ export default function ForgotPasswordScreen() {
     <AuthScreenLayout
       hero="security"
       heroCaption="استعادة الحساب"
-      title="نسيت كلمة المرور"
-      subtitle="استعادة الحساب عن طريق الإيميل"
+      title="نسيت كلمة المرور؟"
+      subtitle="استعد حسابك عن طريق البريد الإلكتروني"
       footer={<InlineLink label="العودة إلى تسجيل الدخول" onPress={() => (router.canGoBack() ? router.back() : router.replace('/login'))} />}>
       <FormTextField
         label="البريد الإلكتروني"
@@ -32,7 +32,7 @@ export default function ForgotPasswordScreen() {
         {...field('email')}
       />
       <FormAlert message={formError} />
-      <Button variant="strong" label="إرسال كود التحقق" loading={submitting} onPress={submit} />
+      <Button variant="strong" label="إرسال رمز التحقق" loading={submitting} onPress={submit} />
     </AuthScreenLayout>
   );
 }

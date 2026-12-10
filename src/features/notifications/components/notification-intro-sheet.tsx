@@ -86,6 +86,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginBottom: spacing.xs,
   },
-  text: { maxWidth: 320 },
+  // Fixed layout width (not shrink-wrapped by the centered sheet), so the Arabic paragraph never
+  // gains a clipped extra line on Android.
+  text: { width: '100%', maxWidth: 320 },
   actions: { alignSelf: 'stretch', gap: spacing.sm, marginTop: spacing.md },
 });

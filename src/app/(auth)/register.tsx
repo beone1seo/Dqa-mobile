@@ -56,8 +56,8 @@ export default function RegisterScreen() {
       <FormPasswordInput label="تأكيد كلمة المرور" icon="verified_user" placeholder="••••••••" autoComplete="new-password" {...field('confirmPassword')} />
 
       {/* Required, unchecked by default. The documents open in a native modal over this screen, so nothing typed is lost. */}
-      <FormCheckbox accessibilityLabel="أوافق على شروط الاستخدام وسياسة الخصوصية" {...field('legalConsent')}>
-        أوافق على <LegalTextLink id="terms" label="شروط الاستخدام" presentation="modal" />
+      <FormCheckbox accessibilityLabel="أوافق على الشروط والأحكام وسياسة الخصوصية" {...field('legalConsent')}>
+        أوافق على <LegalTextLink id="terms" label="الشروط والأحكام" presentation="modal" />
         {' و'}
         <LegalTextLink id="privacy" label="سياسة الخصوصية" presentation="modal" />
       </FormCheckbox>

@@ -31,5 +31,6 @@ const styles = StyleSheet.create({
   links: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.xs },
   link: { fontFamily: fontFamily.arabic[600], fontSize: 12, lineHeight: 18, color: colors.link },
   divider: { width: 1, height: 12, backgroundColor: colors.borderStrong },
-  copyright: { fontFamily: fontFamily.arabic[400], fontSize: 11, lineHeight: 17, color: colors.placeholder, textAlign: 'center' },
+  // Full width (centered text): the long copyright wraps; shrink-wrapped it could gain a clipped line.
+  copyright: { alignSelf: 'stretch', fontFamily: fontFamily.arabic[400], fontSize: 11, lineHeight: 17, color: colors.placeholder, textAlign: 'center' },
 });
