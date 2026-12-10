@@ -103,6 +103,8 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="legal" options={{ animation: "slide_from_left" }} />
           {/* Opened from Register: a native modal over the form, which stays mounted (state kept). */}
           <Stack.Screen name="legal-modal" options={{ presentation: "modal", animation: "slide_from_bottom" }} />
+          {/* "من نحن" (Home menu): managed content page, signed in, guest or signed out. */}
+          <Stack.Screen name="about" options={{ animation: "slide_from_left" }} />
         </Stack.Protected>
       </Stack>
 

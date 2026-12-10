@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import { AppText } from '@/components/ui/app-text';
 import { fontFamily } from '@/design-system';
 
-import { LEGAL_DOCUMENTS, LEGAL_MODAL_ROUTE, LEGAL_ROUTES, type LegalDocumentId, type LegalPresentation } from '../legal';
+import { LEGAL_LINK_LABELS, LEGAL_MODAL_ROUTE, LEGAL_ROUTES, type LegalDocumentId, type LegalPresentation } from '../legal';
 
 /**
  * Opens a legal document inside the app (never an external browser or WebView):
@@ -38,7 +38,7 @@ function FooterLink({ id, presentation }: { id: LegalDocumentId; presentation: L
   return (
     <Pressable onPress={() => openLegalDocument(id, presentation)} accessibilityRole="link" hitSlop={6} style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
       <AppText variant="caption" color="textSecondary">
-        {LEGAL_DOCUMENTS[id].title}
+        {LEGAL_LINK_LABELS[id]}
       </AppText>
     </Pressable>
   );

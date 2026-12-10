@@ -1,23 +1,39 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useRef, useState, type ComponentRef } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
+import { useCallback, useMemo, useRef, useState, type ComponentRef } from 'react';
+import {
+  Platform,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { ContentSection } from '@/api/pages';
 import { AppText } from '@/components/ui/app-text';
 import { LogoMark } from '@/components/ui/brand-logo';
 import { DirectionView } from '@/components/ui/direction-view';
 import { Icon } from '@/components/ui/icon';
 import { colors, fontFamily, palette, type IconName } from '@/design-system';
+import { ContentBlocks, TextParagraphs } from '@/features/pages/components/content-blocks';
+import { LegalPageSkeleton, PageError } from '@/features/pages/components/page-states';
+import { clauseCount, formatPublishedAt } from '@/features/pages/format';
+import { useContentPage } from '@/features/pages/use-content-page';
 
-import { LEGAL_DOCUMENTS, type LegalDocumentId, type LegalPresentation, type LegalSection } from '../legal';
+import { LEGAL_LINK_LABELS, type LegalDocumentId, type LegalPresentation } from '../legal';
 
 /** Design references س1-س2 (privacy) and ش1-ش2 (terms). */
 const HEADER_ICONS: Record<LegalDocumentId, IconName> = { terms: 'description', privacy: 'verified_user' };
-const MARKERS: Record<NonNullable<LegalSection['marker']>, IconName> = { circle: 'radio_button_unchecked', check: 'check_circle' };
 /** Page background and card border sampled from the references. */
 const PAGE_BACKGROUND = '#F4F6FA';
 const CARD_BORDER = '#E6EBF3';
+
+type LegalSection = Extract<ContentSection, { type: 'content' }>;
 
 /**
  * Back from a document:
@@ -48,23 +64,11 @@ function Section({ section, index, active, onMeasure, onSelect }: SectionProps) 
       onLayout={(event) => onMeasure(index, event.nativeEvent.layout.y)}
       onPress={() => onSelect(index)}
       accessibilityState={{ selected: active }}
-      style={[styles.card, active && styles.cardHighlight]}>
+      style={[styles.card, section.highlight && styles.cardEmphasized, active && styles.cardHighlight]}>
       <AppText style={styles.sectionTitle} accessibilityRole="header">
         {number}. {section.title}
       </AppText>
-      {!!section.body && <AppText style={styles.sectionBody}>{section.body}</AppText>}
-      {section.items && section.marker && (
-        <View style={styles.list}>
-          {section.items.map((item) => (
-            <View key={item} style={styles.listItem}>
-              <View style={styles.marker}>
-                <Icon name={MARKERS[section.marker!]} size={15} color="fieldIcon" />
-              </View>
-              <AppText style={[styles.sectionBody, styles.listText]}>{item}</AppText>
-            </View>
-          ))}
-        </View>
-      )}
+      <ContentBlocks blocks={section.blocks} variant="legal" />
     </Pressable>
   );
 }
@@ -83,7 +87,7 @@ function useActiveSection(count: number) {
 
   const onScroll = useCallback(
     (event: NativeSyntheticEvent<NativeScrollEvent>) => {
-      if (held.current) return;
+      if (held.current || count === 0) return;
       const { contentOffset, layoutMeasurement, contentSize } = event.nativeEvent;
       const y = contentOffset.y;
       let next = 0;
@@ -118,17 +122,28 @@ function useActiveSection(count: number) {
 }
 
 /**
- * Terms of Use / Privacy Policy screen. The text is shared with the website (legal-documents.json);
- * the layout reproduces the approved mobile designs: white header (back button, title, DQA mark),
- * navy document card, then one white card per numbered section, scrolling vertically.
+ * Terms of Use / Privacy Policy screen. The text is managed from the Admin Dashboard and loaded
+ * from the backend (GET /api/pages/:key), reloaded on focus and by pull to refresh. The layout
+ * reproduces the approved mobile designs: white header (back button, title, DQA mark), navy
+ * document card, then one white card per numbered section, scrolling vertically.
  */
 export function LegalDocumentScreen({ documentId, presentation = 'page' }: { documentId: LegalDocumentId; presentation?: LegalPresentation }) {
   const isModal = presentation === 'modal';
   const insets = useSafeAreaInsets();
-  const doc = LEGAL_DOCUMENTS[documentId];
+  const { status, page, refreshing, error, retry, refresh } = useContentPage(documentId);
+  // Legal documents only hold content sections; anything else is skipped.
+  const sections = useMemo(
+    () => (Array.isArray(page?.sections) ? page.sections.filter((section): section is LegalSection => section?.type === 'content') : []),
+    [page],
+  );
   // An iOS modal is a page sheet that already starts below the status bar.
   const headerTop = isModal && Platform.OS === 'ios' ? 14 : insets.top + 10;
-  const { active, scrollRef, onScroll, select, release, onColumnLayout, measure } = useActiveSection(doc.sections.length);
+  const { active, scrollRef, onScroll, select, release, onColumnLayout, measure } = useActiveSection(sections.length);
+
+  const updated = formatPublishedAt(page?.publishedAt);
+  const clauses = page?.statusNote?.trim() || (sections.length ? clauseCount(sections.length) : '');
+  const meta = [updated && `آخر تحديث: ${updated}`, clauses].filter(Boolean).join(' · ');
+  const headerTitle = page?.title || LEGAL_LINK_LABELS[documentId];
 
   return (
     <DirectionView direction="rtl" style={styles.root}>
@@ -145,7 +160,7 @@ export function LegalDocumentScreen({ documentId, presentation = 'page' }: { doc
         </Pressable>
         <View style={styles.headerTitle}>
           <AppText style={styles.headerTitleText} numberOfLines={2} accessibilityRole="header">
-            {doc.title}
+            {headerTitle}
           </AppText>
           <LogoMark size={26} tone="dark" />
         </View>
@@ -159,29 +174,43 @@ export function LegalDocumentScreen({ documentId, presentation = 'page' }: { doc
         onScrollBeginDrag={release}
         style={styles.scroll}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + 28 }]}
+        refreshControl={
+          page ? <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} colors={[colors.accent]} /> : undefined
+        }
         showsVerticalScrollIndicator={false}>
-        <View style={styles.column} onLayout={onColumnLayout}>
-          <View style={styles.banner}>
-            <View style={styles.bannerText}>
-              <AppText style={styles.bannerTitle}>{doc.title}</AppText>
-              <AppText style={styles.bannerUpdated}>آخر تحديث: {doc.lastUpdated}</AppText>
-            </View>
-            <View style={styles.bannerIcon}>
-              <Icon name={HEADER_ICONS[documentId]} size={18} color="accent" />
-            </View>
+        {status === 'loading' && !page ? (
+          <View style={styles.column}>
+            <LegalPageSkeleton />
           </View>
+        ) : status === 'error' && !page ? (
+          <View style={styles.column}>
+            <PageError message={error} onRetry={retry} />
+          </View>
+        ) : page ? (
+          <View style={styles.column} onLayout={onColumnLayout}>
+            <View style={styles.banner}>
+              <View style={styles.bannerText}>
+                <AppText style={styles.bannerTitle}>{page.heading || page.title}</AppText>
+                {!!meta && <AppText style={styles.bannerUpdated}>{meta}</AppText>}
+                <TextParagraphs text={page.intro} style={styles.bannerIntro} gap={4} />
+              </View>
+              <View style={styles.bannerIcon}>
+                <Icon name={HEADER_ICONS[documentId]} size={18} color="accent" />
+              </View>
+            </View>
 
-          {doc.sections.map((section, index) => (
-            <Section
-              key={section.title}
-              section={section}
-              index={index}
-              active={index === active}
-              onMeasure={measure}
-              onSelect={select}
-            />
-          ))}
-        </View>
+            {sections.map((section, index) => (
+              <Section
+                key={section.id ?? index}
+                section={section}
+                index={index}
+                active={index === active}
+                onMeasure={measure}
+                onSelect={select}
+              />
+            ))}
+          </View>
+        ) : null}
       </ScrollView>
     </DirectionView>
   );
@@ -259,17 +288,26 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   bannerTitle: {
+    flexShrink: 1,
     fontFamily: fontFamily.arabic[700],
     fontSize: 16,
     lineHeight: 24,
     color: colors.textInverse,
   },
   bannerUpdated: {
+    flexShrink: 1,
     fontFamily: fontFamily.arabic[400],
     fontSize: 12,
     lineHeight: 18,
     color: colors.textInverse,
     opacity: 0.85,
+  },
+  bannerIntro: {
+    fontFamily: fontFamily.arabic[400],
+    fontSize: 12.5,
+    lineHeight: 20,
+    color: colors.textInverseMuted,
+    marginTop: 4,
   },
   bannerIcon: {
     width: 38,
@@ -288,35 +326,20 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     gap: 6,
   },
+  /** Section emphasized in the Dashboard (`highlight`): warm tint; the active one keeps the orange border. */
+  cardEmphasized: {
+    backgroundColor: '#FFF8F3',
+    borderColor: '#FBD9BF',
+  },
   cardHighlight: {
     borderWidth: 1.5,
     borderColor: palette.orange400,
   },
   sectionTitle: {
+    flexShrink: 1,
     fontFamily: fontFamily.arabic[700],
     fontSize: 14,
     lineHeight: 22,
     color: colors.textPrimary,
-  },
-  sectionBody: {
-    fontFamily: fontFamily.arabic[400],
-    fontSize: 13,
-    lineHeight: 22,
-    color: colors.textSecondary,
-  },
-  list: {
-    gap: 6,
-    marginTop: 2,
-  },
-  listItem: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 8,
-  },
-  marker: {
-    paddingTop: 3,
-  },
-  listText: {
-    flex: 1,
   },
 });

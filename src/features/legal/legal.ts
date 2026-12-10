@@ -1,13 +1,11 @@
-import documents from './legal-documents.json';
+import type { LegalVersions } from '@/api/pages';
 
 /**
  * Terms of Use and Privacy Policy.
  *
- * legal-documents.json is the shared source of both documents' text AND versions. The website
- * holds a byte-identical copy (DQA website: src/content/legal/legal-documents.json); edit both
- * together so the platforms never diverge. The versions must equal the ones in force on the
- * backend (DQA Backend: src/modules/legal/legal-documents.ts), which refuses registrations that
- * accepted any other version.
+ * Their text and versions are managed from the Admin Dashboard and served by the backend
+ * (GET /api/pages/terms, /api/pages/privacy; versions in force: GET /api/pages/legal/versions),
+ * the same source as the website. Nothing of their content is bundled in the app.
  */
 export type LegalDocumentId = 'terms' | 'privacy';
 
@@ -20,24 +18,11 @@ export const isLegalDocumentId = (value: unknown): value is LegalDocumentId => v
  */
 export type LegalPresentation = 'page' | 'modal';
 
-export type LegalSection = {
-  title: string;
-  body?: string;
-  /** Bulleted items; `marker` picks the bullet (hollow circle or check). */
-  items?: string[];
-  marker?: 'circle' | 'check';
-  /** Emphasized section (orange border), as in the approved design. */
-  highlight?: boolean;
+/** Navigation labels of the links to the documents (their content comes from the API). */
+export const LEGAL_LINK_LABELS: Record<LegalDocumentId, string> = {
+  terms: 'الشروط والأحكام',
+  privacy: 'سياسة الخصوصية',
 };
-
-export type LegalDocument = {
-  version: string;
-  title: string;
-  lastUpdated: string;
-  sections: LegalSection[];
-};
-
-export const LEGAL_DOCUMENTS: Record<LegalDocumentId, LegalDocument> = documents as Record<LegalDocumentId, LegalDocument>;
 
 /** Screens of the documents (outside the auth / app groups: reachable signed in or out). */
 export const LEGAL_MODAL_ROUTE = '/legal-modal' as const;
@@ -47,9 +32,12 @@ export const LEGAL_ROUTES = {
   privacy: '/legal/privacy',
 } as const satisfies Record<LegalDocumentId, string>;
 
-/** Registration body field proving the user accepted the documents displayed by this app. */
-export const legalConsentBody = () => ({
+/**
+ * Registration body field proving the user accepted the documents in force. `versions` come from
+ * the backend (GET /api/pages/legal/versions), which refuses any other version.
+ */
+export const legalConsentBody = (versions: LegalVersions) => ({
   accepted: true as const,
-  termsVersion: LEGAL_DOCUMENTS.terms.version,
-  privacyVersion: LEGAL_DOCUMENTS.privacy.version,
+  termsVersion: versions.terms,
+  privacyVersion: versions.privacy,
 });

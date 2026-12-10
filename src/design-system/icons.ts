@@ -74,6 +74,9 @@ export const ICON_GLYPHS = {
   headset_mic: 0xe311,
   account_balance_wallet: 0xe850,
   person_remove: 0xef66,
+  // Managed content pages ("من نحن"): codepoints read from the bundled MaterialSymbols_400Regular.ttf
+  devices: 0xe1b1,
+  person_check: 0xf565,
   send: 0xe163,
   open_in_new: 0xe895,
   // Services catalogue (codepoints resolved from the bundled MaterialSymbols_400Regular.ttf ligatures)

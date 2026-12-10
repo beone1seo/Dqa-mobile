@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { memo } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -45,7 +46,7 @@ export const HomeMenuSheet = memo(function HomeMenuSheet({ visible, isGuest, onC
       </View>
 
       <ScrollView style={styles.items} contentContainerStyle={styles.itemsContent}>
-        <MenuRow icon="info" label="من نحن" onPress={run(onComingSoon)} />
+        <MenuRow icon="info" label="من نحن" onPress={run(() => router.push('/about'))} />
         <MenuRow icon="headset_mic" label="تواصل معنا" onPress={run(onContact)} />
         <MenuRow icon="account_balance_wallet" label="أسعارنا" onPress={run(onComingSoon)} />
         <MenuRow icon="verified_user" label="سياسة الخصوصية" onPress={run(() => openLegalDocument('privacy', 'page'))} />

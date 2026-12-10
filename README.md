@@ -84,12 +84,13 @@ The documents always open inside the app (Expo Router; never an external browser
   none.
 
 Both presentations render the same screen (`features/legal/components/legal-document-screen.tsx`).
-They are not behind the auth guards. Their text and versions come from
-`src/features/legal/legal-documents.json`, a byte-identical copy of the website's file: edit both
-together. Registration sends `legalConsent: { accepted: true, termsVersion, privacyVersion }`; the
-backend refuses any version other than the ones in force
-(`DQA-Backend/src/modules/legal/legal-documents.ts`). When a document changes, bump its version in
-all three places.
+They are not behind the auth guards. Their text and versions are managed from the Admin Dashboard
+and loaded from the backend (`GET /api/pages/terms`, `GET /api/pages/privacy`, refetched on screen
+focus and pull to refresh); nothing of their content is bundled in the app. Registration fetches the
+versions in force (`GET /api/pages/legal/versions`) and sends
+`legalConsent: { accepted: true, termsVersion, privacyVersion }`; if the backend refuses them
+(documents updated meanwhile), the app refetches the versions and shows the backend message.
+"من نحن" (`/about`, from the Home menu) is served the same way (`GET /api/pages/about`).
 
 ## Project structure
 
