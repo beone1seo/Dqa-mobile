@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
+import { Skeleton, SkeletonText } from '@/components/ui/skeleton';
 import { colors, palette, radius, spacing } from '@/design-system';
 
 import type { Service, SubService } from '../service-catalog';
@@ -84,6 +85,23 @@ export const ServiceAccordionCard = memo(function ServiceAccordionCard({
   );
 });
 
+/** Collapsed card placeholder (same frame, icon, copy lines and toggle) while the catalogue loads. */
+export function ServiceAccordionCardSkeleton() {
+  return (
+    <View style={styles.card}>
+      <View style={styles.header}>
+        <Skeleton width={40} height={40} radius={20} style={styles.iconSkeleton} />
+        <View style={styles.copy}>
+          <SkeletonText lineHeight={17} width="30%" />
+          <SkeletonText lineHeight={22} width="70%" />
+          <SkeletonText lineHeight={19} lines={2} lastLineWidth="55%" />
+        </View>
+        <Skeleton width={34} height={34} radius={17} />
+      </View>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
   card: {
     overflow: 'hidden',
@@ -112,6 +130,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(240, 90, 34, 0.1)',
   },
   iconWrapExpanded: { borderRadius: radius.md, backgroundColor: palette.orange500 },
+  iconSkeleton: { alignSelf: 'flex-start' },
   imageWrap: { overflow: 'hidden', borderRadius: radius.md, backgroundColor: colors.surfaceMuted },
   subtitle: { fontWeight: '600', lineHeight: 18 },
   copy: { flex: 1, alignItems: 'flex-start', gap: 1 },

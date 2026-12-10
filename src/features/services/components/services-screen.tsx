@@ -1,14 +1,18 @@
 import { StatusBar } from 'expo-status-bar';
 import type { ReactNode } from 'react';
-import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { DirectionView } from '@/components/ui/direction-view';
+import { SkeletonGroup } from '@/components/ui/skeleton';
 import { colors, pageGutter, spacing } from '@/design-system';
 
+import { ServiceAccordionCardSkeleton } from './service-accordion-card';
+import { ServiceHeroSkeleton } from './service-hero';
 import { goBack, ServicesHeader } from './services-header';
+import { SubServiceCardSkeleton } from './sub-service-card';
 
 /** Shared frame of the services screens: RTL, safe areas, header, scrolling content. */
 export function ServicesScreen({ title, children }: { title?: string; children: ReactNode }) {
@@ -47,15 +51,36 @@ export function ServiceNotFound() {
   );
 }
 
-/** The catalogue is loading from the backend. */
-export function CatalogLoading({ label = 'جارٍ تحميل الخدمات…' }: { label?: string }) {
+const LIST_PLACEHOLDERS = 5;
+const DETAIL_PLACEHOLDERS = 3;
+
+/**
+ * The catalogue is loading from the backend (first load only: cached data is shown while it
+ * refreshes). Content-shaped placeholders in the layout that will replace them:
+ *  - `list`: the service cards of "جميع الخدمات",
+ *  - `detail`: a service / health check screen (navy hero, then sub-service cards).
+ */
+export function CatalogLoading({ label = 'جارٍ تحميل الخدمات…', layout = 'list' }: { label?: string; layout?: 'list' | 'detail' }) {
+  if (layout === 'detail') {
+    return (
+      <View style={styles.skeleton}>
+        <SkeletonGroup label={label} inverse>
+          <ServiceHeroSkeleton />
+        </SkeletonGroup>
+        <SkeletonGroup label={label} style={styles.skeleton}>
+          {Array.from({ length: DETAIL_PLACEHOLDERS }, (_, index) => (
+            <SubServiceCardSkeleton key={index} />
+          ))}
+        </SkeletonGroup>
+      </View>
+    );
+  }
   return (
-    <View style={styles.state} accessibilityRole="progressbar" accessibilityLabel={label}>
-      <ActivityIndicator color={colors.accent} />
-      <AppText variant="caption" color="textSecondary" align="center">
-        {label}
-      </AppText>
-    </View>
+    <SkeletonGroup label={label} style={styles.skeleton}>
+      {Array.from({ length: LIST_PLACEHOLDERS }, (_, index) => (
+        <ServiceAccordionCardSkeleton key={index} />
+      ))}
+    </SkeletonGroup>
   );
 }
 
@@ -90,6 +115,8 @@ export function CatalogEmpty({ title, text }: { title: string; text: string }) {
 
 const styles = StyleSheet.create({
   state: { paddingTop: spacing.xxl, alignItems: 'center', gap: spacing.sm },
+  /** Same spacing as the lists / screens the placeholders stand for. */
+  skeleton: { gap: spacing.sm },
   root: { flex: 1, backgroundColor: colors.background },
   scroll: { flex: 1 },
   content: { paddingHorizontal: pageGutter - 4, paddingTop: spacing.xs, gap: spacing.md },

@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
+import { Skeleton, SkeletonText } from '@/components/ui/skeleton';
 import { colors, radius, spacing } from '@/design-system';
 
 import type { SubService } from '../service-catalog';
@@ -48,6 +49,21 @@ export const SubServiceCard = memo(function SubServiceCard({ item, onPress, vari
     </Pressable>
   );
 });
+
+/** `full` sub-service card placeholder (same frame, icon, title / subtitle / description lines). */
+export function SubServiceCardSkeleton() {
+  return (
+    <View style={styles.card}>
+      <Skeleton width={42} height={42} radius={radius.md} />
+      <View style={styles.copy}>
+        <SkeletonText lineHeight={21} width="65%" />
+        <SkeletonText lineHeight={18} width="40%" />
+        <SkeletonText lineHeight={19} lines={2} lastLineWidth="50%" />
+      </View>
+      <Skeleton width={16} height={16} radius={8} />
+    </View>
+  );
+}
 
 const styles = StyleSheet.create({
   card: {

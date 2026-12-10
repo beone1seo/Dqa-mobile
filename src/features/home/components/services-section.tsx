@@ -1,12 +1,16 @@
 import { Image } from 'expo-image';
 import { memo } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
+import { Skeleton, SkeletonGroup, SkeletonText } from '@/components/ui/skeleton';
 import { colors, radius, spacing } from '@/design-system';
 
 import type { HomeService } from '../home-content';
+
+/** Placeholder cards while the catalogue loads: the size of Home's grid (two rows of two). */
+const SKELETON_CARDS = 4;
 
 type ServicesSectionProps = {
   services: readonly HomeService[];
@@ -44,9 +48,14 @@ export const ServicesSection = memo(function ServicesSection({ services, onOpenS
       </View>
 
       {status === 'loading' ? (
-        <View style={styles.empty} accessibilityRole="progressbar" accessibilityLabel="جارٍ تحميل الخدمات">
-          <ActivityIndicator color={colors.accent} />
-        </View>
+        <SkeletonGroup label="جارٍ تحميل الخدمات" style={styles.grid}>
+          {Array.from({ length: SKELETON_CARDS }, (_, index) => (
+            <View key={index} style={styles.card}>
+              <Skeleton width={40} height={40} radius={20} />
+              <SkeletonText lineHeight={19} width="80%" lines={2} lastLineWidth="50%" align="center" />
+            </View>
+          ))}
+        </SkeletonGroup>
       ) : status === 'error' ? (
         <View style={styles.errorBox}>
           <AppText variant="caption" color="textSecondary" align="center">

@@ -93,7 +93,7 @@ export default function HealthCheckScreen() {
   if (!data) {
     return (
       <ServicesScreen title="الفحص الصحي السريع">
-        {flow.status === 'error' ? <CatalogError message={flow.error} onRetry={flow.retry} /> : <CatalogLoading label="جارٍ تحميل الفحص…" />}
+        {flow.status === 'error' ? <CatalogError message={flow.error} onRetry={flow.retry} /> : <CatalogLoading label="جارٍ تحميل الفحص…" layout="detail" />}
       </ServicesScreen>
     );
   }

@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
+import { Skeleton, SkeletonText } from '@/components/ui/skeleton';
 import { colors, palette, radius, spacing, type IconName } from '@/design-system';
 
 type ServiceHeroProps = {
@@ -42,6 +43,21 @@ export const ServiceHero = memo(function ServiceHero({ badge, badgeIcon, title, 
     </View>
   );
 });
+
+/**
+ * Hero placeholder on the real navy card: badge, title and text lines. Must be rendered inside an
+ * `inverse` <SkeletonGroup> so its blocks are drawn light on navy.
+ */
+export function ServiceHeroSkeleton() {
+  return (
+    <View style={styles.card}>
+      <View style={styles.glow} pointerEvents="none" />
+      <Skeleton width={96} height={22} radius={radius.pill} />
+      <SkeletonText lineHeight={34} width="70%" />
+      <SkeletonText lineHeight={20} lines={2} lastLineWidth="45%" />
+    </View>
+  );
+}
 
 const styles = StyleSheet.create({
   card: {

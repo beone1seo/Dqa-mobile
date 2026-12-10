@@ -5,6 +5,7 @@ import { ActivityIndicator, Alert, FlatList, Pressable, StyleSheet, View } from 
 import type { InboxNotification } from '@/api/notifications';
 import { AppText, SINGLE_LINE_LABEL } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
+import { Skeleton, SkeletonGroup, SkeletonText } from '@/components/ui/skeleton';
 import { colors, fontFamily, palette, radius, spacing } from '@/design-system';
 import { useInbox } from '@/context/inbox-context';
 
@@ -95,6 +96,31 @@ const NotificationCard = memo(function NotificationCard({
   );
 });
 
+const SKELETON_CARDS = 4;
+
+/** First load of the inbox: notification-card placeholders (icon, title, body, time, actions). */
+function InboxSkeleton() {
+  return (
+    <SkeletonGroup label="جارٍ تحميل الإشعارات" style={styles.list}>
+      {Array.from({ length: SKELETON_CARDS }, (_, index) => (
+        <View key={index} style={styles.card}>
+          <View style={styles.cardMain}>
+            <Skeleton width={34} height={34} radius={17} />
+            <View style={styles.cardText}>
+              <SkeletonText lineHeight={21} width="55%" />
+              <SkeletonText lineHeight={20} lines={2} lastLineWidth="70%" />
+              <SkeletonText lineHeight={17} width="25%" style={styles.skeletonTime} />
+            </View>
+          </View>
+          <View style={styles.cardActions}>
+            <Skeleton width={44} height={16} radius={radius.sm} style={styles.skeletonAction} />
+          </View>
+        </View>
+      ))}
+    </SkeletonGroup>
+  );
+}
+
 /**
  * The notification inbox (newest first): "mark all read" / "delete all" (confirmed), one card per
  * notification (tap = mark read + open its destination; mark read; delete), paging on scroll, and
@@ -164,11 +190,8 @@ export function NotificationInbox({ onNavigate, onRequestLogin, focusId = null }
         </Pressable>
       )}
 
-      {inbox.status === 'loading' ? (
-        <View style={styles.center}>
-          <ActivityIndicator color={colors.accent} />
-          <AppText style={styles.emptyText}>جارٍ تحميل الإشعارات...</AppText>
-        </View>
+      {inbox.status === 'loading' && !hasItems ? (
+        <InboxSkeleton />
       ) : inbox.status === 'error' && !hasItems ? (
         <View style={styles.center}>
           <AppText style={styles.emptyTitle}>تعذر تحميل الإشعارات</AppText>
@@ -246,4 +269,6 @@ const styles = StyleSheet.create({
   loginButton: { marginTop: spacing.sm, height: 44, paddingHorizontal: spacing.xl, borderRadius: radius.md, backgroundColor: palette.orange400, alignItems: 'center', justifyContent: 'center' },
   loginText: { fontFamily: fontFamily.arabic[700], fontSize: 14, lineHeight: 22, color: colors.textPrimary },
   more: { marginVertical: spacing.md },
+  skeletonTime: { marginTop: 2 },
+  skeletonAction: { marginVertical: 4 },
 });

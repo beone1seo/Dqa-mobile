@@ -33,7 +33,7 @@ export function ServiceNodeScreen({ serviceId, path }: { serviceId: string; path
   if (!tree.data) {
     return (
       <ServicesScreen title="الخدمات">
-        {tree.status === 'error' ? <CatalogError message={tree.error} onRetry={tree.retry} /> : <CatalogLoading />}
+        {tree.status === 'error' ? <CatalogError message={tree.error} onRetry={tree.retry} /> : <CatalogLoading layout="detail" />}
       </ServicesScreen>
     );
   }
