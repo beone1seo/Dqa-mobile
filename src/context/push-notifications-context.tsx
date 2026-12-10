@@ -14,7 +14,14 @@ import {
   requestPermission,
   type PushPermission,
 } from '@/features/notifications/push-registration';
-import { readInstallationId, readPushPreference, writePushPreference, type PushPreference } from '@/features/notifications/push-storage';
+import {
+  readAutoRequestDone,
+  readInstallationId,
+  readPushPreference,
+  writeAutoRequestDone,
+  writePushPreference,
+  type PushPreference,
+} from '@/features/notifications/push-storage';
 
 export type PushNotice = { tone: 'info' | 'error'; text: string } | null;
 
@@ -36,7 +43,8 @@ type PushContextValue = {
   enable: () => Promise<void>;
   /**
    * Home screen entry: shows the OS permission dialog when the permission is still undetermined
-   * (at most once per app run). Never prompts users who already allowed or denied it.
+   * (at most once per app installation). Never prompts users who already allowed or denied it;
+   * an already granted permission (e.g. Android 12 and older) goes straight to token registration.
    */
   requestOnHome: () => Promise<void>;
   disable: () => Promise<void>;
@@ -47,7 +55,11 @@ type PushContextValue = {
 
 const PushContext = createContext<PushContextValue | null>(null);
 
-/** The automatic Home request runs at most once per app run. */
+/**
+ * In-memory guard: the automatic Home request starts at most once per app run, whatever the
+ * re-renders / navigation transitions. The persistent flag (push-storage) limits the OS dialog
+ * itself to once per installation.
+ */
 let homeRequestStarted = false;
 
 /** Registers the Expo token for the current session: the user when signed in, otherwise as a guest. */
@@ -75,7 +87,7 @@ function messageOf(error: unknown, fallback: string): string {
  * Push notifications on mobile.
  *
  *  - Entering the Home screen requests the OS permission automatically while it is undetermined
- *    (once per app run); allowed / denied users are never asked again. The intro sheet and the
+ *    (once per installation); allowed / denied users are never asked again. The intro sheet and the
  *    notification panel's "تفعيل الإشعارات" use the same flow.
  *  - Signed in, the choice is also the account's preference on the server (shared with the
  *    website): "غلق الإشعارات" stops push on every device of the account; the in-app inbox keeps
@@ -126,18 +138,22 @@ export function PushNotificationsProvider({ children }: { children: ReactNode })
     return onPushTokenChange(() => void sync());
   }, [registering, status]);
 
-  const enable = useCallback(async () => {
+  /**
+   * Shared enable flow. `automatic`: started by the Home entry (not a tap), where the stored
+   * preference is known to be unanswered and a denial is accepted silently (no error notice).
+   */
+  const runEnable = useCallback(async (automatic: boolean) => {
     setBusy(true);
     setNotice(null);
     try {
       const result = await requestPermission();
       setPermission(result);
       if (result !== 'granted') {
-        if (preference === null) {
+        if (automatic || preference === null) {
           await writePushPreference('dismissed');
           setPreference('dismissed');
         }
-        setNotice({ tone: 'error', text: DENIED_TEXT });
+        if (!automatic) setNotice({ tone: 'error', text: DENIED_TEXT });
         return;
       }
       // Account preference first: if it cannot be saved, the device is not reported as enabled.
@@ -166,17 +182,29 @@ export function PushNotificationsProvider({ children }: { children: ReactNode })
     }
   }, [preference, signedIn, inbox]);
 
+  const enable = useCallback(() => runEnable(false), [runEnable]);
+
   const requestOnHome = useCallback(async () => {
     if (homeRequestStarted || busy || pushUnavailableReason() === 'web') return;
     // Claimed before any await: the intro sheet stays hidden and the dialog is requested once.
     homeRequestStarted = true;
     setHomeRequested(true);
-    // Read the OS state directly: only an undetermined permission is ever requested here.
-    const current = await readPermission();
+    // Read the OS and stored state directly (the provider's own state may still be loading).
+    const [current, stored, alreadyRequested] = await Promise.all([readPermission(), readPushPreference(), readAutoRequestDone()]);
     setPermission(current);
-    if (current !== 'undetermined') return;
-    await enable();
-  }, [busy, enable]);
+    setPreference(stored);
+    // Already answered on this installation (enabled / turned off / "not now"): nothing to ask.
+    // 'enabled' keeps registering its token through the session effect above.
+    if (stored !== null || current === 'denied') return;
+    if (current === 'undetermined') {
+      // Once per installation: an Android 13+ denial still reports "can ask again".
+      if (alreadyRequested) return;
+      await writeAutoRequestDone();
+    }
+    // Undetermined: shows the OS dialog. Already granted (Android 12 and older, or allowed
+    // earlier): no dialog, the device is turned on and its token registered.
+    await runEnable(true);
+  }, [busy, runEnable]);
 
   const disable = useCallback(async () => {
     setBusy(true);

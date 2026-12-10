@@ -65,7 +65,10 @@ export async function readPermission(): Promise<PushPermission> {
   }
 }
 
-/** Shows the OS permission dialog. Only called after the user tapped "Enable" in the intro. */
+/**
+ * Shows the native OS permission dialog (Android 13+ / iOS) while it is undetermined; resolves at
+ * once with the current state when already granted (Android 12 and older) or denied.
+ */
 export async function requestPermission(): Promise<PushPermission> {
   await ensureChannel();
   try {
