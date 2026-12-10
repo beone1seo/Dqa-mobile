@@ -105,6 +105,18 @@ export const ICON_GLYPHS = {
   // Quick health check
   support_agent: 0xf0e2,
   notification_important: 0xe004,
+  // My documents (مستنداتي)
+  folder_managed: 0xf775,
+  note_add: 0xe89c,
+  add_circle: 0xe147,
+  cloud_upload: 0xe2c3,
+  save: 0xe161,
+  edit: 0xe3c9,
+  calendar_today: 0xe935,
+  expand_more: 0xe5cf,
+  picture_as_pdf: 0xe415,
+  image: 0xe3f4,
+  refresh: 0xe5d5,
 } as const;
 
 export type IconName = keyof typeof ICON_GLYPHS;

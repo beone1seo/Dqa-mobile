@@ -35,7 +35,7 @@ export function useTabBarInset(extra: number = 0): number {
 
 export type BottomTab =
   /** A route of the (tabs) group. */
-  | { kind: 'route'; name: string; href: '/'; label: string; icon: IconName }
+  | { kind: 'route'; name: string; href: '/' | '/documents'; label: string; icon: IconName }
   /** An item whose screen does not exist yet: shown, never navigates. */
   | { kind: 'pending'; name: string; label: string; icon: IconName };
 

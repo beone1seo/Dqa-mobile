@@ -81,6 +81,8 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         {/* Notification inbox / push deep-link target: signed-in users only. */}
         <Stack.Protected guard={onboarded && auth.status === "authenticated"}>
           <Stack.Screen name="notifications" options={{ animation: "slide_from_left" }} />
+          {/* "إضافة مستند جديد": signed-in customers only (documents belong to an account). */}
+          <Stack.Screen name="documents/new" options={{ animation: "slide_from_left" }} />
         </Stack.Protected>
         <Stack.Protected guard={onboarded && auth.status === "signedOut"}>
           <Stack.Screen name="(auth)" />
