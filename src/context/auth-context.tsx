@@ -50,6 +50,9 @@ type AuthContextValue = {
   resetPassword: (newPassword: string, confirmNewPassword: string) => Promise<void>;
   endRecovery: () => void;
 
+  /** The account after a profile change, as the server returned it. */
+  updateUser: (user: User) => void;
+
   /** True right after a successful registration (email verified): Home shows the welcome toast once. */
   welcomePending: boolean;
   consumeWelcome: () => void;
@@ -243,13 +246,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (newPassword: string, confirmNewPassword: string) => {
       if (!recovery?.resetToken) throw new Error('Recovery not authorized');
       await authApi.resetPassword(recovery.resetToken, newPassword, confirmNewPassword);
-      // The token is single-use: drop it. Any stored session was revoked by the server.
-      setRecovery((current) => (current ? { ...current, resetToken: null, completed: true } : current));
+      // The token is single-use: drop it. Any stored session was revoked by the server, so a user
+      // who was signed in ("تغيير كلمة المرور") signs in again with the new password.
       await tokenStorage.clear();
+      setRecovery((current) => (current ? { ...current, resetToken: null, completed: true } : current));
+      if (statusRef.current === 'authenticated') {
+        setUser(null);
+        setStatus('signedOut');
+      }
     },
     [recovery],
   );
 
+  const updateUser = useCallback((next: User) => setUser((current) => (!current || current.id === next.id ? next : current)), []);
   const endRecovery = useCallback(() => setRecovery(null), []);
   const consumeWelcome = useCallback(() => setWelcomePending(false), []);
 
@@ -271,10 +280,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       verifyRecoveryOtp,
       resetPassword,
       endRecovery,
+      updateUser,
       welcomePending,
       consumeWelcome,
     }),
-    [welcomePending, consumeWelcome, status, user, verification, recovery, login, register, verifyEmail, resendVerification, cancelVerification, continueAsGuest, logout, startRecovery, resendRecovery, verifyRecoveryOtp, resetPassword, endRecovery],
+    [welcomePending, consumeWelcome, status, user, verification, recovery, login, register, verifyEmail, resendVerification, cancelVerification, continueAsGuest, logout, startRecovery, resendRecovery, verifyRecoveryOtp, resetPassword, endRecovery, updateUser],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

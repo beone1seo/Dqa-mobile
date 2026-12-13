@@ -13,6 +13,9 @@ import { COMING_SOON, type HomeService } from '../home-content';
 /** Service cards shown in Home's "خدماتنا" grid (two rows of two). */
 const HOME_SERVICES_LIMIT = 4;
 
+/** The side menu's closing animation (side-drawer.tsx, 240 ms) plus a margin. */
+const MENU_CLOSE_MS = 320;
+
 export const WELCOME_TOAST = 'أهلاً بيك في DQA! تم إنشاء حسابك بنجاح 🎉';
 
 /**
@@ -72,12 +75,16 @@ export function useHome() {
 
   /**
    * Guests leave guest mode to reach Login / Register (the root navigator then shows the auth
-   * screens); signed-in users sign out. Both reuse the existing auth logout.
+   * screens); signed-in users confirm first (LogoutDialog), once the side menu has closed: two
+   * native modals cannot be swapped in the same frame on iOS.
    */
+  const [logoutOpen, setLogoutOpen] = useState(false);
+  const closeLogout = useCallback(() => setLogoutOpen(false), []);
   const leaveSession = useCallback(() => {
     setMenuOpen(false);
-    void logout();
-  }, [logout]);
+    if (isGuest) void logout();
+    else setTimeout(() => setLogoutOpen(true), MENU_CLOSE_MS);
+  }, [isGuest, logout]);
 
   return {
     isGuest,
@@ -97,6 +104,8 @@ export function useHome() {
     openMenu,
     closeMenu,
     leaveSession,
+    logoutOpen,
+    closeLogout,
     showComingSoon,
     openUrl,
   };

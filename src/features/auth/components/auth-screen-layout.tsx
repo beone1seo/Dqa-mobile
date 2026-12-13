@@ -16,6 +16,7 @@ export const AUTH_HEROES = {
   login: require('@/assets/images/auth/auth-login-hero.webp'),
   register: require('@/assets/images/auth/auth-register-hero.webp'),
   security: require('@/assets/images/auth/auth-security-hero.webp'),
+  changePassword: require('@/assets/images/auth/auth-change-password-hero.jpg'),
 } as const satisfies Record<string, ImageSource>;
 
 /** Visible hero height in the design is 219pt; the card overlaps the image by CARD_OVERLAP. */

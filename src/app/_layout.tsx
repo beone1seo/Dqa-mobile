@@ -87,6 +87,13 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="reviews/index" options={{ animation: "slide_from_left" }} />
           <Stack.Screen name="reviews/new" options={{ animation: "slide_from_left" }} />
           <Stack.Screen name="reviews/[id]" options={{ animation: "slide_from_left" }} />
+          {/* "حسابي": edit (modal over the tab), missing data, password change and its recovery. */}
+          <Stack.Screen name="profile/edit" options={{ presentation: "transparentModal", animation: "fade" }} />
+          <Stack.Screen name="profile/complete" options={{ animation: "slide_from_left" }} />
+          <Stack.Screen name="profile/change-password" options={{ animation: "slide_from_left" }} />
+          <Stack.Screen name="profile/forgot-password" options={{ animation: "slide_from_left" }} />
+          <Stack.Screen name="profile/verify-reset-otp" options={{ animation: "slide_from_left" }} />
+          <Stack.Screen name="profile/reset-password" options={{ animation: "slide_from_left" }} />
         </Stack.Protected>
         <Stack.Protected guard={onboarded && auth.status === "signedOut"}>
           <Stack.Screen name="(auth)" />
@@ -109,6 +116,8 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="pricing" options={{ animation: "slide_from_left" }} />
           {/* Any managed content page by its stable key (pages added in the Dashboard, notification links). */}
           <Stack.Screen name="pages/[key]" options={{ animation: "slide_from_left" }} />
+          {/* Links that match no screen. */}
+          <Stack.Screen name="+not-found" />
         </Stack.Protected>
       </Stack>
 

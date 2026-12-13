@@ -1,10 +1,11 @@
-import { router } from 'expo-router';
+import { Redirect, router } from 'expo-router';
 import { useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { FormTextField, FormPasswordInput } from '@/components/form/form-inputs';
 import { Button } from '@/components/ui/button';
 import type { TextInputHandle } from '@/components/ui/text-field';
+import { useAuth } from '@/context/auth-context';
 import { FooterPrompt, FormAlert, InlineLink, OrDivider } from '@/features/auth/components/auth-bits';
 import { AuthScreenLayout } from '@/features/auth/components/auth-screen-layout';
 import { useLoginForm } from '@/features/auth/hooks/use-login-form';
@@ -13,6 +14,10 @@ import { useLoginForm } from '@/features/auth/hooks/use-login-form';
 export default function LoginScreen() {
   const { field, submit, submitting, formError, continueAsGuest } = useLoginForm();
   const passwordRef = useRef<TextInputHandle>(null);
+  const { recovery } = useAuth();
+
+  // A signed-in user reset the forgotten password: the session ended here, show the confirmation.
+  if (recovery?.completed) return <Redirect href="/reset-success" />;
 
   return (
     <AuthScreenLayout

@@ -7,15 +7,15 @@ import { COMING_SOON } from '@/features/home/home-content';
 
 /**
  * Bottom navigation items of the design reference ("home screen", Design B), in reading order.
- * Home and "المستندات" (مستنداتي) have screens; "طلباتي" and "حسابي" are shown as designed and
- * tell the user they are coming soon (no placeholder screens, no redirect to unrelated pages).
+ * Home, "المستندات" (مستنداتي) and "حسابي" (profile) have screens; "طلباتي" is shown as designed and
+ * tells the user it is coming soon (no placeholder screens, no redirect to unrelated pages).
  * Give one a route (kind: 'route') once its screen exists under src/app/(tabs).
  */
 const TABS: readonly BottomTab[] = [
   { kind: 'route', name: 'index', href: '/', label: 'الرئيسية', icon: 'home' },
   { kind: 'pending', name: 'orders', label: 'طلباتي', icon: 'assignment' },
   { kind: 'route', name: 'documents', href: '/documents', label: 'المستندات', icon: 'folder_open' },
-  { kind: 'pending', name: 'account', label: 'حسابي', icon: 'person' },
+  { kind: 'route', name: 'profile', href: '/profile', label: 'حسابي', icon: 'person' },
 ];
 
 /**
@@ -36,6 +36,7 @@ export default function AppTabs() {
       <TabList style={styles.declarations} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <TabTrigger name="index" href="/" />
         <TabTrigger name="documents" href="/documents" />
+        <TabTrigger name="profile" href="/profile" />
         <TabTrigger name="explore" href="/explore" />
       </TabList>
       <BottomTabBar tabs={TABS} onPending={showComingSoon} />

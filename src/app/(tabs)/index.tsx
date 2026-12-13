@@ -19,6 +19,7 @@ import { WhyDqaSection } from '@/features/home/components/why-dqa-section';
 import { useHome } from '@/features/home/hooks/use-home';
 import { servicesNav } from '@/features/services/navigation';
 import { NotificationPanel } from '@/features/notifications/components/notification-panel';
+import { LogoutDialog } from '@/features/profile/components/logout-dialog';
 
 /**
  * Home (design reference "home screen", Design B, initial + scrolled views): header with the
@@ -98,6 +99,7 @@ export default function HomeScreen() {
         onComingSoon={home.showComingSoon}
       />
       <NotificationPanel visible={home.notificationsOpen} onClose={home.closeNotifications} onRequestLogin={home.leaveSession} />
+      <LogoutDialog visible={home.logoutOpen} onClose={home.closeLogout} />
       {home.welcome && <Toast message={home.welcome} onHide={home.hideWelcome} durationMs={5000} />}
     </DirectionView>
   );

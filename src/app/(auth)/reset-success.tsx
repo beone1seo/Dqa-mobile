@@ -26,7 +26,7 @@ export default function ResetSuccessScreen() {
         label="العودة إلى تسجيل الدخول"
         onPress={() => {
           endRecovery();
-          router.dismissAll();
+          if (router.canDismiss()) router.dismissAll();
           router.replace('/login');
         }}
       />
