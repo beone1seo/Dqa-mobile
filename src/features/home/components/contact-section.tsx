@@ -1,32 +1,58 @@
-import { memo, useState } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { memo, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from 'react-native';
 
+import { contactApi } from '@/api/contact';
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { PhoneInput } from '@/components/ui/phone-input';
 import { TextField } from '@/components/ui/text-field';
 import { colors, fontFamily, palette, radius, spacing } from '@/design-system';
-import { nameError, phoneError } from '@/features/auth/validation';
+import { splitApiError } from '@/features/auth/form-errors';
+import { phoneError } from '@/features/auth/validation';
+import { fullNameError } from '@/features/contact/contact-form';
+import { newClientKey } from '@/features/reviews/reviews-meta';
 
 /**
  * "محتاج مساعدة من فريق دقة؟" (reference "home screen", scrolled view): name, mobile number and an
- * optional inquiry type, validated like the auth forms.
- *
- * The backend has no contact-request endpoint yet, so a valid form is not sent anywhere: the user
- * is told plainly that requests from the app are coming soon (no fake success). Connect
- * `onSubmitRequest` to the API once the endpoint exists.
+ * optional inquiry type. A call-back request: saved with the contact messages (POST
+ * /api/contact/messages); the full form is the "تواصل معانا" screen.
  */
 export const ContactSection = memo(function ContactSection() {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [topic, setTopic] = useState('');
+  const [sending, setSending] = useState(false);
+  const attempt = useRef({ content: '', key: '' });
   const [errors, setErrors] = useState<{ name?: string | null; phone?: string | null }>({});
 
-  const submit = () => {
-    const next = { name: nameError(name), phone: phoneError(phone) };
+  const submit = async () => {
+    const next = { name: fullNameError(name), phone: phoneError(phone) };
     setErrors(next);
-    if (next.name || next.phone) return;
-    Alert.alert('قريباً', 'إرسال طلبات التواصل من التطبيق هيتفعّل قريباً. بياناتك ما اتبعتتش، ممكن تتواصل معانا من خلال حساباتنا على السوشيال ميديا.');
+    if (next.name || next.phone || sending) return;
+    const inquiry = topic.trim();
+    const body = {
+      name: name.trim(),
+      phone: phone.trim(),
+      message: inquiry ? `طلب تواصل — نوع الاستفسار: ${inquiry}` : 'طلب تواصل من الصفحة الرئيسية للتطبيق',
+    };
+    // The same request sent again (a retry after a lost answer) keeps its key: saved once.
+    const content = JSON.stringify(body);
+    if (attempt.current.content !== content) attempt.current = { content, key: newClientKey() };
+    setSending(true);
+    try {
+      await contactApi.send({ clientKey: attempt.current.key, ...body });
+      attempt.current = { content: '', key: '' };
+      setName('');
+      setPhone('');
+      setTopic('');
+      Alert.alert('تم إرسال طلبك بنجاح', 'شكراً لتواصلك مع فريق دقة. هيتواصل معاك أحد مستشارينا قريباً.');
+    } catch (error) {
+      const { fieldErrors, formError } = splitApiError(error, ['name', 'phone']);
+      setErrors(fieldErrors);
+      if (formError) Alert.alert('تعذر إرسال الطلب', formError);
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
@@ -63,8 +89,13 @@ export const ContactSection = memo(function ContactSection() {
           textContentType="telephoneNumber"
         />
         <TextField label="نوع الاستفسار (اختياري)" icon="assignment" placeholder="مثال: تأسيس شركة أو فحص ضريبي" value={topic} onChangeText={setTopic} maxLength={120} />
-        <Pressable onPress={submit} accessibilityRole="button" style={({ pressed }) => [styles.button, pressed && styles.pressed]}>
-          <Icon name="send" size={18} color="textPrimary" direction="ltr" />
+        <Pressable
+          onPress={() => void submit()}
+          disabled={sending}
+          accessibilityRole="button"
+          accessibilityState={{ disabled: sending, busy: sending }}
+          style={({ pressed }) => [styles.button, (pressed || sending) && styles.pressed]}>
+          {sending ? <ActivityIndicator size="small" color={colors.textPrimary} /> : <Icon name="send" size={18} color="textPrimary" direction="ltr" />}
           <AppText style={styles.buttonText}>إرسال طلب التواصل</AppText>
         </Pressable>
       </View>

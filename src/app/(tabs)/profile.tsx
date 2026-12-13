@@ -124,6 +124,7 @@ export default function ProfileScreen() {
           <ProfileCard title="إعدادات الحساب والأمان">
             <ProfileLink icon="lock" title="تغيير كلمة المرور" onPress={() => router.push('/profile/change-password')} />
             <ProfileLink icon="folder_open" title="مستنداتي" onPress={() => router.navigate('/documents')} />
+            <ProfileLink icon="chat" title="رسائلي مع دقة" onPress={() => router.push('/messages')} />
           </ProfileCard>
         )}
         <ProfileCard>

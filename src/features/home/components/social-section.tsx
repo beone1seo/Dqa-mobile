@@ -6,37 +6,38 @@ import { AppText } from '@/components/ui/app-text';
 import { DirectionView } from '@/components/ui/direction-view';
 import { colors, radius, spacing } from '@/design-system';
 
-import { SOCIAL_CHANNELS } from '../social-links';
+import { useContactInfo } from '@/features/services/catalog-store';
 
-/** "تابع دقة على السوشيال ميديا" with the channel icons; TikTok is the last icon. */
+import { socialIcon } from '../social-links';
+
+/** "تابع دقة على السوشيال ميديا": the links managed in the Dashboard, in its order (hidden when there are none). */
 export const SocialSection = memo(function SocialSection({ onOpen }: { onOpen: (url: string) => void }) {
+  const links = useContactInfo().data?.socialLinks ?? [];
+  if (!links.length) return <View style={styles.none} />;
   return (
     <View style={styles.section}>
       <AppText variant="captionStrong" align="center">
         تابع دقة على السوشيال ميديا
       </AppText>
       <DirectionView direction="rtl" style={styles.row}>
-        {SOCIAL_CHANNELS.map((channel) => {
-          const url = channel.url;
-          return (
-            <Pressable
-              key={channel.id}
-              accessibilityRole="link"
-              accessibilityLabel={channel.label}
-              accessibilityState={{ disabled: !url }}
-              disabled={!url}
-              onPress={url ? () => onOpen(url) : undefined}
-              style={({ pressed }) => [styles.circle, pressed && styles.circlePressed]}>
-              <Image source={channel.icon} style={styles.icon} contentFit="contain" accessible={false} />
-            </Pressable>
-          );
-        })}
+        {links.map((link) => (
+          <Pressable
+            key={link.id}
+            accessibilityRole="link"
+            accessibilityLabel={link.label}
+            onPress={() => onOpen(link.url)}
+            style={({ pressed }) => [styles.circle, pressed && styles.circlePressed]}>
+            <Image source={socialIcon(link.icon)} style={styles.icon} contentFit="contain" accessible={false} />
+          </Pressable>
+        ))}
       </DirectionView>
     </View>
   );
 });
 
 const styles = StyleSheet.create({
+  /** Keeps the footer's top space when there are no links. */
+  none: { height: spacing.md },
   section: { alignItems: 'center', gap: spacing.md, paddingVertical: spacing.lg },
   row: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing.sm },
   circle: {

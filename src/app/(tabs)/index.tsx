@@ -1,5 +1,3 @@
-import { router, useLocalSearchParams } from 'expo-router';
-import { useCallback, useEffect, useRef, type ComponentRef } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -33,27 +31,11 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   // The floating bar stays over the content: the last section can scroll fully above it.
   const bottomPadding = useTabBarInset(spacing.sm);
-  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
-  const contactY = useRef(0);
-
-  const goToContact = useCallback(() => scrollRef.current?.scrollTo({ y: contactY.current, animated: true }), []);
-
-  // ?focus=contact (services "book with DQA" actions): scroll to the contact form once laid out.
-  const { focus } = useLocalSearchParams<{ focus?: string }>();
-  useEffect(() => {
-    if (focus !== 'contact') return;
-    const timer = setTimeout(() => {
-      goToContact();
-      router.setParams({ focus: undefined });
-    }, 350);
-    return () => clearTimeout(timer);
-  }, [focus, goToContact]);
 
   return (
     <DirectionView direction="rtl" style={[styles.root, { paddingTop: insets.top }]}>
       <HomeHeader onOpenMenu={home.openMenu} onOpenNotifications={home.openNotifications} unreadCount={home.unreadCount} />
       <ScrollView
-        ref={scrollRef}
         style={styles.scroll}
         contentContainerStyle={{ paddingBottom: bottomPadding }}
         keyboardShouldPersistTaps="handled"
@@ -84,9 +66,7 @@ export default function HomeScreen() {
         </View>
 
         <WhyDqaSection />
-        <View onLayout={(event) => (contactY.current = event.nativeEvent.layout.y)}>
-          <ContactSection />
-        </View>
+        <ContactSection />
         <HomeFooter onOpenUrl={home.openUrl} />
       </ScrollView>
 
@@ -95,7 +75,6 @@ export default function HomeScreen() {
         isGuest={home.isGuest}
         onClose={home.closeMenu}
         onSessionAction={home.leaveSession}
-        onContact={goToContact}
         onComingSoon={home.showComingSoon}
       />
       <NotificationPanel visible={home.notificationsOpen} onClose={home.closeNotifications} onRequestLogin={home.leaveSession} />

@@ -17,6 +17,7 @@ export const palette = {
   gray50: '#F4F6F9', // secondary surfaces (guest button, strength card)
   slate400: '#7F91B4', // placeholders, inactive marks
   red600: '#C0362C', // validation errors
+  green700: '#047857', // success and WhatsApp icons
   white: '#FFFFFF',
 } as const;
 
@@ -38,6 +39,7 @@ export const colors = {
 
   link: palette.orange700,
   danger: palette.red600,
+  success: palette.green700,
 
   // Forms
   surfaceMuted: palette.gray50,

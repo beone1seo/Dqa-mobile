@@ -27,7 +27,7 @@ function goBack() {
 
 /**
  * Spotlight call to action -> an existing app destination:
- *  - contact:      the office contact form on Home (same as the menu's "تواصل معنا"),
+ *  - contact:      the contact screen (same as the menu's "تواصل معنا"),
  *  - services:     all services,
  *  - health-check: the quick health check,
  *  - register:     the Register screen (a guest leaves guest mode first; a signed-in user, who

@@ -51,6 +51,12 @@ export async function openExternalDestination(destination: NotificationDestinati
   }
 }
 
+/** Optional service (stable id) of a form destination. */
+function serviceIdOf(destination: { params?: Record<string, unknown> }): { serviceId?: string } {
+  const id = destination.params?.serviceId;
+  return isNotificationId(id) ? { serviceId: id } : {};
+}
+
 export function destinationHref(destination: NotificationDestination | undefined): Href {
   switch (destination?.screen) {
     case 'home':
@@ -75,6 +81,20 @@ export function destinationHref(destination: NotificationDestination | undefined
       const id = destination.params?.id;
       return isNotificationId(id) ? { pathname: '/reviews/[id]', params: { id } } : '/reviews';
     }
+    case 'review-form':
+      return { pathname: '/reviews/new', params: serviceIdOf(destination) };
+    case 'contact':
+      return { pathname: '/contact', params: serviceIdOf(destination) };
+    case 'contact-message': {
+      // The exact conversation with DQA (the list when the id is invalid).
+      const id = destination.params?.id;
+      return isNotificationId(id) ? { pathname: '/messages/[id]', params: { id } } : '/messages';
+    }
+    case 'documents-upload':
+      return '/documents/new';
+    case 'complete-profile':
+      return '/profile/complete';
+    // Admin destinations (admin-...) are Dashboard pages: the app opens the notification itself.
     case 'notifications':
     default: {
       const id = destination?.params?.id;

@@ -3,11 +3,12 @@ import { AppState } from 'react-native';
 import { create } from 'zustand';
 
 import { isApiClientError } from '@/api';
+import { contactApi, type ContactInfo } from '@/api/contact';
 import { getHealthCheckFlow, getServiceTree, type HealthCheckFlow, type ServiceNode } from '@/api/catalog';
 
 /**
- * Backend-driven services catalogue and health check, shared by Home, the services screens and
- * the health check. Fetched once, kept in memory, and refreshed when stale (the app returns to
+ * Backend-driven services catalogue, health check and contact details (Dashboard: "بيانات
+ * التواصل"), shared by Home, the services screens, the health check and the contact screen. Fetched once, kept in memory, and refreshed when stale (the app returns to
  * the foreground or a screen mounts after STALE_MS), so Admin Dashboard edits reach the app
  * without a release. There is no bundled fallback catalogue: on failure the screens show an
  * error with a retry.
@@ -22,15 +23,17 @@ type Resource<T> = { data: T | null; status: ResourceStatus; error: string | nul
 type CatalogState = {
   services: Resource<ServiceNode[]>;
   healthCheck: Resource<HealthCheckFlow>;
+  contact: Resource<ContactInfo>;
 };
 
 const empty = <T>(): Resource<T> => ({ data: null, status: 'idle', error: null, fetchedAt: 0 });
 
-const useCatalogStore = create<CatalogState>(() => ({ services: empty(), healthCheck: empty() }));
+const useCatalogStore = create<CatalogState>(() => ({ services: empty(), healthCheck: empty(), contact: empty() }));
 
 const loaders = {
   services: async () => (await getServiceTree()).services,
   healthCheck: () => getHealthCheckFlow(),
+  contact: () => contactApi.info(),
 } as const;
 
 type Key = keyof CatalogState;
@@ -73,9 +76,10 @@ function subscribeAppState() {
   appStateSubscribed = true;
   AppState.addEventListener('change', (state) => {
     if (state !== 'active') return;
-    const { services, healthCheck } = useCatalogStore.getState();
+    const { services, healthCheck, contact } = useCatalogStore.getState();
     if (services.status !== 'idle') void load('services');
     if (healthCheck.status !== 'idle') void load('healthCheck');
+    if (contact.status !== 'idle') void load('contact');
   });
 }
 
@@ -99,3 +103,6 @@ export const useServiceTree = () => useResource('services');
 
 /** Published quick health check flow. */
 export const useHealthCheckFlow = () => useResource('healthCheck');
+
+/** Visible contact details, social links and the subjects of the contact form. */
+export const useContactInfo = () => useResource('contact');

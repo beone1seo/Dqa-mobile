@@ -10,6 +10,7 @@ import { colors, fontFamily, palette, radius, spacing, type ColorToken, type Ico
 import { openLegalDocument, useLegalLabels } from '@/features/legal/components/legal-links';
 import { pageRoute } from '@/features/pages/page-routes';
 import { useMenuPages } from '@/features/pages/use-public-pages';
+import { servicesNav } from '@/features/services/navigation';
 
 type HomeMenuSheetProps = {
   visible: boolean;
@@ -17,8 +18,6 @@ type HomeMenuSheetProps = {
   onClose: () => void;
   /** Guest: leave guest mode to reach Login / Register. Signed in: sign out. */
   onSessionAction: () => void;
-  /** "تواصل معنا": the contact section of Home. */
-  onContact: () => void;
   /** Entries whose screens are not built yet. */
   onComingSoon: () => void;
 };
@@ -28,7 +27,7 @@ type HomeMenuSheetProps = {
  * side of the menu button). Header with close, DQA lockup and welcome; the menu entries; the
  * session action pinned at the bottom (logout, or login for guests).
  */
-export const HomeMenuSheet = memo(function HomeMenuSheet({ visible, isGuest, onClose, onSessionAction, onContact, onComingSoon }: HomeMenuSheetProps) {
+export const HomeMenuSheet = memo(function HomeMenuSheet({ visible, isGuest, onClose, onSessionAction, onComingSoon }: HomeMenuSheetProps) {
   const run = (action: () => void) => () => {
     onClose();
     action();
@@ -52,7 +51,8 @@ export const HomeMenuSheet = memo(function HomeMenuSheet({ visible, isGuest, onC
 
       <ScrollView style={styles.items} contentContainerStyle={styles.itemsContent}>
         <MenuRow icon="info" label="من نحن" onPress={run(() => router.push('/about'))} />
-        <MenuRow icon="headset_mic" label="تواصل معنا" onPress={run(onContact)} />
+        <MenuRow icon="headset_mic" label="تواصل معنا" onPress={run(() => servicesNav.contactOffice())} />
+        {!isGuest && <MenuRow icon="chat" label="رسائلي مع دقة" onPress={run(() => router.push('/messages'))} />}
         <MenuRow icon="account_balance_wallet" label="أسعارنا" onPress={run(() => router.push('/pricing'))} />
         {menuPages.map((page) => (
           <MenuRow key={page.key} icon={page.layout === 'legal' ? 'description' : 'info'} label={page.title} onPress={run(() => router.push(pageRoute(page.key)))} />

@@ -1,5 +1,7 @@
 import { router } from 'expo-router';
 
+import type { ContactTopic } from '@/api/contact';
+
 /** Single place for the services routes (src/app/services). */
 export const servicesNav = {
   /** "جميع الخدمات" (references 12, 13). */
@@ -18,8 +20,8 @@ export const servicesNav = {
   },
   /** Quick health check entry (situations -> services). */
   openHealthCheck: () => router.push('/services/health-check'),
-  /** The office contact form on Home (the existing way to reach DQA). */
-  contactOffice: () => router.navigate({ pathname: '/', params: { focus: 'contact' } }),
+  /** "تواصل معانا": the contact form, with the requested service or subject already selected. */
+  contactOffice: (request: { serviceId?: string; topic?: ContactTopic } = {}) => router.push({ pathname: '/contact', params: request }),
   /** "أرفق مستنداتك للمراجعة": a review request for this service (signed-in customers). */
   requestReview: (service: { id?: string; title: string }) =>
     router.push({ pathname: '/reviews/new', params: { ...(service.id && { serviceId: service.id }), serviceTitle: service.title } }),

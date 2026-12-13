@@ -208,7 +208,7 @@ export function PricingScreen() {
                 {!!settings.ctaText && <AppText style={styles.ctaText}>{settings.ctaText}</AppText>}
                 {!!settings.ctaLabel && (
                   <View style={styles.ctaAction}>
-                    <Button label={settings.ctaLabel} variant="accent" icon="request_quote" onPress={servicesNav.contactOffice} />
+                    <Button label={settings.ctaLabel} variant="accent" icon="request_quote" onPress={() => servicesNav.contactOffice({ topic: 'quote' })} />
                   </View>
                 )}
               </View>

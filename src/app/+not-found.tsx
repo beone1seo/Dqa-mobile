@@ -51,7 +51,7 @@ export default function NotFoundScreen() {
               {inApp ? (
                 <>
                   <ActionButton icon="home" label="العودة للصفحة الرئيسية" onPress={() => router.replace('/')} />
-                  <ActionButton label="تواصل معنا" onPress={() => router.replace({ pathname: '/', params: { focus: 'contact' } })} />
+                  <ActionButton label="تواصل معنا" onPress={() => router.replace('/contact')} />
                 </>
               ) : (
                 <ActionButton icon="login" label="تسجيل الدخول" onPress={() => router.replace('/login')} />

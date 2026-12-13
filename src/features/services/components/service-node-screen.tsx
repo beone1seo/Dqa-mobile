@@ -127,7 +127,7 @@ export function ServiceNodeScreen({ serviceId, path, stableId }: { serviceId: st
           الأسئلة الخاصة بهذه الخدمة لتحديد وضع شركتك بدقة قيد التجهيز وستتوفر قريباً. يمكنك التواصل مع مكتب دقة الآن.
         </AppText>
       </View>
-      <Button label={node.bookingAction || 'تواصل مع مكتب دقة'} variant="accent" icon="headset_mic" onPress={servicesNav.contactOffice} />
+      <Button label={node.bookingAction || 'تواصل مع مكتب دقة'} variant="accent" icon="headset_mic" onPress={() => servicesNav.contactOffice({ serviceId: node.id })} />
       {/* Review request for this service (entry B); the booking action above is unchanged. */}
       <Button
         label="أرفق مستنداتك للمراجعة"

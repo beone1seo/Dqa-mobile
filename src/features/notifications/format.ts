@@ -8,6 +8,10 @@ const TYPE_ICONS: Record<string, IconName> = {
   password_changed: 'key',
   password_reset: 'lock_reset',
   campaign: 'notifications_active',
+  contact_reply: 'chat',
+  contact_message_submitted: 'mail',
+  contact_customer_replied: 'chat',
+  documents_uploaded: 'upload_file',
 };
 
 /** Review request notifications (category 'review'): the request icon, or what the update is about. */

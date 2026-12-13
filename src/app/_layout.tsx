@@ -87,6 +87,9 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="reviews/index" options={{ animation: "slide_from_left" }} />
           <Stack.Screen name="reviews/new" options={{ animation: "slide_from_left" }} />
           <Stack.Screen name="reviews/[id]" options={{ animation: "slide_from_left" }} />
+          {/* "رسائلي مع دقة": the customer's conversations with the team (reply notifications open one). */}
+          <Stack.Screen name="messages/index" options={{ animation: "slide_from_left" }} />
+          <Stack.Screen name="messages/[id]" options={{ animation: "slide_from_left" }} />
           {/* "حسابي": edit (modal over the tab), missing data, password change and its recovery. */}
           <Stack.Screen name="profile/edit" options={{ presentation: "transparentModal", animation: "fade" }} />
           <Stack.Screen name="profile/complete" options={{ animation: "slide_from_left" }} />
@@ -114,6 +117,8 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="about" options={{ animation: "slide_from_left" }} />
           {/* "أسعارنا" (Home menu): prices managed in the Dashboard's "إدارة الأسعار". */}
           <Stack.Screen name="pricing" options={{ animation: "slide_from_left" }} />
+          {/* "تواصل معانا": contact details (Dashboard) and the contact form; guests included. */}
+          <Stack.Screen name="contact" options={{ animation: "slide_from_left" }} />
           {/* Any managed content page by its stable key (pages added in the Dashboard, notification links). */}
           <Stack.Screen name="pages/[key]" options={{ animation: "slide_from_left" }} />
           {/* Links that match no screen. */}

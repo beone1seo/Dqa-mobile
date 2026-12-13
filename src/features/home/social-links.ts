@@ -1,21 +1,19 @@
 /**
- * DQA social media channels shown at the bottom of the Home screen, in display order
- * (TikTok last, as required).
- *
- * The official account URLs are not part of the project yet: set each `url` (a public https link,
- * not a secret) to make its icon open the account. Until then the icon is shown but disabled.
+ * Icons of the social links (the links themselves, their names and order come from the Dashboard:
+ * GET /api/contact). Same keys as the backend's SOCIAL_ICONS and the website.
  */
-export type SocialChannel = {
-  id: 'facebook' | 'instagram' | 'linkedin' | 'whatsapp' | 'tiktok';
-  label: string;
-  icon: number;
-  url: string | null;
+const WEBSITE: number = require('@/assets/images/social/website.svg');
+const SOCIAL_ICONS: Record<string, number> = {
+  facebook: require('@/assets/images/social/facebook.svg'),
+  instagram: require('@/assets/images/social/instagram.svg'),
+  linkedin: require('@/assets/images/social/linkedin.svg'),
+  tiktok: require('@/assets/images/social/tiktok.svg'),
+  whatsapp: require('@/assets/images/social/whatsapp.svg'),
+  youtube: require('@/assets/images/social/youtube.svg'),
+  x: require('@/assets/images/social/x.svg'),
+  telegram: require('@/assets/images/social/telegram.svg'),
+  website: WEBSITE,
 };
 
-export const SOCIAL_CHANNELS: readonly SocialChannel[] = [
-  { id: 'facebook', label: 'فيسبوك', icon: require('@/assets/images/social/facebook.svg'), url: null },
-  { id: 'instagram', label: 'إنستجرام', icon: require('@/assets/images/social/instagram.svg'), url: null },
-  { id: 'linkedin', label: 'لينكدإن', icon: require('@/assets/images/social/linkedin.svg'), url: null },
-  { id: 'tiktok', label: 'تيك توك', icon: require('@/assets/images/social/tiktok.svg'), url: null },
-];
-
+/** Asset of an icon key; one this app version does not know gets the neutral website icon. */
+export const socialIcon = (key: string): number => SOCIAL_ICONS[key] ?? WEBSITE;

@@ -108,6 +108,10 @@ export const ICON_GLYPHS = {
   // Quick health check
   support_agent: 0xf0e2,
   notification_important: 0xe004,
+  // Contact ("تواصل معانا")
+  chat: 0xe0b7,
+  edit_note: 0xe745,
+  location_on: 0xe0c8,
   // My documents (مستنداتي)
   folder_managed: 0xf775,
   note_add: 0xe89c,
