@@ -20,8 +20,6 @@ export const ACCOUNT_TYPES: readonly { value: AccountType; label: string; icon: 
 
 export const PROFILE_LIMITS = { companyName: 120, headquarters: 160, taxOffice: 120 } as const;
 
-/** A business that is not established yet has no trade name or tax registration number. */
-const isEstablished = (values: { legalEntity: string | null }) => values.legalEntity !== 'not_established';
 const digitsOf = (value: string) => toAsciiDigits(value).replace(/[\s-]/g, '');
 
 /** Control and bidi-override characters, refused by the backend too. */
@@ -39,8 +37,9 @@ function lineError(raw: string, { max, required }: { max: number; required: bool
   return hasControlChars(value) ? 'يحتوي على رموز غير مسموح بها' : null;
 }
 
-function taxNumberError(raw: string, required: boolean): string | null {
-  if (!raw.trim()) return required ? 'رقم التسجيل الضريبي مطلوب' : null;
+/** Optional; 9 digits when provided. */
+function taxNumberError(raw: string): string | null {
+  if (!raw.trim()) return null;
   return /^\d{9}$/.test(digitsOf(raw)) ? null : 'رقم التسجيل الضريبي يجب أن يتكون من 9 أرقام';
 }
 
@@ -82,8 +81,8 @@ export const establishmentSchema = ruleSchema(
   {
     accountType: (v) => (v.accountType ? null : 'اختر نوع الحساب'),
     companyRole: (v) => (v.companyRole ? null : 'اختر صفتك في الشركة'),
-    companyName: (v) => lineError(v.companyName, { max: PROFILE_LIMITS.companyName, required: isEstablished(v) }),
-    taxRegistrationNumber: (v) => taxNumberError(v.taxRegistrationNumber, isEstablished(v)),
+    companyName: (v) => lineError(v.companyName, { max: PROFILE_LIMITS.companyName, required: false }),
+    taxRegistrationNumber: (v) => taxNumberError(v.taxRegistrationNumber),
     commercialRegisterNumber: (v) => commercialRegisterError(v.commercialRegisterNumber),
     taxOffice: (v) => lineError(v.taxOffice, { max: PROFILE_LIMITS.taxOffice, required: false }),
     headquarters: (v) => lineError(v.headquarters, { max: PROFILE_LIMITS.headquarters, required: true }),

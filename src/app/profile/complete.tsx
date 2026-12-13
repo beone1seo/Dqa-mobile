@@ -59,12 +59,11 @@ export default function CompleteProfileScreen() {
 
 function CompleteForm({ data }: { data: ProfileData }) {
   const { updateUser } = useAuth();
-  const { field, values, submit, submitting, formError } = useAuthForm<EstablishmentValues>({
+  const { field, submit, submitting, formError } = useAuthForm<EstablishmentValues>({
     schema: establishmentSchema,
     defaultValues: toEstablishmentValues(data),
     apiFields: ESTABLISHMENT_FIELDS,
     invalidMessage: 'يرجى تصحيح الحقول المحددة',
-    dependents: { legalEntity: ['companyName', 'taxRegistrationNumber'] },
     onValid: async (form) => {
       const saved = await profileApi.update(toEstablishmentChanges(form));
       updateUser(saved.user);
@@ -72,8 +71,6 @@ function CompleteForm({ data }: { data: ProfileData }) {
       back();
     },
   });
-  // Not established yet: the trade name and the tax number are not expected.
-  const optional = values.legalEntity === 'not_established' ? ' (اختياري)' : '';
 
   return (
     <>
@@ -89,9 +86,9 @@ function CompleteForm({ data }: { data: ProfileData }) {
         <View style={styles.fields}>
           <FormOptionSelect label="صفتك في الشركة" options={COMPANY_ROLES} placeholder="اختر صفتك" {...field('companyRole')} />
           <FormOptionSelect label="الكيان القانوني الحالي" options={LEGAL_ENTITIES} optional {...field('legalEntity')} />
-          <FormTextField label={`اسم الشركة أو النشاط${optional}`} placeholder="مثال: شركة النور للتجارة والتوريدات" maxLength={PROFILE_LIMITS.companyName} {...field('companyName')} />
+          <FormTextField label="اسم الشركة أو النشاط (اختياري)" placeholder="مثال: شركة النور للتجارة والتوريدات" maxLength={PROFILE_LIMITS.companyName} {...field('companyName')} />
           <FormTextField
-            label={`رقم التسجيل الضريبي (9 أرقام)${optional}`}
+            label="رقم التسجيل الضريبي (9 أرقام) (اختياري)"
             placeholder="مثال: 123-456-789"
             keyboardType="numbers-and-punctuation"
             valueDirection="ltr"
