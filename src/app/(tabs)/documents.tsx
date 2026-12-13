@@ -8,38 +8,42 @@ import { isApiClientError } from '@/api';
 import { DOCUMENT_LOCKED, type CustomerDocument, type DocumentRequestLink } from '@/api/documents';
 import { useTabBarInset } from '@/components/navigation/bottom-tab-bar';
 import { DirectionView } from '@/components/ui/direction-view';
+import { SearchInput } from '@/components/ui/search-input';
 import { Toast } from '@/components/ui/toast';
 import { useAuth } from '@/context/auth-context';
 import { colors, pageGutter, spacing } from '@/design-system';
 import { DocumentActionsMenu, type DocumentAction } from '@/features/documents/components/document-actions-menu';
 import { DocumentCard, type MenuAnchor } from '@/features/documents/components/document-card';
 import {
-  CategoryChips,
   DocumentCardSkeleton,
   DOCS,
+  DocumentsEmptyBanner,
   DocumentsEmptyState,
   DocumentsHeader,
   DocumentsMessage,
+  DocumentsOverview,
   DocumentsScreenSkeleton,
-  DocumentsSummaryCard,
+  FilterChips,
   PillButton,
   TextAction,
 } from '@/features/documents/components/document-parts';
 import { RenameDocumentDialog } from '@/features/documents/components/rename-document-dialog';
 import { saveDocument, viewDocument } from '@/features/documents/document-files';
 import { takeDocumentNotice } from '@/features/documents/documents-events';
+import { DOCUMENT_CATEGORIES } from '@/features/documents/documents-meta';
 import { errorMessage, useDocuments } from '@/features/documents/use-documents';
 import { OutlinePill } from '@/features/reviews/components/review-parts';
 
 /**
- * "مستنداتي" (references مستنداتي, مستنداتي 1, 34): the signed-in customer's own documents from
- * the backend (GET /api/documents, /summary), never sample data.
+ * "مستنداتي", matching the website's page: the signed-in customer's own documents from the backend
+ * (GET /api/documents, /summary), never sample data.
  *
- *  - first load: contextual skeleton (summary card, actions, chips, cards); later refreshes (focus,
+ *  - first load: contextual skeleton (figures, actions, chips, cards); later refreshes (focus,
  *    pull to refresh, after an upload / rename / delete) keep the list on screen;
  *  - no documents: the empty card of reference مستنداتي 1 with "إضافة أول مستند";
- *  - documents: summary with the real count, "إضافة مستند جديد", category chips, cards with the
- *    actions menu (view, download, rename, delete), more pages on scroll;
+ *  - documents: introduction, real count and used space, "إضافة مستند جديد", name search, category
+ *    chips with counts, cards with view / download / delete and a menu (rename, send for review),
+ *    more pages on scroll;
  *  - error: message and retry; guests: sign-in prompt (documents belong to an account).
  * The floating tab bar stays visible; the list pads its end so the last card scrolls above it.
  */
@@ -53,6 +57,7 @@ export default function DocumentsScreen() {
 
   const [menu, setMenu] = useState<{ document: CustomerDocument; anchor: MenuAnchor } | null>(null);
   const [renaming, setRenaming] = useState<CustomerDocument | null>(null);
+  const [downloading, setDownloading] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const hideNotice = useCallback(() => setNotice(null), []);
 
@@ -69,7 +74,7 @@ export default function DocumentsScreen() {
   const add = useCallback(() => router.push('/documents/new'), []);
   // Review requests (entry A): a new request, optionally with documents already chosen, and the list.
   const review = useCallback((documentIds?: string[]) => router.push({ pathname: '/reviews/new', params: documentIds?.length ? { documentIds: documentIds.join(',') } : {} }), []);
-  const openRequests = useCallback(() => router.push('/reviews'), []);
+  const openRequests = useCallback(() => router.navigate('/requests'), []);
   const openRequest = useCallback((request: DocumentRequestLink) => router.push({ pathname: '/reviews/[id]', params: { id: request.id } }), []);
   const openMenu = useCallback((document: CustomerDocument, anchor: MenuAnchor) => setMenu({ document, anchor }), []);
 
@@ -78,9 +83,11 @@ export default function DocumentsScreen() {
       if (action === 'view') {
         viewDocument(document).catch((error: unknown) => Alert.alert('تعذر فتح المستند', errorMessage(error, 'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.')));
       } else if (action === 'download') {
+        setDownloading(document.id);
         saveDocument(document)
           .then((result) => result === 'saved' && setNotice('تم حفظ المستند على جهازك'))
-          .catch((error: unknown) => Alert.alert('تعذر تحميل المستند', errorMessage(error, 'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.')));
+          .catch((error: unknown) => Alert.alert('تعذر تحميل المستند', errorMessage(error, 'تحقق من اتصالك بالإنترنت ثم حاول مرة أخرى.')))
+          .finally(() => setDownloading(null));
       } else if (action === 'review') {
         review([document.id]);
       } else if (action === 'rename') {
@@ -148,12 +155,12 @@ export default function DocumentsScreen() {
     body = (
       <FlatList
         data={[]}
-        renderItem={null}
+        renderItem={() => null}
         contentContainerStyle={[styles.list, { paddingBottom: bottomPadding }]}
         refreshControl={<RefreshControl refreshing={docs.refreshing} onRefresh={() => void refresh('pull')} tintColor={colors.accent} colors={[colors.accent]} />}
         ListHeaderComponent={
           <View style={styles.headerBlock}>
-            <DocumentsSummaryCard total={0} />
+            <DocumentsEmptyBanner />
             <ReviewActions onReview={() => review()} onRequests={openRequests} />
             <DocumentsEmptyState onAdd={add} />
           </View>
@@ -161,14 +168,17 @@ export default function DocumentsScreen() {
       />
     );
   } else {
+    const { summary } = docs;
+    const chips = [{ value: null, label: `الكل (${summary.total})` }, ...DOCUMENT_CATEGORIES.map(({ id, label }) => ({ value: id, label: `${label} (${summary.byCategory[id] ?? 0})` }))];
     const listState = docs.switchingFilter ? (docs.error ? 'error' : 'loading') : docs.items.length === 0 ? 'empty' : 'items';
     body = (
       <FlatList
         data={listState === 'items' ? docs.items : []}
         keyExtractor={(item) => item.id}
-        renderItem={({ item }) => <DocumentCard document={item} onMore={openMenu} onOpenRequest={openRequest} />}
+        renderItem={({ item }) => <DocumentCard document={item} downloading={downloading === item.id} onAction={runAction} onMore={openMenu} onOpenRequest={openRequest} />}
         ItemSeparatorComponent={Separator}
         contentContainerStyle={[styles.list, { paddingBottom: bottomPadding }]}
+        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
         refreshControl={<RefreshControl refreshing={docs.refreshing} onRefresh={() => void refresh('pull')} tintColor={colors.accent} colors={[colors.accent]} />}
         onEndReachedThreshold={0.4}
@@ -177,12 +187,13 @@ export default function DocumentsScreen() {
         }}
         ListHeaderComponent={
           <View style={styles.headerBlock}>
-            <DocumentsSummaryCard total={docs.summary.total} />
+            <DocumentsOverview total={summary.total} totalBytes={summary.totalBytes} />
             <View style={styles.actionsRow}>
               <PillButton label="إضافة مستند جديد" icon="add_circle" onPress={add} />
             </View>
             <ReviewActions onReview={() => review()} onRequests={openRequests} />
-            <CategoryChips value={docs.filter} onChange={docs.setFilter} />
+            <SearchInput value={docs.searchText} onChangeText={docs.setSearchText} placeholder="ابحث باسم المستند…" accessibilityLabel="ابحث في مستنداتك" maxLength={80} />
+            <FilterChips items={chips} value={docs.filter} onChange={docs.setFilter} />
           </View>
         }
         ListEmptyComponent={
@@ -191,10 +202,14 @@ export default function DocumentsScreen() {
           ) : listState === 'error' ? (
             <DocumentsMessage icon="error" title="تعذر تحميل المستندات" text={docs.error ?? undefined} action={<TextAction label="إعادة المحاولة" onPress={() => void refresh()} />} />
           ) : (
-            <DocumentsMessage icon="folder_open" title="لا توجد مستندات من هذا النوع" text="اختر نوعاً آخر أو أضف مستنداً جديداً." />
+            <DocumentsMessage
+              icon="folder_open"
+              title={docs.search ? 'لا توجد مستندات مطابقة' : 'لا توجد مستندات من هذا النوع'}
+              text={docs.search ? 'جرّب اسماً آخر أو امسح البحث.' : 'اختر نوعاً آخر أو أضف مستنداً جديداً.'}
+            />
           )
         }
-        ListFooterComponent={docs.loadingMore ? <View style={styles.more}><DocumentCardSkeleton /></View> : null}
+        ListFooterComponent={docs.loadingMore ? <View style={styles.more}><DocumentCardSkeleton /></View> : undefined}
       />
     );
   }
@@ -208,17 +223,17 @@ export default function DocumentsScreen() {
       {body}
       <DocumentActionsMenu target={menu} onClose={() => setMenu(null)} onAction={runAction} />
       <RenameDocumentDialog document={renaming} onClose={() => setRenaming(null)} onRename={docs.rename} />
-      {notice && <Toast message={notice} onHide={hideNotice} durationMs={3500} />}
+      {notice && <Toast message={notice} onHide={hideNotice} durationMs={5000} />}
     </DirectionView>
   );
 }
 
-/** "مراجعة مستنداتك" (new review request) and "طلبات المراجعة" (the customer's requests). */
+/** "مراجعة مستنداتك" (new review request) and "طلباتي" (the customer's requests). */
 function ReviewActions({ onReview, onRequests }: { onReview: () => void; onRequests: () => void }) {
   return (
     <View style={styles.reviewRow}>
       <OutlinePill label="مراجعة مستنداتك" icon="fact_check" onPress={onReview} />
-      <OutlinePill label="طلبات المراجعة" icon="assignment" onPress={onRequests} />
+      <OutlinePill label="طلباتي" icon="assignment" onPress={onRequests} />
     </View>
   );
 }

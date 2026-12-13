@@ -11,6 +11,7 @@ import { useInbox } from '@/context/inbox-context';
 
 import { destinationHref, openExternalDestination } from '../destinations';
 import { iconOf, relativeTime } from '../format';
+import { openMap } from '@/features/requests/components/message-extras';
 
 const UNREAD_BG = '#FFF6F1';
 const UNREAD_BORDER = '#F8CDB4';
@@ -68,6 +69,17 @@ const NotificationCard = memo(function NotificationCard({
         {unread && <View style={styles.dot} accessibilityElementsHidden importantForAccessibility="no" />}
       </Pressable>
       <View style={styles.cardActions}>
+        {!!notification.link && (
+          <Pressable
+            onPress={() => openMap(notification.link!.url)}
+            hitSlop={6}
+            accessibilityRole="link"
+            accessibilityLabel={notification.link.label}
+            style={({ pressed }) => [styles.smallAction, styles.linkAction, pressed && styles.pressed]}>
+            <Icon name="map" size={16} color="accentStrong" />
+            <AppText style={[styles.smallActionText, styles.linkText]}>{notification.link.label}</AppText>
+          </Pressable>
+        )}
         {unread && (
           <Pressable
             onPress={() => onMarkRead(notification.id)}
@@ -257,6 +269,8 @@ const styles = StyleSheet.create({
   cardActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: spacing.sm, paddingHorizontal: 12, paddingBottom: 8, paddingTop: 2 },
   smallAction: { flexDirection: 'row', alignItems: 'center', gap: 3, paddingVertical: 4, paddingHorizontal: 6, borderRadius: radius.sm },
   smallActionText: { fontFamily: fontFamily.arabic[600], fontSize: 11.5, lineHeight: 16, color: colors.textSecondary },
+  linkAction: { flexShrink: 1, marginEnd: 'auto' },
+  linkText: { flexShrink: 1, color: colors.accentStrong },
   pressed: { opacity: 0.6 },
   alert: { flexDirection: 'row', alignItems: 'center', gap: 6, margin: spacing.md, marginBottom: 0, padding: 10, borderRadius: radius.md, backgroundColor: '#FDECEA' },
   alertText: { flex: 1, fontFamily: fontFamily.arabic[500], fontSize: 12.5, lineHeight: 19, color: colors.danger },

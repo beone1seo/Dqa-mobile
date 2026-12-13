@@ -1,4 +1,4 @@
-import { createContext, use, useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { createContext, use, useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import {
   Dimensions,
   Keyboard,
@@ -8,6 +8,7 @@ import {
   type KeyboardEvent,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
+  type ScrollViewInstance,
   type ScrollViewProps,
 } from 'react-native';
 
@@ -35,10 +36,18 @@ export function useRevealFocusedInput(): (() => void) | null {
  *  - adds the keyboard height as bottom padding, so the last fields can scroll above it;
  *  - scrolls the focused input into the visible area when the keyboard opens and on every focus.
  * It measures the real overlap, so it also behaves when the OS does resize the window (no
- * double adjustment), and it works the same on iOS.
+ * double adjustment), and it works the same on iOS. `scrollRef` lets a screen scroll it itself.
  */
-export function KeyboardAwareScrollView({ children, contentContainerStyle, onScroll, scrollEventThrottle, ...props }: ScrollViewProps) {
-  const scrollRef = useRef<ComponentRef<typeof ScrollView>>(null);
+export function KeyboardAwareScrollView({
+  children,
+  contentContainerStyle,
+  onScroll,
+  scrollEventThrottle,
+  scrollRef: outerRef,
+  ...props
+}: ScrollViewProps & { scrollRef?: RefObject<ScrollViewInstance | null> }) {
+  const ownRef = useRef<ScrollViewInstance>(null);
+  const scrollRef = outerRef ?? ownRef;
   const offsetY = useRef(0);
   /** Window y of the keyboard's top edge while it is shown, otherwise null. */
   const keyboardTop = useRef<number | null>(null);
@@ -57,7 +66,7 @@ export function KeyboardAwareScrollView({ children, contentContainerStyle, onScr
         if (overlap > 0) scrollRef.current?.scrollTo({ y: offsetY.current + overlap, animated: true });
       });
     }, REVEAL_DELAY_MS);
-  }, []);
+  }, [scrollRef]);
 
   useEffect(() => {
     const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow';

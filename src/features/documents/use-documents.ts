@@ -1,17 +1,24 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { isApiClientError } from '@/api';
 import { documentsApi, type CustomerDocument, type DocumentCategory, type DocumentSummary } from '@/api/documents';
 
 const PAGE_SIZE = 20;
+const SEARCH_DELAY_MS = 350;
+
+/** What the list shows: a category (null = all) and the document names searched for. */
+type Query = { category: DocumentCategory | null; search: string };
+const ALL: Query = { category: null, search: '' };
+const sameQuery = (a: Query, b: Query) => a.category === b.category && a.search === b.search;
+const queryParams = ({ category, search }: Query) => ({ ...(category && { category }), ...(search && { search }) });
 
 type State = {
   /** First load only: `loading` shows the skeleton, `error` the retry state. */
   status: 'idle' | 'loading' | 'ready' | 'error';
   summary: DocumentSummary | null;
   items: CustomerDocument[];
-  /** Category the loaded items belong to (null = all). */
-  itemsCategory: DocumentCategory | null;
+  /** Query the loaded items belong to. */
+  itemsQuery: Query;
   page: number;
   totalPages: number;
   /** Documents matching the current filter (server count). */
@@ -25,7 +32,7 @@ const INITIAL: State = {
   status: 'idle',
   summary: null,
   items: [],
-  itemsCategory: null,
+  itemsQuery: ALL,
   page: 1,
   totalPages: 1,
   total: 0,
@@ -44,11 +51,12 @@ export const errorMessage = (error: unknown, fallback: string) => (isApiClientEr
  */
 export function useDocuments() {
   const [state, setState] = useState<State>(INITIAL);
-  const [filter, setFilterState] = useState<DocumentCategory | null>(null);
+  const [query, setQueryState] = useState<Query>(ALL);
+  const [searchText, setSearchText] = useState('');
   const request = useRef(0);
-  const filterRef = useRef<DocumentCategory | null>(null);
+  const queryRef = useRef<Query>(ALL);
 
-  const load = useCallback(async (category: DocumentCategory | null, mode: 'silent' | 'pull') => {
+  const load = useCallback(async (wanted: Query, mode: 'silent' | 'pull') => {
     const id = ++request.current;
     setState((s) => ({
       ...s,
@@ -58,7 +66,7 @@ export function useDocuments() {
     }));
     try {
       const [page, summary] = await Promise.all([
-        documentsApi.list({ ...(category && { category }), page: 1, limit: PAGE_SIZE }),
+        documentsApi.list({ ...queryParams(wanted), page: 1, limit: PAGE_SIZE }),
         documentsApi.summary(),
       ]);
       if (id !== request.current) return;
@@ -66,7 +74,7 @@ export function useDocuments() {
         status: 'ready',
         summary,
         items: page.items,
-        itemsCategory: category,
+        itemsQuery: wanted,
         page: page.page,
         totalPages: page.totalPages,
         total: page.total,
@@ -82,16 +90,25 @@ export function useDocuments() {
   }, []);
 
   /** Reload the current filter; `pull` shows the pull-to-refresh spinner. */
-  const refresh = useCallback((mode: 'silent' | 'pull' = 'silent') => load(filterRef.current, mode), [load]);
+  const refresh = useCallback((mode: 'silent' | 'pull' = 'silent') => load(queryRef.current, mode), [load]);
 
-  const setFilter = useCallback(
-    (category: DocumentCategory | null) => {
-      filterRef.current = category;
-      setFilterState(category);
-      void load(category, 'silent');
+  const setQuery = useCallback(
+    (update: Partial<Query>) => {
+      const next = { ...queryRef.current, ...update };
+      if (sameQuery(next, queryRef.current)) return;
+      queryRef.current = next;
+      setQueryState(next);
+      void load(next, 'silent');
     },
     [load],
   );
+  const setFilter = useCallback((category: DocumentCategory | null) => setQuery({ category }), [setQuery]);
+
+  // Names are searched by the server, once typing pauses.
+  useEffect(() => {
+    const timer = setTimeout(() => setQuery({ search: searchText.trim() }), SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [searchText, setQuery]);
 
   const loadMore = useCallback(async () => {
     const current = state;
@@ -99,7 +116,7 @@ export function useDocuments() {
     const id = request.current;
     setState((s) => ({ ...s, loadingMore: true }));
     try {
-      const next = await documentsApi.list({ ...(current.itemsCategory && { category: current.itemsCategory }), page: current.page + 1, limit: PAGE_SIZE });
+      const next = await documentsApi.list({ ...queryParams(current.itemsQuery), page: current.page + 1, limit: PAGE_SIZE });
       if (id !== request.current) return;
       setState((s) => {
         const known = new Set(s.items.map((item) => item.id));
@@ -128,16 +145,20 @@ export function useDocuments() {
   const remove = useCallback(
     async (id: string) => {
       await documentsApi.remove(id);
-      await load(filterRef.current, 'silent');
+      await load(queryRef.current, 'silent');
     },
     [load],
   );
 
   return {
     ...state,
-    filter,
-    /** Items shown belong to another filter than the selected one (a category is loading). */
-    switchingFilter: state.status === 'ready' && state.itemsCategory !== filter,
+    filter: query.category,
+    /** Name search the list shows; `searchText` is what is typed. */
+    search: query.search,
+    searchText,
+    setSearchText,
+    /** Items shown belong to another query than the selected one (it is loading). */
+    switchingFilter: state.status === 'ready' && !sameQuery(state.itemsQuery, query),
     hasMore: state.page < state.totalPages,
     refresh,
     setFilter,

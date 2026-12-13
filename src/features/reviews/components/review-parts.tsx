@@ -1,16 +1,15 @@
-import { memo, useRef, type ReactNode } from 'react';
-import { ActivityIndicator, I18nManager, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
+import { memo, type ReactNode } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
-import type { ReviewRequestSummary, ReviewStatus } from '@/api/reviews';
 import { AppText, SINGLE_LINE_LABEL } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
 import { Skeleton, SkeletonGroup, SkeletonText } from '@/components/ui/skeleton';
 import { colors, fontFamily, palette, radius, spacing, type IconName } from '@/design-system';
 import { DOCS } from '@/features/documents/components/document-parts';
 
-import { formatDate, STATUS_FILTERS, statusTone } from '../reviews-meta';
+import { statusTone } from '../reviews-meta';
 
-/** Shared pieces of the review request screens (list, details, new request). */
+/** Shared pieces of the request screens (list, details, new request). */
 
 // ---------------------------------------------------------------- status
 
@@ -37,76 +36,6 @@ export function ActionRequiredTag() {
   );
 }
 
-// ---------------------------------------------------------------- list card
-
-export const RequestCard = memo(function RequestCard({ request, onPress }: { request: ReviewRequestSummary; onPress: (request: ReviewRequestSummary) => void }) {
-  return (
-    <Pressable
-      onPress={() => onPress(request)}
-      accessibilityRole="button"
-      accessibilityLabel={`طلب ${request.number}، ${request.statusLabel}${request.awaitingCustomer ? '، مطلوب إجراء منك' : ''}`}
-      style={({ pressed }) => [styles.card, request.awaitingCustomer && styles.cardAction, pressed && styles.pressed]}>
-      <View style={styles.cardTop}>
-        <AppText {...SINGLE_LINE_LABEL} style={styles.number}>
-          {request.number}
-        </AppText>
-        <StatusBadge status={request.status} label={request.statusLabel} />
-      </View>
-      <AppText numberOfLines={2} style={styles.service}>
-        {request.service?.title ?? 'طلب مراجعة عام'}
-      </AppText>
-      <View style={styles.cardMeta}>
-        <View style={styles.metaItem}>
-          <Icon name="calendar_today" size={13} color="textSecondary" />
-          <AppText {...SINGLE_LINE_LABEL} style={styles.metaText}>
-            {formatDate(request.submittedAt)}
-          </AppText>
-        </View>
-        <View style={styles.metaItem}>
-          <Icon name="description" size={13} color="textSecondary" />
-          <AppText {...SINGLE_LINE_LABEL} style={styles.metaText}>
-            {`${request.documentCount} ${request.documentCount === 1 ? 'مستند' : 'مستندات'}`}
-          </AppText>
-        </View>
-      </View>
-      {request.awaitingCustomer && <ActionRequiredTag />}
-    </Pressable>
-  );
-});
-
-export function RequestCardSkeleton() {
-  return (
-    <View style={styles.card}>
-      <View style={styles.cardTop}>
-        <SkeletonText lineHeight={22} width="40%" style={styles.flex} />
-        <Skeleton width={90} height={24} radius={radius.pill} />
-      </View>
-      <SkeletonText lineHeight={22} width="70%" />
-      <SkeletonText lineHeight={18} width="45%" />
-    </View>
-  );
-}
-
-export function RequestsListSkeleton({ cards = 4, withHeader = true }: { cards?: number; withHeader?: boolean }) {
-  return (
-    <SkeletonGroup label="جارٍ تحميل طلباتك" style={styles.skeleton}>
-      {withHeader && (
-        <>
-          <Skeleton height={48} radius={radius.pill} />
-          <View style={styles.chips}>
-            {[56, 96, 96, 110].map((width, index) => (
-              <Skeleton key={index} width={width} height={34} radius={radius.pill} />
-            ))}
-          </View>
-        </>
-      )}
-      {Array.from({ length: cards }, (_, index) => (
-        <RequestCardSkeleton key={index} />
-      ))}
-    </SkeletonGroup>
-  );
-}
-
 /** First-load placeholder of the details screen: header card and sections. */
 export function RequestDetailSkeleton() {
   return (
@@ -123,43 +52,6 @@ export function RequestDetailSkeleton() {
         </View>
       ))}
     </SkeletonGroup>
-  );
-}
-
-// ---------------------------------------------------------------- status filter
-
-export function StatusChips({ value, onChange }: { value: ReviewStatus | null; onChange: (value: ReviewStatus | null) => void }) {
-  const scroll = useRef<ScrollViewInstance>(null);
-  const placed = useRef(false);
-  return (
-    <ScrollView
-      ref={scroll}
-      horizontal
-      showsHorizontalScrollIndicator={false}
-      contentContainerStyle={styles.chips}
-      accessibilityRole="tablist"
-      // Same as the documents chips: start at the right end, where "الكل" is.
-      onContentSizeChange={() => {
-        if (placed.current || I18nManager.isRTL) return;
-        placed.current = true;
-        scroll.current?.scrollToEnd({ animated: false });
-      }}>
-      {STATUS_FILTERS.map((item) => {
-        const selected = value === item.value;
-        return (
-          <Pressable
-            key={item.value ?? 'all'}
-            onPress={() => onChange(item.value)}
-            accessibilityRole="tab"
-            accessibilityState={{ selected }}
-            style={({ pressed }) => [styles.chip, selected && styles.chipSelected, pressed && styles.pressed]}>
-            <AppText {...SINGLE_LINE_LABEL} style={[styles.chipText, selected && styles.chipTextSelected]}>
-              {item.label}
-            </AppText>
-          </Pressable>
-        );
-      })}
-    </ScrollView>
   );
 }
 
@@ -231,7 +123,6 @@ export function ProgressBar({ value }: { value: number }) {
 }
 
 const styles = StyleSheet.create({
-  flex: { flex: 1 },
   pressed: { opacity: 0.75 },
   disabled: { opacity: 0.55 },
   skeleton: { gap: spacing.sm },
@@ -249,38 +140,6 @@ const styles = StyleSheet.create({
     backgroundColor: DOCS.peach,
   },
   actionTagText: { fontFamily: fontFamily.arabic[700], fontSize: 11.5, lineHeight: 18, color: colors.accentStrong },
-
-  card: {
-    gap: 6,
-    padding: spacing.md,
-    borderRadius: radius.lg,
-    borderWidth: 1,
-    borderColor: DOCS.cardBorder,
-    backgroundColor: colors.background,
-    boxShadow: '0 2px 8px rgba(8, 26, 51, 0.04)',
-  },
-  cardAction: { borderColor: '#F8CDB4' },
-  cardTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
-  number: { flex: 1, fontFamily: fontFamily.latin[700], fontSize: 14, lineHeight: 22, color: colors.textPrimary, letterSpacing: 0.5 },
-  service: { fontFamily: fontFamily.arabic[700], fontSize: 15, lineHeight: 23, color: colors.textPrimary },
-  cardMeta: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
-  metaItem: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  metaText: { fontFamily: fontFamily.arabic[500], fontSize: 11.5, lineHeight: 18, color: colors.textSecondary },
-
-  chips: { flexDirection: 'row', gap: spacing.xs, paddingVertical: 2 },
-  chip: {
-    height: 34,
-    paddingHorizontal: 14,
-    borderRadius: radius.pill,
-    borderWidth: 1,
-    borderColor: DOCS.cardBorder,
-    backgroundColor: colors.background,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  chipSelected: { backgroundColor: palette.navy700, borderColor: palette.navy700 },
-  chipText: { fontFamily: fontFamily.arabic[500], fontSize: 12.5, lineHeight: 18, color: colors.textPrimary },
-  chipTextSelected: { fontFamily: fontFamily.arabic[700], color: colors.textInverse },
 
   section: {
     gap: spacing.sm,

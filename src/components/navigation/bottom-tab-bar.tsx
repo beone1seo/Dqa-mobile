@@ -33,20 +33,17 @@ export function useTabBarInset(extra: number = 0): number {
   return tabBarBottom(insets.bottom) + TAB_BAR_HEIGHT + extra;
 }
 
-export type BottomTab =
-  /** A route of the (tabs) group. */
-  | { kind: 'route'; name: string; href: '/' | '/documents' | '/profile'; label: string; icon: IconName }
-  /** An item whose screen does not exist yet: shown, never navigates. */
-  | { kind: 'pending'; name: string; label: string; icon: IconName };
+/** A route of the (tabs) group. */
+export type BottomTab = { name: string; href: '/' | '/requests' | '/documents' | '/profile'; label: string; icon: IconName };
 
 /**
  * Floating bottom navigation of the main tabs (Instagram-style): a rounded, softly shadowed white
  * bar centered above the bottom edge and safe area, staying in place while the screen scrolls
  * underneath. Items and icons of the design reference ("home screen", Design B) in Arabic reading
  * order (first item on the right). Selected: orange filled icon and dark-orange bold label; others:
- * navy outlined icon and label. Items without a screen yet call `onPending` instead of navigating.
+ * navy outlined icon and label.
  */
-export function BottomTabBar({ tabs, onPending }: { tabs: readonly BottomTab[]; onPending: (tab: BottomTab) => void }) {
+export function BottomTabBar({ tabs }: { tabs: readonly BottomTab[] }) {
   const insets = useSafeAreaInsets();
   return (
     // The dock spans the width (passes touches through) and centers the bar inside it.
@@ -58,25 +55,11 @@ export function BottomTabBar({ tabs, onPending }: { tabs: readonly BottomTab[]; 
         row-reverse puts the first item on the right (Arabic reading order) on every platform.
       */}
       <View style={styles.bar} accessibilityRole="tablist">
-        {tabs.map((tab) =>
-          tab.kind === 'route' ? (
-            <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
-              <RouteItem icon={tab.icon} label={tab.label} />
-            </TabTrigger>
-          ) : (
-            <Pressable
-              key={tab.name}
-              onPress={() => onPending(tab)}
-              accessibilityRole="tab"
-              accessibilityLabel={tab.label}
-              accessibilityHint="قريباً"
-              accessibilityState={{ selected: false }}
-              hitSlop={4}
-              style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
-              <ItemContent icon={tab.icon} label={tab.label} selected={false} />
-            </Pressable>
-          ),
-        )}
+        {tabs.map((tab) => (
+          <TabTrigger key={tab.name} name={tab.name} href={tab.href} asChild>
+            <RouteItem icon={tab.icon} label={tab.label} />
+          </TabTrigger>
+        ))}
       </View>
     </View>
   );

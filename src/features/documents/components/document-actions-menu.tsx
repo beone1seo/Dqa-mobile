@@ -10,25 +10,17 @@ import type { MenuAnchor } from './document-card';
 
 export type DocumentAction = 'view' | 'download' | 'review' | 'rename' | 'delete';
 
-const ITEMS: { id: DocumentAction; label: string; icon: IconName; danger?: boolean }[] = [
-  { id: 'view', label: 'عرض المستند', icon: 'visibility' },
-  { id: 'download', label: 'تحميل المستند', icon: 'download' },
+const ITEMS: { id: DocumentAction; label: string; icon: IconName }[] = [
   { id: 'review', label: 'إرسال للمراجعة', icon: 'fact_check' },
   { id: 'rename', label: 'إعادة تسمية', icon: 'edit' },
-  { id: 'delete', label: 'حذف المستند', icon: 'delete', danger: true },
 ];
 
 const MENU_WIDTH = 176;
-/**
- * While a request using the document is under review, deleting it is locked: the item stays visible
- * with a lock (tapping it explains why) instead of disappearing.
- */
-const itemsFor = (document: CustomerDocument) =>
-  document.locked ? ITEMS.map((item) => (item.id === 'delete' ? { id: item.id, label: 'الحذف مقفل', icon: 'lock' as IconName } : item)) : ITEMS;
+const MENU_HEIGHT = ITEMS.length * 44 + 8;
 
 /**
- * Floating actions menu of a document card (reference مستنداتي): opens under the card's "more"
- * button, aligned to its outer edge, or above it near the bottom of the screen.
+ * Floating menu of a document card's other actions (viewing, saving and deleting are on the card):
+ * opens under the "more" button, or above it near the bottom of the screen.
  */
 export function DocumentActionsMenu({
   target,
@@ -42,8 +34,6 @@ export function DocumentActionsMenu({
   const window = useWindowDimensions();
   if (!target) return null;
   const { anchor, document } = target;
-  const items = itemsFor(document);
-  const MENU_HEIGHT = items.length * 44 + 8;
   const below = anchor.y + anchor.height + 6 + MENU_HEIGHT < window.height - 24;
   const top = below ? anchor.y + anchor.height + 6 : Math.max(12, anchor.y - MENU_HEIGHT - 6);
   const left = Math.min(Math.max(12, anchor.x), window.width - MENU_WIDTH - 12);
@@ -52,7 +42,7 @@ export function DocumentActionsMenu({
     <Modal visible transparent animationType="fade" onRequestClose={onClose} statusBarTranslucent>
       <Pressable style={StyleSheet.absoluteFill} onPress={onClose} accessibilityRole="button" accessibilityLabel="إغلاق القائمة" />
       <DirectionView direction="rtl" style={[styles.menu, { top, left }]} accessibilityRole="menu">
-        {items.map((item) => (
+        {ITEMS.map((item) => (
           <Pressable
             key={item.id}
             onPress={() => {
@@ -61,8 +51,8 @@ export function DocumentActionsMenu({
             }}
             accessibilityRole="menuitem"
             style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
-            <Icon name={item.icon} size={18} color={item.danger ? 'danger' : 'textPrimary'} />
-            <AppText {...SINGLE_LINE_LABEL} style={[styles.label, item.danger && styles.danger]}>
+            <Icon name={item.icon} size={18} color="textPrimary" />
+            <AppText {...SINGLE_LINE_LABEL} style={styles.label}>
               {item.label}
             </AppText>
           </Pressable>
@@ -85,6 +75,5 @@ const styles = StyleSheet.create({
   },
   item: { height: 44, flexDirection: 'row', alignItems: 'center', gap: spacing.xs, paddingHorizontal: spacing.md },
   label: { flex: 1, fontFamily: fontFamily.arabic[500], fontSize: 13.5, lineHeight: 20, color: colors.textPrimary },
-  danger: { color: colors.danger },
   pressed: { backgroundColor: '#F4F6FA' },
 });

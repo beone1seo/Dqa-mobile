@@ -123,6 +123,7 @@ export default function ProfileScreen() {
         {signedIn && (
           <ProfileCard title="إعدادات الحساب والأمان">
             <ProfileLink icon="lock" title="تغيير كلمة المرور" onPress={() => router.push('/profile/change-password')} />
+            <ProfileLink icon="assignment" title="طلباتي" onPress={() => router.navigate('/requests')} />
             <ProfileLink icon="folder_open" title="مستنداتي" onPress={() => router.navigate('/documents')} />
             <ProfileLink icon="chat" title="رسائلي مع دقة" onPress={() => router.push('/messages')} />
           </ProfileCard>
@@ -135,7 +136,7 @@ export default function ProfileScreen() {
         {signedIn && <Button variant="secondary" icon="logout" label="تسجيل الخروج" onPress={() => setLeaving(true)} />}
       </ScrollView>
       <LogoutDialog visible={leaving} onClose={closeLogout} />
-      {notice && <Toast message={notice} onHide={hideNotice} durationMs={3500} />}
+      {notice && <Toast message={notice} onHide={hideNotice} durationMs={5000} />}
     </DirectionView>
   );
 }

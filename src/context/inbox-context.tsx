@@ -18,6 +18,8 @@ type InboxState = {
   loadingMore: boolean;
   /** Account-wide push preference from the backend; null until known (or signed out). */
   pushEnabled: boolean | null;
+  /** Notification that just arrived while the app is open (shown as a toast). */
+  arrived: InboxNotification | null;
 };
 
 type InboxContextValue = InboxState & {
@@ -27,6 +29,7 @@ type InboxContextValue = InboxState & {
   pending: ReadonlySet<string>;
   actionError: string | null;
   clearActionError: () => void;
+  dismissArrived: () => void;
   reload: () => Promise<void>;
   loadMore: () => Promise<void>;
   markRead: (id: string) => Promise<InboxNotification | null>;
@@ -37,7 +40,7 @@ type InboxContextValue = InboxState & {
   setPushPreference: (enabled: boolean) => Promise<boolean>;
 };
 
-const EMPTY: InboxState = { status: 'idle', items: [], nextCursor: null, unreadCount: 0, loadingMore: false, pushEnabled: null };
+const EMPTY: InboxState = { status: 'idle', items: [], nextCursor: null, unreadCount: 0, loadingMore: false, pushEnabled: null, arrived: null };
 
 /** The API client's messages are user-facing Arabic for every kind (server reply, network, timeout). */
 const messageOf = (error: unknown, fallback: string) => (isApiClientError(error) && error.kind !== 'canceled' ? error.message : fallback);
@@ -110,11 +113,17 @@ export function InboxProvider({ children }: { children: ReactNode }) {
           if (!data.notification) return;
           patch((current) => ({
             ...unread,
+            arrived: data.notification,
             items: current.items.some((item) => item.id === data.notification!.id) ? current.items : [data.notification!, ...current.items],
           }));
           return;
         case 'read':
-          patch((current) => ({ ...unread, items: current.items.map((item) => (data.ids?.includes(item.id) ? { ...item, read: true } : item)) }));
+          // Read on another device: its toast goes too.
+          patch((current) => ({
+            ...unread,
+            arrived: current.arrived && data.ids?.includes(current.arrived.id) ? null : current.arrived,
+            items: current.items.map((item) => (data.ids?.includes(item.id) ? { ...item, read: true } : item)),
+          }));
           return;
         case 'read_all':
           patch((current) => ({ unreadCount: 0, items: current.items.map((item) => ({ ...item, read: true })) }));
@@ -258,6 +267,8 @@ export function InboxProvider({ children }: { children: ReactNode }) {
     [withPending, patch],
   );
 
+  const dismissArrived = useCallback(() => patch({ arrived: null }), [patch]);
+
   const setPushPreference = useCallback(
     async (enabled: boolean) => {
       const result = await notificationsApi.updatePreferences(enabled);
@@ -274,6 +285,7 @@ export function InboxProvider({ children }: { children: ReactNode }) {
       pending,
       actionError,
       clearActionError: () => setActionError(null),
+      dismissArrived,
       reload: loadFirstPage,
       loadMore,
       markRead,
@@ -282,7 +294,7 @@ export function InboxProvider({ children }: { children: ReactNode }) {
       removeAll,
       setPushPreference,
     }),
-    [state, signedIn, pending, actionError, loadFirstPage, loadMore, markRead, markAllRead, remove, removeAll, setPushPreference],
+    [state, signedIn, pending, actionError, dismissArrived, loadFirstPage, loadMore, markRead, markAllRead, remove, removeAll, setPushPreference],
   );
 
   return <InboxContext value={value}>{children}</InboxContext>;

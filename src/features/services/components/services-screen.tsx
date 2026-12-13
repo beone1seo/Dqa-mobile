@@ -1,6 +1,6 @@
 import { StatusBar } from 'expo-status-bar';
-import type { ReactNode } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import type { ReactNode, Ref } from 'react';
+import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
@@ -15,13 +15,14 @@ import { goBack, ServicesHeader } from './services-header';
 import { SubServiceCardSkeleton } from './sub-service-card';
 
 /** Shared frame of the services screens: RTL, safe areas, header, scrolling content. */
-export function ServicesScreen({ title, children }: { title?: string; children: ReactNode }) {
+export function ServicesScreen({ title, children, scrollRef }: { title?: string; children: ReactNode; scrollRef?: Ref<ScrollViewInstance> }) {
   const insets = useSafeAreaInsets();
   return (
     <DirectionView direction="rtl" style={[styles.root, { paddingTop: insets.top }]}>
       <StatusBar style="dark" />
       <ServicesHeader title={title} />
       <ScrollView
+        ref={scrollRef}
         style={styles.scroll}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
         keyboardShouldPersistTaps="handled"

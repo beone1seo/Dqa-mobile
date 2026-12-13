@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -6,14 +5,13 @@ import { contactApi, type ContactStatus, type Conversation, type ConversationMes
 import { FormTextArea } from '@/components/form/form-inputs';
 import { AppText, SINGLE_LINE_LABEL } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
-import { Icon } from '@/components/ui/icon';
 import { Skeleton, SkeletonGroup, SkeletonText } from '@/components/ui/skeleton';
 import { colors, fontFamily, palette, radius, spacing } from '@/design-system';
 import { FormAlert } from '@/features/auth/components/auth-bits';
 import { useAuthForm } from '@/features/auth/hooks/use-auth-form';
 import { DOCS } from '@/features/documents/components/document-parts';
-import { destinationHref } from '@/features/notifications/destinations';
 import { relativeTime } from '@/features/notifications/format';
+import { AppointmentCard, DestinationButton } from '@/features/requests/components/message-extras';
 
 import { CONTACT_MESSAGE_MAX, replySchema, type ReplyValues } from '../contact-form';
 
@@ -84,10 +82,9 @@ export function ConversationSkeleton() {
   );
 }
 
-/** One message; a team reply can carry a button to the place the team chose. */
+/** One message; a team reply can carry an appointment and a button to the place the team chose. */
 function MessageBubble({ message }: { message: ConversationMessage }) {
   const team = message.author === 'team';
-  const { destination } = message;
   return (
     <View style={[styles.bubble, team ? styles.bubbleTeam : styles.bubbleMine]}>
       <View style={styles.head}>
@@ -99,16 +96,8 @@ function MessageBubble({ message }: { message: ConversationMessage }) {
         </AppText>
       </View>
       <AppText style={styles.body}>{message.body}</AppText>
-      {destination && (
-        <Pressable
-          onPress={() => router.push(destinationHref(destination))}
-          accessibilityRole="button"
-          accessibilityLabel={destination.label}
-          style={({ pressed }) => [styles.destination, pressed && styles.pressed]}>
-          <AppText style={styles.destinationText}>{destination.label}</AppText>
-          <Icon name="chevron_left" size={18} color="textPrimary" direction="ltr" />
-        </Pressable>
-      )}
+      <AppointmentCard appointment={message.appointment} />
+      <DestinationButton destination={message.destination} />
     </View>
   );
 }
@@ -168,15 +157,4 @@ const styles = StyleSheet.create({
   bubbleTeam: { backgroundColor: '#EAF1FF', marginStart: spacing.xl },
   author: { flex: 1, fontFamily: fontFamily.arabic[700], fontSize: 13, lineHeight: 21, color: colors.textPrimary },
   body: { alignSelf: 'stretch', fontFamily: fontFamily.arabic[400], fontSize: 14, lineHeight: 23, color: colors.textPrimary },
-  destination: {
-    minHeight: 44,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.xs,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.xs,
-    borderRadius: radius.md,
-    backgroundColor: palette.orange400,
-  },
-  destinationText: { flex: 1, fontFamily: fontFamily.arabic[700], fontSize: 13.5, lineHeight: 21, color: palette.navy700 },
 });

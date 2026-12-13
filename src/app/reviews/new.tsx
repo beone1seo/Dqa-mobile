@@ -8,6 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { documentsApi, type CustomerDocument } from '@/api/documents';
 import { reviewsApi, type ReviewRequestSummary } from '@/api/reviews';
+import { openMyRequests } from '@/features/requests/navigation';
 import { FormPhoneInput, FormTextArea, FormTextField } from '@/components/form/form-inputs';
 import { AppText } from '@/components/ui/app-text';
 import { DirectionView } from '@/components/ui/direction-view';
@@ -153,7 +154,7 @@ export default function NewReviewRequestScreen() {
       return;
     }
     if (router.canGoBack()) router.back();
-    else router.replace('/reviews');
+    else openMyRequests();
   };
 
   /** The documents step: at least one, all uploads finished, at most 20. */
@@ -212,7 +213,7 @@ export default function NewReviewRequestScreen() {
       <DirectionView direction="rtl" style={styles.root}>
         <StatusBar style="dark" />
         <View style={[styles.top, { paddingTop: insets.top }]}>
-          <DocumentsHeader title="تم إرسال الطلب" subtitle="سيراجع فريق دقة مستنداتك ويتواصل معك" onBack={() => router.replace('/reviews')} />
+          <DocumentsHeader title="تم إرسال الطلب" subtitle="سيراجع فريق دقة مستنداتك ويتواصل معك" onBack={openMyRequests} />
         </View>
         <View style={[styles.content, styles.success]}>
           <View style={styles.successIcon}>
@@ -223,12 +224,12 @@ export default function NewReviewRequestScreen() {
           </AppText>
           <AppText style={styles.successNumber}>{created.number}</AppText>
           <StatusBadge status={created.status} label={created.statusLabel} />
-          <AppText style={styles.successText}>{'تابع حالة طلبك من "طلبات المراجعة"، وسنرسل لك إشعاراً عند أي تحديث.'}</AppText>
+          <AppText style={styles.successText}>{'تابع حالة طلبك من "طلباتي"، وسنرسل لك إشعاراً عند أي تحديث.'}</AppText>
           <View style={styles.row}>
             <PillButton label="عرض الطلب" icon="visibility" onPress={() => router.replace({ pathname: '/reviews/[id]', params: { id: created.id } })} />
           </View>
           <View style={styles.row}>
-            <OutlinePill label="طلباتي" icon="fact_check" onPress={() => router.replace('/reviews')} />
+            <OutlinePill label="طلباتي" icon="assignment" onPress={openMyRequests} />
           </View>
         </View>
       </DirectionView>

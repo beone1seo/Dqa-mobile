@@ -35,9 +35,15 @@ export function pushUnavailableReason(): PushUnavailableReason | null {
   return null;
 }
 
-// Notifications that arrive while the app is open are still shown as a banner.
+// While the app is open, a notification of the inbox is shown by the app itself for 5 seconds
+// (NotificationToast), so the system banner is kept for anything else; both stay in the tray.
 setNotificationHandler({
-  handleNotification: async () => ({ shouldShowBanner: true, shouldShowList: true, shouldPlaySound: false, shouldSetBadge: false }),
+  handleNotification: async ({ request }) => ({
+    shouldShowBanner: !request.content.data?.notificationId,
+    shouldShowList: true,
+    shouldPlaySound: false,
+    shouldSetBadge: false,
+  }),
 });
 
 function toPermission(status: NotificationPermissionsStatus): PushPermission {

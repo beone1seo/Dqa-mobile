@@ -77,9 +77,11 @@ export function destinationHref(destination: NotificationDestination | undefined
     case 'privacy':
       return '/legal/privacy';
     case 'review-request': {
-      // A review request of the signed-in customer: its details screen (the list when the id is invalid).
+      // A request of the signed-in customer: its details screen (the list when the id is invalid);
+      // "focus=documents" goes straight to its documents.
       const id = destination.params?.id;
-      return isNotificationId(id) ? { pathname: '/reviews/[id]', params: { id } } : '/reviews';
+      const focus = destination.params?.focus === 'documents' ? { focus: 'documents' } : {};
+      return isNotificationId(id) ? { pathname: '/reviews/[id]', params: { id, ...focus } } : '/requests';
     }
     case 'review-form':
       return { pathname: '/reviews/new', params: serviceIdOf(destination) };
@@ -88,7 +90,7 @@ export function destinationHref(destination: NotificationDestination | undefined
     case 'contact-message': {
       // The exact conversation with DQA (the list when the id is invalid).
       const id = destination.params?.id;
-      return isNotificationId(id) ? { pathname: '/messages/[id]', params: { id } } : '/messages';
+      return isNotificationId(id) ? { pathname: '/messages/[id]', params: { id } } : '/requests';
     }
     case 'documents-upload':
       return '/documents/new';

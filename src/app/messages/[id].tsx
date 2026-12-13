@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { DirectionView } from '@/components/ui/direction-view';
 import { KeyboardAwareScrollView } from '@/components/ui/keyboard-aware-scroll-view';
+import { useInbox } from '@/context/inbox-context';
 import { colors, pageGutter, spacing } from '@/design-system';
 import { ConversationSkeleton, ConversationThread, ReplyForm } from '@/features/contact/components/conversation-parts';
 import { useConversation } from '@/features/contact/use-conversations';
@@ -28,11 +29,14 @@ export default function ConversationScreen() {
 function ConversationContent({ id }: { id: string }) {
   const insets = useSafeAreaInsets();
   const { status, conversation, refreshing, error, refresh, replace } = useConversation(id);
+  const latest = useInbox().items[0]?.id;
 
   useFocusEffect(
     useCallback(() => {
+      // `latest`: a new notification can be a reply to this conversation.
+      void latest;
       if (id) void refresh();
-    }, [id, refresh]),
+    }, [id, refresh, latest]),
   );
 
   let body: ReactNode;

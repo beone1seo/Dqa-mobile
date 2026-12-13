@@ -1,5 +1,7 @@
+import type { QuestionnaireAnswer } from '../catalog';
 import { api } from '../client';
 import type { CustomerDocument } from '../documents';
+import type { Appointment, ReplyDestination, RequestAnswer, RequestSource } from '../requests';
 
 /**
  * The signed-in customer's review requests ("طلبات المراجعة", /api/review-requests). The backend
@@ -23,6 +25,11 @@ export type ReviewRequestSummary = {
   number: string;
   status: ReviewStatus;
   statusLabel: string;
+  /** 'questionnaire' (questions of a service) or 'documents' (document review). */
+  source: RequestSource;
+  sourceLabel: string;
+  /** Latest appointment set by the team. */
+  appointment: Appointment | null;
   service: { id: string; title: string; path: string } | null;
   description: string;
   noticeReceivedAt: string | null;
@@ -118,6 +125,8 @@ export type ReviewMessage = {
   kind: 'message' | 'info_request' | 'customer_reply' | 'review_summary';
   body: string;
   documentIds: string[];
+  destination: ReplyDestination | null;
+  appointment: Appointment | null;
   createdAt: string;
 };
 
@@ -157,6 +166,8 @@ export type ReviewRequestDetail = {
     profile: ReviewProfile;
     actions: { canAddDocuments: boolean; canReply: boolean; canDecideOffer: boolean };
   };
+  /** Answers of the questionnaire the request came from (empty otherwise). */
+  answers: RequestAnswer[];
   documents: ReviewAttachedDocument[];
   messages: ReviewMessage[];
   /** Newest version first. */
@@ -193,6 +204,16 @@ export type CreateReviewRequestBody = {
   documents: ReviewAttachment[];
 };
 
+/** A finished questionnaire: the backend checks the answers against the current questions. */
+export type QuestionnaireRequestBody = {
+  clientKey: string;
+  serviceId: string;
+  answers: QuestionnaireAnswer[];
+  contactPreference: ContactPreference;
+  profile: ReviewProfileInput;
+  description?: string;
+};
+
 const BASE = '/review-requests';
 const path = (id: string) => `${BASE}/${encodeURIComponent(id)}`;
 
@@ -203,6 +224,7 @@ export const reviewsApi = {
   files: (params: { page?: number; limit?: number } = {}) => api.get<ReviewFilesPage>(`${BASE}/files`, { params }),
   /** 201 (or 200 when the same clientKey already created it). */
   create: (body: CreateReviewRequestBody) => api.post<{ request: ReviewRequestSummary }>(BASE, body),
+  createFromQuestionnaire: (body: QuestionnaireRequestBody) => api.post<{ request: ReviewRequestSummary }>(`${BASE}/questionnaire`, body),
   get: (id: string) => api.get<ReviewRequestDetail>(path(id)),
   addDocuments: (id: string, documents: ReviewAttachment[]) => api.post<ReviewRequestDetail>(`${path(id)}/documents`, { documents }),
   /** A message and/or more documents. Answering an information request moves it back to "submitted". */

@@ -56,6 +56,8 @@ export type DocumentSummary = {
   total: number;
   byCategory: Record<DocumentCategory, number>;
   lastUploadedAt: string | null;
+  /** Storage used by the documents. */
+  totalBytes: number;
   limits: { maxFileBytes: number; maxDocuments: number; fileTypes: string[] };
   /** False while the server refuses uploads (its private storage is not ready); reading still works. */
   uploadsAvailable?: boolean;
@@ -72,7 +74,7 @@ export const DOCUMENT_LOCKED = 'DOCUMENT_LOCKED';
 const path = (id: string) => `/documents/${encodeURIComponent(id)}`;
 
 export const documentsApi = {
-  list: (params: { category?: DocumentCategory; page?: number; limit?: number } = {}) => api.get<DocumentPage>('/documents', { params }),
+  list: (params: { category?: DocumentCategory; search?: string; page?: number; limit?: number } = {}) => api.get<DocumentPage>('/documents', { params }),
   summary: () => api.get<DocumentSummary>('/documents/summary'),
   get: (id: string) => api.get<{ document: CustomerDocument }>(path(id)),
   update: (id: string, body: { name?: string; category?: DocumentCategory; notes?: string | null; docType?: DocumentType | null }) =>

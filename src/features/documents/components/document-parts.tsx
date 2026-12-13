@@ -1,14 +1,13 @@
 import { memo, useRef, type ReactNode } from 'react';
-import { ActivityIndicator, I18nManager, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, I18nManager, Pressable, ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 
-import type { DocumentCategory } from '@/api/documents';
 import { AppText, SINGLE_LINE_LABEL } from '@/components/ui/app-text';
 import { LogoMark } from '@/components/ui/brand-logo';
 import { Icon } from '@/components/ui/icon';
 import { Skeleton, SkeletonGroup, SkeletonText } from '@/components/ui/skeleton';
 import { colors, fontFamily, palette, radius, spacing, type IconName } from '@/design-system';
 
-import { DOCUMENT_CATEGORIES } from '../documents-meta';
+import { formatFileSize } from '../documents-meta';
 
 /** Shared surfaces of the "مستنداتي" references. */
 export const DOCS = {
@@ -48,45 +47,58 @@ export const DocumentsHeader = memo(function DocumentsHeader({ title, subtitle, 
 
 // ---------------------------------------------------------------- summary card
 
-/**
- * Navy summary card: the real document count of the account (GET /documents/summary). With
- * documents (reference 34): "جاهزة للمراجعة والوصول السريع" and the "مؤمّن" badge; without
- * (reference مستنداتي 1): "مساحتك الخاصة جاهزة لحفظ ملفاتك".
- */
-export const DocumentsSummaryCard = memo(function DocumentsSummaryCard({ total }: { total: number }) {
-  const empty = total === 0;
+/** Navy banner of an account without documents (reference مستنداتي 1). */
+export const DocumentsEmptyBanner = memo(function DocumentsEmptyBanner() {
   return (
-    <View style={styles.summary} accessible accessibilityLabel={`${total} مستند محفوظ`}>
+    <View style={styles.summary} accessible accessibilityLabel="0 مستند محفوظ">
       <View style={styles.summaryGlow} pointerEvents="none" />
       <View style={styles.summaryIcon}>
-        <Icon name={empty ? 'folder_open' : 'folder_managed'} size={22} color="fieldIcon" />
+        <Icon name="folder_open" size={22} color="fieldIcon" />
       </View>
       <View style={styles.summaryCopy}>
         <View style={styles.summaryCountRow}>
-          <AppText style={styles.summaryCount}>{total}</AppText>
+          <AppText style={styles.summaryCount}>0</AppText>
           <AppText style={styles.summaryLabel}>مستند محفوظ</AppText>
         </View>
-        <AppText style={styles.summaryText}>{empty ? 'مساحتك الخاصة جاهزة لحفظ ملفاتك' : 'جاهزة للمراجعة والوصول السريع'}</AppText>
+        <AppText style={styles.summaryText}>مساحتك الخاصة جاهزة لحفظ ملفاتك</AppText>
       </View>
-      {!empty && (
-        <View style={styles.securedBadge}>
-          <AppText {...SINGLE_LINE_LABEL} style={styles.securedText}>
-            مؤمّن
-          </AppText>
-        </View>
-      )}
     </View>
   );
 });
 
-export function DocumentsSummarySkeleton() {
+/** Introduction and the account's real figures (GET /documents/summary), as on the website. */
+export const DocumentsOverview = memo(function DocumentsOverview({ total, totalBytes }: { total: number; totalBytes: number }) {
   return (
-    <View style={[styles.summary, styles.summarySkeleton]}>
-      <Skeleton width={44} height={44} radius={22} />
-      <View style={styles.summaryCopy}>
-        <SkeletonText lineHeight={30} width="45%" />
-        <SkeletonText lineHeight={18} width="70%" />
+    <>
+      <View style={styles.intro}>
+        <View style={styles.introHead}>
+          <AppText style={styles.introTitle}>مستنداتي</AppText>
+          <View style={styles.securedBadge}>
+            <AppText {...SINGLE_LINE_LABEL} style={styles.securedText}>
+              مؤمّن ومشفّر
+            </AppText>
+          </View>
+        </View>
+        <AppText style={styles.introText}>احتفظ بمستندات شركتك وملفاتك الضريبية والقانونية في مكان واحد للوصول السريع ومشاركتها مع فريق دقة.</AppText>
       </View>
+      <View style={styles.metrics}>
+        <Metric dark label="إجمالي المستندات" icon="folder_managed" value={String(total)} />
+        <Metric label="المساحة المستخدمة" icon="cloud_done" value={totalBytes ? formatFileSize(totalBytes) : '0 KB'} />
+      </View>
+    </>
+  );
+});
+
+function Metric({ label, icon, value, dark = false }: { label: string; icon: IconName; value: string; dark?: boolean }) {
+  return (
+    <View style={[styles.metric, dark && styles.metricDark]} accessible accessibilityLabel={`${label}: ${value}`}>
+      <View style={[styles.metricIcon, dark && styles.metricIconDark]}>
+        <Icon name={icon} size={22} color={dark ? 'fieldIcon' : 'primaryStrong'} />
+      </View>
+      <AppText style={[styles.metricLabel, dark && styles.metricLabelDark]}>{label}</AppText>
+      <AppText {...SINGLE_LINE_LABEL} style={[styles.metricValue, dark && styles.metricValueDark]}>
+        {value}
+      </AppText>
     </View>
   );
 }
@@ -114,10 +126,9 @@ export function PillButton({ label, icon, onPress, loading = false, disabled = f
 
 // ---------------------------------------------------------------- filter chips
 
-/** Category filter (reference 34): "الكل" then each category; the selected chip is navy. */
-export function CategoryChips({ value, onChange }: { value: DocumentCategory | null; onChange: (value: DocumentCategory | null) => void }) {
-  const items: { id: DocumentCategory | null; label: string }[] = [{ id: null, label: 'الكل' }, ...DOCUMENT_CATEGORIES];
-  const scroll = useRef<ScrollView>(null);
+/** One-choice filter ("الكل" first): documents by category, requests by kind; the selected chip is navy. */
+export function FilterChips<T extends string>({ items, value, onChange }: { items: readonly { value: T | null; label: string }[]; value: T | null; onChange: (value: T | null) => void }) {
+  const scroll = useRef<ScrollViewInstance>(null);
   const placed = useRef(false);
   return (
     <ScrollView
@@ -134,11 +145,11 @@ export function CategoryChips({ value, onChange }: { value: DocumentCategory | n
         scroll.current?.scrollToEnd({ animated: false });
       }}>
       {items.map((item) => {
-        const selected = value === item.id;
+        const selected = value === item.value;
         return (
           <Pressable
-            key={item.id ?? 'all'}
-            onPress={() => onChange(item.id)}
+            key={item.value ?? 'all'}
+            onPress={() => onChange(item.value)}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             style={({ pressed }) => [styles.chip, selected && styles.chipSelected, pressed && styles.pressed]}>
@@ -164,7 +175,7 @@ export function DocumentsEmptyState({ onAdd }: { onAdd: () => void }) {
       <AppText style={styles.emptyTitle} accessibilityRole="header">
         لسه مفيش مستندات
       </AppText>
-      <AppText style={styles.emptyText}>ابدأ بإضافة مستنداتك علشان تقدر ترجع لها بسهولة في أي وقت</AppText>
+      <AppText style={styles.emptyText}>ابدأ بإضافة مستنداتك (مثل البطاقة الضريبية، السجل التجاري، وعقد التأسيس) علشان تقدر ترجع لها بسهولة في أي وقت.</AppText>
       <View style={styles.emptyAction}>
         <PillButton label="إضافة أول مستند" icon="add_circle" onPress={onAdd} />
       </View>
@@ -197,13 +208,20 @@ export function TextAction({ label, onPress }: { label: string; onPress: () => v
   );
 }
 
-/** Contextual first-load placeholder: summary card, actions row, chips and document cards. */
+/** Contextual first-load placeholder: introduction, figures, actions row, chips and document cards. */
 export function DocumentsScreenSkeleton({ cards = 4, withHeader = true }: { cards?: number; withHeader?: boolean }) {
   return (
     <SkeletonGroup label="جارٍ تحميل مستنداتك" style={styles.skeleton}>
       {withHeader && (
         <>
-          <DocumentsSummarySkeleton />
+          <View style={styles.intro}>
+            <SkeletonText lineHeight={28} width="40%" />
+            <SkeletonText lineHeight={21} lines={2} lastLineWidth="60%" />
+          </View>
+          <View style={styles.metrics}>
+            <Skeleton height={122} radius={radius.lg} style={styles.metricSkeleton} />
+            <Skeleton height={122} radius={radius.lg} style={styles.metricSkeleton} />
+          </View>
           <Skeleton height={48} radius={radius.pill} />
           <View style={styles.chips}>
             {[56, 110, 110, 96].map((width, index) => (
@@ -222,13 +240,12 @@ export function DocumentsScreenSkeleton({ cards = 4, withHeader = true }: { card
 export function DocumentCardSkeleton() {
   return (
     <View style={styles.cardSkeleton}>
-      <Skeleton width={44} height={44} radius={22} />
+      <Skeleton width={44} height={44} radius={12} />
       <View style={styles.cardSkeletonCopy}>
         <SkeletonText lineHeight={22} width="55%" />
         <SkeletonText lineHeight={20} width="75%" />
         <SkeletonText lineHeight={18} width="40%" />
       </View>
-      <Skeleton width={32} height={32} radius={16} />
     </View>
   );
 }
@@ -272,7 +289,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     boxShadow: '0 8px 20px rgba(8, 26, 51, 0.18)',
   },
-  summarySkeleton: { backgroundColor: colors.background, borderWidth: 1, borderColor: DOCS.cardBorder, boxShadow: 'none' },
   summaryGlow: { position: 'absolute', left: -40, top: -40, width: 130, height: 130, borderRadius: 65, backgroundColor: 'rgba(255, 255, 255, 0.05)' },
   summaryIcon: {
     width: 44,
@@ -287,8 +303,23 @@ const styles = StyleSheet.create({
   summaryCount: { fontFamily: fontFamily.latin[800], fontSize: 28, lineHeight: 34, color: colors.textInverse },
   summaryLabel: { fontFamily: fontFamily.arabic[600], fontSize: 13.5, lineHeight: 20, color: colors.textInverse },
   summaryText: { fontFamily: fontFamily.arabic[400], fontSize: 12, lineHeight: 18, color: colors.textInverseMuted },
-  securedBadge: { paddingHorizontal: 12, paddingVertical: 3, borderRadius: radius.pill, backgroundColor: palette.orange400 },
-  securedText: { fontFamily: fontFamily.arabic[700], fontSize: 11.5, lineHeight: 18, color: colors.textPrimary },
+
+  intro: { gap: spacing.xs, padding: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderColor: DOCS.cardBorder, backgroundColor: colors.background },
+  introHead: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: spacing.xs },
+  introTitle: { fontFamily: fontFamily.arabic[700], fontSize: 19, lineHeight: 30, color: palette.navy700 },
+  introText: { fontFamily: fontFamily.arabic[400], fontSize: 13, lineHeight: 21, color: colors.textSecondary },
+  securedBadge: { paddingHorizontal: 10, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: DOCS.peach },
+  securedText: { fontFamily: fontFamily.arabic[700], fontSize: 11.5, lineHeight: 18, color: colors.accentStrong },
+  metrics: { flexDirection: 'row', gap: spacing.sm },
+  metric: { flex: 1, gap: 2, padding: spacing.md, borderRadius: radius.lg, borderWidth: 1, borderColor: DOCS.cardBorder, backgroundColor: colors.background },
+  metricDark: { backgroundColor: palette.navy700, borderColor: palette.navy700 },
+  metricIcon: { width: 40, height: 40, borderRadius: 12, alignItems: 'center', justifyContent: 'center', marginBottom: 4, backgroundColor: palette.blue100 },
+  metricIconDark: { backgroundColor: 'rgba(255, 255, 255, 0.1)' },
+  metricLabel: { fontFamily: fontFamily.arabic[600], fontSize: 12, lineHeight: 19, color: colors.textSecondary },
+  metricLabelDark: { color: palette.blue100 },
+  metricValue: { fontFamily: fontFamily.latin[800], fontSize: 22, lineHeight: 30, color: palette.navy700 },
+  metricValueDark: { color: colors.textInverse },
+  metricSkeleton: { flex: 1 },
 
   pill: {
     flex: 1,

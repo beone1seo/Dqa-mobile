@@ -1,15 +1,14 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Alert, StyleSheet, type ScrollViewInstance } from 'react-native';
 
 import { redirectsApi } from '@/api/pages';
 
-import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
-import { Icon } from '@/components/ui/icon';
 import { useAuth } from '@/context/auth-context';
-import { colors, radius, spacing } from '@/design-system';
+import { colors, radius } from '@/design-system';
+import { ServiceQuestionnaire } from '@/features/questionnaire/components/service-questionnaire';
 
 import { useServiceTree } from '../catalog-store';
 import { servicesNav } from '../navigation';
@@ -77,12 +76,12 @@ function OldServiceAddress({ slugPath, stableId, tree }: { slugPath: readonly st
  * One node of the backend service tree, addressed by the main service's slug and the slug path
  * below it (empty = the main service).
  *  - With sub-services: the sub-services screen (reference 17).
- *  - Without: the service itself and the way to book it.
+ *  - Without: the service itself, its guided questions (Dashboard "أسئلة الخدمات") when it has
+ *    some, and the ways to contact the office about it.
  * Content, icons / images and the header image all come from the backend (no SEO data in the app).
  */
 export function ServiceNodeScreen({ serviceId, path, stableId }: { serviceId: string; path: readonly string[]; stableId?: string }) {
   const tree = useServiceTree();
-  const auth = useAuth();
   if (!tree.data) {
     return (
       <ServicesScreen title="الخدمات">
@@ -111,54 +110,69 @@ export function ServiceNodeScreen({ serviceId, path, stableId }: { serviceId: st
     );
   }
 
+  return <ServiceLeaf key={node.id} service={service} node={node} path={[service.slug, ...path]} />;
+}
+
+/** A service without sub-services. Its header and other actions step aside once the questions started. */
+function ServiceLeaf({ service, node, path }: { service: Service; node: SubService; path: readonly string[] }) {
+  const auth = useAuth();
+  const scroll = useRef<ScrollViewInstance>(null);
+  const moved = useRef(false);
+  const [first, setFirst] = useState(true);
+  const questions = node.hasQuestionnaire ? node.id : undefined;
+
+  const onStep = useCallback((isFirst: boolean) => {
+    setFirst(isFirst);
+    // Every later step starts from its top; opening the service does not scroll.
+    if (moved.current) scroll.current?.scrollTo({ y: 0, animated: false });
+    moved.current = true;
+  }, []);
+
+  const questionnaire = questions ? <ServiceQuestionnaire serviceId={questions} path={path} onStep={onStep} /> : null;
+
   return (
-    <ServicesScreen title={path.length ? service.title : 'الخدمات'}>
-      <HeaderImage url={node.heroImageUrl} />
-      <ServiceHero
-        badge={node.category || service.title}
-        badgeIcon={toIconName(node.icon)}
-        title={node.title}
-        subtitle={node.subtitle}
-        text={node.intro || node.description}
-      />
-      <View style={styles.note}>
-        <Icon name="info" size={18} color="accent" />
-        <AppText variant="caption" color="textSecondary" style={styles.noteText}>
-          الأسئلة الخاصة بهذه الخدمة لتحديد وضع شركتك بدقة قيد التجهيز وستتوفر قريباً. يمكنك التواصل مع مكتب دقة الآن.
-        </AppText>
-      </View>
-      <Button label={node.bookingAction || 'تواصل مع مكتب دقة'} variant="accent" icon="headset_mic" onPress={() => servicesNav.contactOffice({ serviceId: node.id })} />
+    <ServicesScreen title={path.length > 1 ? service.title : 'الخدمات'} scrollRef={scroll}>
+      {first && <HeaderImage url={node.heroImageUrl} />}
+      {first && (
+        <ServiceHero
+          badge={node.category || service.title}
+          badgeIcon={toIconName(node.icon)}
+          title={node.title}
+          subtitle={node.subtitle}
+          text={node.intro || node.description}
+        />
+      )}
+      {questionnaire}
+      {first && <ServiceActions node={node} signedIn={auth.status === 'authenticated'} onSignIn={() => void auth.logout()} />}
+    </ServicesScreen>
+  );
+}
+
+/** Contact the office about this service, or send documents for a review. */
+function ServiceActions({ node, signedIn, onSignIn }: { node: SubService; signedIn: boolean; onSignIn: () => void }) {
+  return (
+    <>
+      <Button label={node.bookingAction || 'تواصل مع مكتب دقة'} variant={node.hasQuestionnaire ? 'secondary' : 'accent'} icon="headset_mic" onPress={() => servicesNav.contactOffice({ serviceId: node.id })} />
       {/* Review request for this service (entry B); the booking action above is unchanged. */}
       <Button
         label="أرفق مستنداتك للمراجعة"
         variant="secondary"
         icon="upload_file"
         onPress={() => {
-          if (auth.status === 'authenticated') {
+          if (signedIn) {
             servicesNav.requestReview({ id: node.id, title: node.title });
             return;
           }
           Alert.alert('سجّل الدخول لإرسال مستنداتك', 'مراجعة المستندات متاحة لأصحاب الحسابات، حتى تتابع طلبك وتستلم ردود فريق دقة.', [
             { text: 'إلغاء', style: 'cancel' },
-            { text: 'تسجيل الدخول', onPress: () => void auth.logout() },
+            { text: 'تسجيل الدخول', onPress: onSignIn },
           ]);
         }}
       />
-    </ServicesScreen>
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   image: { width: '100%', aspectRatio: 16 / 9, borderRadius: radius.lg, backgroundColor: colors.surfaceMuted },
-  note: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: spacing.xs,
-    padding: spacing.sm,
-    borderRadius: radius.md,
-    borderWidth: 1,
-    borderColor: colors.fieldBorder,
-    backgroundColor: colors.surfaceMuted,
-  },
-  noteText: { flex: 1, lineHeight: 19 },
 });

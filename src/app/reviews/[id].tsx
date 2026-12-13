@@ -1,7 +1,7 @@
 import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useCallback, useState } from 'react';
-import { RefreshControl, StyleSheet, View } from 'react-native';
+import { useCallback, useRef, useState } from 'react';
+import { RefreshControl, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/app-text';
@@ -9,43 +9,61 @@ import { DirectionView } from '@/components/ui/direction-view';
 import { Icon } from '@/components/ui/icon';
 import { KeyboardAwareScrollView } from '@/components/ui/keyboard-aware-scroll-view';
 import { Toast } from '@/components/ui/toast';
+import { useInbox } from '@/context/inbox-context';
 import { colors, fontFamily, pageGutter, spacing } from '@/design-system';
 import { DOCS, DocumentsHeader, DocumentsMessage, TextAction } from '@/features/documents/components/document-parts';
-import { DocumentsSection, FilesSection, MessagesSection, OffersSection, TimelineSection } from '@/features/reviews/components/request-detail-parts';
+import { AppointmentCard } from '@/features/requests/components/message-extras';
+import { openMyRequests } from '@/features/requests/navigation';
+import { AnswersSection, DocumentsSection, FilesSection, MessagesSection, OffersSection, TimelineSection } from '@/features/reviews/components/request-detail-parts';
 import { ActionRequiredTag, InfoRow, RequestDetailSkeleton, SectionCard, StatusBadge } from '@/features/reviews/components/review-parts';
 import { isObjectId } from '@/features/reviews/request-form';
 import { formatDate, labelOf, TRANSACTION_VOLUMES } from '@/features/reviews/reviews-meta';
 import { useReviewRequest } from '@/features/reviews/use-review-request';
 
 /**
- * One review request (GET /api/review-requests/:id): header (number, service, date, status),
- * what DQA asks for, quotations (accept / reject the open one), messages and replies, the
- * attached documents (add more while allowed), reports and deliverables, the status timeline and
- * the contact details sent with the request. Every action answers the full request, which
- * replaces what is on screen. Opened from the list, after sending a request, from "مستنداتي" and
- * from review notifications.
+ * One request of the customer, a questionnaire's or a document review (GET /api/review-requests/:id):
+ * header (kind, number, service, date, status), what DQA asks for, the appointment, quotations
+ * (accept / reject the open one), messages and replies, the attached documents (add more while
+ * allowed), reports and deliverables, the questionnaire's answers, the status timeline and the
+ * contact details sent with the request. Every action answers the full request, which replaces
+ * what is on screen. Opened from "طلباتي", after sending a request, from "مستنداتي" and from
+ * notifications; ?focus=documents goes straight to the documents with their upload form open.
  */
 export default function ReviewRequestScreen() {
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ id?: string }>();
+  const params = useLocalSearchParams<{ id?: string; focus?: string }>();
   const id = isObjectId(params.id) ? params.id : '';
   const state = useReviewRequest(id);
   const { refresh } = state;
   const [notice, setNotice] = useState<string | null>(null);
   const hideNotice = useCallback(() => setNotice(null), []);
 
+  const scroll = useRef<ScrollViewInstance>(null);
+  const documentsTop = useRef(0);
+  const asked = useRef(params.focus === 'documents');
+  const [adding, setAdding] = useState(params.focus === 'documents');
+  const latest = useInbox().items[0]?.id;
+
   useFocusEffect(
     useCallback(() => {
+      // `latest`: a new notification can mean this request changed.
+      void latest;
       if (id) void refresh();
-    }, [id, refresh]),
+    }, [id, refresh, latest]),
   );
 
-  const back = useCallback(() => (router.canGoBack() ? router.back() : router.replace('/reviews')), []);
+  const showDocuments = () => scroll.current?.scrollTo({ y: documentsTop.current, animated: true });
+  const addDocuments = () => {
+    setAdding(true);
+    showDocuments();
+  };
+
+  const back = useCallback(() => (router.canGoBack() ? router.back() : openMyRequests()), []);
   const detail = state.detail;
 
   let body;
   if (!id) {
-    body = <DocumentsMessage icon="error" title="الطلب غير موجود" text="تحقق من الرابط أو افتح الطلب من قائمة طلباتك." action={<TextAction label="طلبات المراجعة" onPress={() => router.replace('/reviews')} />} />;
+    body = <DocumentsMessage icon="error" title="الطلب غير موجود" text="تحقق من الرابط أو افتح الطلب من قائمة طلباتك." action={<TextAction label="طلباتي" onPress={openMyRequests} />} />;
   } else if (state.status === 'loading' && !detail) {
     body = <RequestDetailSkeleton />;
   } else if (!detail) {
@@ -68,6 +86,7 @@ export default function ReviewRequestScreen() {
             <AppText style={styles.number}>{request.number}</AppText>
             <StatusBadge status={request.status} label={request.statusLabel} />
           </View>
+          <AppText style={styles.meta}>{request.sourceLabel}</AppText>
           <AppText style={styles.service}>{request.service?.title ?? 'طلب مراجعة عام'}</AppText>
           <View style={styles.metaRow}>
             <Icon name="calendar_today" size={13} color="textSecondary" />
@@ -92,10 +111,20 @@ export default function ReviewRequestScreen() {
           </SectionCard>
         )}
 
+        <AppointmentCard appointment={request.appointment} title="موعدك مع مكتب دقة" />
         <OffersSection detail={detail} onDetail={state.replace} onSaved={setNotice} onNotice={setNotice} />
-        <MessagesSection detail={detail} onDetail={state.replace} onNotice={setNotice} />
-        <DocumentsSection detail={detail} onDetail={state.replace} onNotice={setNotice} />
+        <MessagesSection detail={detail} onDetail={state.replace} onNotice={setNotice} onAddDocuments={addDocuments} />
+        <View
+          onLayout={({ nativeEvent }) => {
+            documentsTop.current = nativeEvent.layout.y;
+            if (!asked.current) return;
+            asked.current = false;
+            showDocuments();
+          }}>
+          <DocumentsSection detail={detail} adding={adding} onAdding={setAdding} onDetail={state.replace} onNotice={setNotice} />
+        </View>
         <FilesSection requestId={request.id} files={detail.files} onSaved={setNotice} />
+        <AnswersSection answers={detail.answers} />
         <TimelineSection timeline={detail.timeline} />
 
         <SectionCard title="بيانات التواصل المرسلة مع الطلب" icon="headset_mic">
@@ -119,9 +148,10 @@ export default function ReviewRequestScreen() {
     <DirectionView direction="rtl" style={styles.root}>
       <StatusBar style="dark" />
       <View style={[styles.top, { paddingTop: insets.top }]}>
-        <DocumentsHeader title={detail?.request.number ?? 'تفاصيل الطلب'} subtitle="تفاصيل طلب المراجعة وحالته" onBack={back} />
+        <DocumentsHeader title={detail?.request.number ?? 'تفاصيل الطلب'} subtitle="تفاصيل طلبك وحالته" onBack={back} />
       </View>
       <KeyboardAwareScrollView
+        scrollRef={scroll}
         style={styles.scroll}
         contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
         keyboardShouldPersistTaps="handled"
@@ -131,7 +161,7 @@ export default function ReviewRequestScreen() {
         }>
         {body}
       </KeyboardAwareScrollView>
-      {notice && <Toast message={notice} onHide={hideNotice} durationMs={3500} />}
+      {notice && <Toast message={notice} onHide={hideNotice} durationMs={5000} />}
     </DirectionView>
   );
 }

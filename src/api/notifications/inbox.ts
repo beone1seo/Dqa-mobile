@@ -13,6 +13,8 @@ export type InboxNotification = {
   readAt: string | null;
   createdAt: string;
   destination: NotificationDestination;
+  /** Extra link of the notification (an appointment's Google Maps location). */
+  link?: { label: string; url: string } | null;
   context: { platform?: 'web' | 'mobile' } | null;
 };
 

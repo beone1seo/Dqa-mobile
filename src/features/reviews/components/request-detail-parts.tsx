@@ -5,6 +5,7 @@ import { Alert, KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Vi
 import { z } from 'zod';
 
 import type { CustomerDocument } from '@/api/documents';
+import type { RequestAnswer } from '@/api/requests';
 import { reviewsApi, type ReviewAttachedDocument, type ReviewFile, type ReviewMessage, type ReviewOffer, type ReviewRequestDetail, type ReviewTimelineEvent } from '@/api/reviews';
 import { FormTextArea } from '@/components/form/form-inputs';
 import { AppText, SINGLE_LINE_LABEL } from '@/components/ui/app-text';
@@ -16,6 +17,8 @@ import { DOCS, PillButton } from '@/features/documents/components/document-parts
 import { viewDocument } from '@/features/documents/document-files';
 import { formatFileSize } from '@/features/documents/documents-meta';
 import { errorMessage } from '@/features/documents/use-documents';
+import { MessageBlocks } from '@/features/questionnaire/components/message-blocks';
+import { AppointmentCard, DestinationButton } from '@/features/requests/components/message-extras';
 
 import { saveReviewFile, viewReviewFile } from '../review-files';
 import { formatDate, formatDateTime, formatMoney, REVIEW_LIMITS, timelineText } from '../reviews-meta';
@@ -244,8 +247,16 @@ function RejectForm({ offer, onClose, onReject }: { offer: ReviewOffer; onClose:
 
 const docIcon = (doc: { mimeType: string }) => (doc.mimeType === 'application/pdf' ? 'picture_as_pdf' : 'image');
 
-export function DocumentsSection({ detail, onDetail, onNotice }: { detail: ReviewRequestDetail; onDetail: OnDetail; onNotice: Notify }) {
-  const [adding, setAdding] = useState(false);
+type DocumentsSectionProps = {
+  detail: ReviewRequestDetail;
+  /** The upload form is open (the screen opens it when the team asked for documents). */
+  adding: boolean;
+  onAdding: (adding: boolean) => void;
+  onDetail: OnDetail;
+  onNotice: Notify;
+};
+
+export function DocumentsSection({ detail, adding, onAdding, onDetail, onNotice }: DocumentsSectionProps) {
   const { request, documents } = detail;
   return (
     <SectionCard title={`المستندات المرفقة (${documents.length})`} icon="description">
@@ -260,16 +271,16 @@ export function DocumentsSection({ detail, onDetail, onNotice }: { detail: Revie
             excludeIds={documents.map((doc) => doc.id)}
             submitLabel="إضافة المستندات"
             requireDocuments
-            onCancel={() => setAdding(false)}
+            onCancel={() => onAdding(false)}
             onSubmit={async ({ documents: attachments }) => {
               onDetail(await reviewsApi.addDocuments(request.id, attachments));
-              setAdding(false);
+              onAdding(false);
               onNotice('تمت إضافة المستندات إلى الطلب');
             }}
           />
         ) : (
           <View style={styles.row}>
-            <OutlinePill label="إضافة مستندات" icon="add_circle" onPress={() => setAdding(true)} />
+            <OutlinePill label="إضافة مستندات" icon="add_circle" onPress={() => onAdding(true)} />
           </View>
         ))}
     </SectionCard>
@@ -405,7 +416,9 @@ const KIND_LABEL: Partial<Record<ReviewMessage['kind'], string>> = {
   customer_reply: 'ردك على طلب الاستكمال',
 };
 
-export function MessagesSection({ detail, onDetail, onNotice }: { detail: ReviewRequestDetail; onDetail: OnDetail; onNotice: Notify }) {
+type MessagesSectionProps = { detail: ReviewRequestDetail; onDetail: OnDetail; onNotice: Notify; onAddDocuments: () => void };
+
+export function MessagesSection({ detail, onDetail, onNotice, onAddDocuments }: MessagesSectionProps) {
   const { request, messages, documents } = detail;
   const names = new Map(documents.map((doc) => [doc.id, doc.name]));
   const answering = request.status === 'info_required';
@@ -414,6 +427,9 @@ export function MessagesSection({ detail, onDetail, onNotice }: { detail: Review
       {messages.length ? (
         messages.map((message) => {
           const infoRequest = message.kind === 'info_request';
+          const { destination } = message;
+          // "Upload documents to this request": that section is on this very screen.
+          const here = destination?.screen === 'review-request' && destination.params.id === request.id;
           return (
             <View key={message.id} style={[styles.message, message.author === 'customer' ? styles.messageMine : styles.messageDqa, infoRequest && styles.messageInfo]}>
               <View style={styles.messageHead}>
@@ -434,6 +450,8 @@ export function MessagesSection({ detail, onDetail, onNotice }: { detail: Review
               {message.documentIds.length > 0 && (
                 <AppText style={styles.meta}>{`المستندات: ${message.documentIds.map((id) => names.get(id) ?? 'مستند').join('، ')}`}</AppText>
               )}
+              <AppointmentCard appointment={message.appointment} />
+              <DestinationButton destination={destination} onPress={here ? onAddDocuments : undefined} />
             </View>
           );
         })
@@ -455,6 +473,39 @@ export function MessagesSection({ detail, onDetail, onNotice }: { detail: Review
         />
       )}
     </SectionCard>
+  );
+}
+
+// ---------------------------------------------------------------- answers
+
+/** The questions the request came from and the chosen answers, with what each answer said. */
+export function AnswersSection({ answers }: { answers: RequestAnswer[] }) {
+  if (!answers.length) return null;
+  return (
+    <SectionCard title="إجاباتك على أسئلة الخدمة" icon="checklist">
+      {answers.map((item, index) => (
+        <AnswerRow key={index} item={item} />
+      ))}
+    </SectionCard>
+  );
+}
+
+function AnswerRow({ item }: { item: RequestAnswer }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <View style={styles.answer}>
+      <AppText style={styles.metaBody}>{item.question}</AppText>
+      <View style={styles.bullet}>
+        <Icon name="check_circle" size={18} color="fieldIcon" />
+        <AppText style={[styles.answerText, styles.flex]}>{item.answer}</AppText>
+      </View>
+      {item.blocks.length > 0 && (
+        <Pressable onPress={() => setOpen((value) => !value)} hitSlop={6} accessibilityRole="button" accessibilityState={{ expanded: open }} style={({ pressed }) => [pressed && styles.pressed]}>
+          <AppText style={styles.answerMore}>{open ? 'إخفاء التفاصيل' : 'تفاصيل هذه الإجابة'}</AppText>
+        </Pressable>
+      )}
+      {open && <MessageBlocks blocks={item.blocks} />}
+    </View>
   );
 }
 
@@ -529,6 +580,10 @@ const styles = StyleSheet.create({
   kindRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   kind: { fontFamily: fontFamily.arabic[600], fontSize: 12, lineHeight: 18, color: colors.textSecondary },
   kindInfo: { color: colors.accentStrong, fontFamily: fontFamily.arabic[700] },
+
+  answer: { gap: 4, paddingBottom: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: DOCS.cardBorder },
+  answerText: { fontFamily: fontFamily.arabic[700], fontSize: 13.5, lineHeight: 21, color: colors.textPrimary },
+  answerMore: { fontFamily: fontFamily.arabic[700], fontSize: 12.5, lineHeight: 20, color: colors.accentStrong },
 
   event: { flexDirection: 'row', gap: spacing.sm },
   eventRail: { width: 14, alignItems: 'center' },

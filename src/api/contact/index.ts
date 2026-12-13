@@ -1,4 +1,5 @@
 import { api } from '../client';
+import type { Appointment, ReplyDestination } from '../requests';
 
 /**
  * "تواصل معانا" (/api/contact). The contact details and social links are managed in the Dashboard
@@ -51,7 +52,8 @@ export type ConversationMessage = {
   author: 'customer' | 'team';
   body: string;
   /** Where the team sends the customer with this reply (same identifiers as notifications). */
-  destination: { screen: string; params: Record<string, string>; label: string; appOnly: boolean } | null;
+  destination: ReplyDestination | null;
+  appointment: Appointment | null;
   createdAt: string;
 };
 

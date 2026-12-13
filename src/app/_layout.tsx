@@ -16,7 +16,9 @@ import {
 import { HomePermissionRequest } from "@/features/notifications/components/home-permission-request";
 import { NotificationIntroSheet } from "@/features/notifications/components/notification-intro-sheet";
 import { PushNotificationsProvider } from "@/context/push-notifications-context";
+import { NotificationToast } from "@/features/notifications/components/notification-toast";
 import { useNotificationDeepLinks } from "@/features/notifications/use-notification-deep-links";
+import { useReturnToService } from "@/features/questionnaire/use-return-to-service";
 import { BrandSplash } from "@/features/splash/brand-splash";
 import { IS_EXPO_GO } from "@/utils/runtime";
 
@@ -65,6 +67,8 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   // Push taps open their notification once the session is restored and signed in (a tap made
   // while signed out stays pending until login).
   useNotificationDeepLinks(ready && onboarded && auth.status === "authenticated");
+  // Signed in to book: back to the service whose questions were answered.
+  useReturnToService(ready && onboarded && auth.status === "authenticated");
 
   // Not ready yet: the native splash (navy) is still on screen.
   if (!ready) return <View style={[styles.root, { backgroundColor: SPLASH_NAVY }]} />;
@@ -83,8 +87,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="notifications" options={{ animation: "slide_from_left" }} />
           {/* "إضافة مستند جديد": signed-in customers only (documents belong to an account). */}
           <Stack.Screen name="documents/new" options={{ animation: "slide_from_left" }} />
-          {/* "طلبات المراجعة": list, new request, request details (signed-in customers only). */}
-          <Stack.Screen name="reviews/index" options={{ animation: "slide_from_left" }} />
+          {/* New document review and the details of any request (their list is the "طلباتي" tab). */}
           <Stack.Screen name="reviews/new" options={{ animation: "slide_from_left" }} />
           <Stack.Screen name="reviews/[id]" options={{ animation: "slide_from_left" }} />
           {/* "رسائلي مع دقة": the customer's conversations with the team (reply notifications open one). */}
@@ -128,6 +131,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
 
       {/* Push intro: after login (case A) or guest entry (case B), never over the splash. */}
       <HomePermissionRequest allowed={onboarded && inApp && !showSplash} />
+      {onboarded && inApp && !showSplash && <NotificationToast />}
       <NotificationIntroSheet allowed={onboarded && inApp && !showSplash} />
       {showSplash && (
         <BrandSplash onReady={SplashScreen.hide} onFinish={hideSplash} />

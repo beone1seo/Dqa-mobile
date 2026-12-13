@@ -29,22 +29,9 @@ export const REVIEW_STATUSES: readonly Option<ReviewStatus>[] = [
   { value: 'completed', label: 'تم الانتهاء' },
 ];
 
-/** Short chip labels of the list filter. */
-export const STATUS_FILTERS: readonly { value: ReviewStatus | null; label: string }[] = [
-  { value: null, label: 'الكل' },
-  { value: 'submitted', label: 'تم الاستلام' },
-  { value: 'under_review', label: 'قيد المراجعة' },
-  { value: 'info_required', label: 'مطلوب استكمال' },
-  { value: 'reviewed', label: 'تمت المراجعة' },
-  { value: 'offer_sent', label: 'عرض سعر' },
-  { value: 'accepted', label: 'تمت الموافقة' },
-  { value: 'rejected', label: 'مرفوض' },
-  { value: 'completed', label: 'تم الانتهاء' },
-];
-
 export const statusLabel = (status: string) => REVIEW_STATUSES.find((s) => s.value === status)?.label ?? status;
 
-/** Badge colours by status: action required (orange), done (green), closed (grey), in progress (blue). */
+/** Badge colours by status (requests and contact messages): action required (orange), done (green), closed (grey), in progress (blue). */
 export function statusTone(status: string): { background: string; text: string } {
   switch (status) {
     case 'info_required':
@@ -53,6 +40,7 @@ export function statusTone(status: string): { background: string; text: string }
     case 'accepted':
     case 'completed':
     case 'reviewed':
+    case 'replied':
       return { background: '#E6F4EC', text: '#12704A' };
     case 'rejected':
       return { background: '#F1F4F9', text: '#354766' };

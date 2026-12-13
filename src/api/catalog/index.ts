@@ -35,6 +35,8 @@ export type ServiceNode = {
   keywords: string;
   /** Main services only: shown in Home's "خدماتنا" grid. */
   showOnHome: boolean;
+  /** Guided questions are configured and active for this service (GET /services/:id/questionnaire). */
+  hasQuestionnaire?: boolean;
   children: ServiceNode[];
 };
 
@@ -80,5 +82,36 @@ export type HealthCheckFlow = {
   };
 };
 
+/** A message box of a questionnaire; `tone` decides its look. */
+export type ServiceMessageTone = 'result' | 'info' | 'warning' | 'legal' | 'duration' | 'help';
+export type ServiceMessage = { tone: ServiceMessageTone | (string & {}); title: string; text: string; items: string[] };
+
+export type ServiceOption = {
+  id: string;
+  label: string;
+  description: string;
+  icon: string;
+  /** Shown as soon as the answer is chosen. */
+  blocks: ServiceMessage[];
+  action: { type: 'question'; questionId: string } | { type: 'finish' } | { type: 'service'; serviceId: string; path: string[] };
+};
+
+export type ServiceQuestion = { id: string; text: string; hint: string; stage: string; options: ServiceOption[] };
+export type QuestionnaireAnswer = { questionId: string; optionId: string };
+
+/** Guided questions of a service, managed in the Dashboard ("أسئلة الخدمات"). */
+export type ServiceQuestionnaireData = {
+  available: boolean;
+  service: { id: string; title: string; path: string[] };
+  intro: ServiceMessage[];
+  startQuestionId: string | null;
+  /** Empty: the introduction leads straight to the booking button. */
+  questions: ServiceQuestion[];
+  result: { title: string; text: string };
+  actionLabel: string;
+  popup: { title: string; contactMethods: { value: 'whatsapp' | 'call' | 'office'; label: string }[] };
+};
+
+export const getServiceQuestionnaire = (serviceId: string) => api.get<ServiceQuestionnaireData>(`/services/${encodeURIComponent(serviceId)}/questionnaire`);
 export const getServiceTree = () => api.get<{ services: ServiceNode[] }>('/services');
 export const getHealthCheckFlow = () => api.get<HealthCheckFlow>('/health-check');
