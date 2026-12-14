@@ -62,6 +62,19 @@ function Intro({ settings }: { settings: PricingSettings }) {
   );
 }
 
+/** Right above the price tables, always visible: the prices are minimum fees, not final ones. */
+function MinimumFeesNotice() {
+  return (
+    <View style={styles.minimum}>
+      <Icon name="info" size={20} color="accentStrong" />
+      <View style={styles.minimumCopy}>
+        <AppText style={styles.minimumLabel}>الحد الأدنى للأتعاب</AppText>
+        <AppText style={styles.minimumText}>الأسعار الموضحة تمثل الحد الأدنى للأتعاب، وليست أسعارًا ثابتة أو نهائية.</AppText>
+      </View>
+    </View>
+  );
+}
+
 /** One row of a "list" section: name on the start side, price on the end side. */
 function Row({ item, currency, last }: { item: PricingItem; currency: string; last: boolean }) {
   return (
@@ -147,11 +160,11 @@ function PricingSkeleton() {
 export function PricingScreen() {
   const insets = useSafeAreaInsets();
   const { status, pricing, refreshing, error, retry, refresh } = usePricing();
-  /** Sections opened / closed by the user; the others follow their "expanded" setting. */
+  /** Sections opened / closed by the user; all are closed to start with. */
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const settings = pricing?.settings;
   const sections = pricing?.sections ?? [];
-  const isOpen = (section: PricingSection) => toggled[section.id] ?? section.expanded;
+  const isOpen = (section: PricingSection) => toggled[section.id] ?? false;
 
   return (
     <DirectionView direction="rtl" style={styles.root}>
@@ -189,6 +202,7 @@ export function PricingScreen() {
         ) : settings ? (
           <View style={styles.column}>
             <Intro settings={settings} />
+            {sections.length > 0 && <MinimumFeesNotice />}
             {sections.length === 0 ? (
               <AppText style={styles.empty}>لا توجد أسعار منشورة حاليًا. تواصل مع فريق دقة لمعرفة تكلفة الخدمة المناسبة لك.</AppText>
             ) : (
@@ -260,6 +274,21 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.15)',
   },
   noteText: { flex: 1, fontFamily: fontFamily.arabic[500], fontSize: 12.5, lineHeight: 20, color: 'rgba(255,255,255,0.95)' },
+
+  minimum: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+    borderRadius: radius.lg,
+    borderWidth: 1,
+    borderColor: 'rgba(240, 90, 34, 0.35)',
+    backgroundColor: ORANGE_TINT,
+  },
+  minimumCopy: { flex: 1, gap: 2 },
+  minimumLabel: { alignSelf: 'stretch', fontFamily: fontFamily.arabic[700], fontSize: 16, lineHeight: 25, color: palette.orange700 },
+  minimumText: { alignSelf: 'stretch', fontFamily: fontFamily.arabic[500], fontSize: 13, lineHeight: 21, color: colors.textPrimary },
 
   section: { backgroundColor: colors.background, borderRadius: radius.lg, borderWidth: 1, borderColor: BORDER, overflow: 'hidden' },
   sectionHead: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.md, paddingVertical: 14, minHeight: 56 },
