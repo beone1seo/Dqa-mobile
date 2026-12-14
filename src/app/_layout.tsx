@@ -121,6 +121,8 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="about" options={{ animation: "slide_from_left" }} />
           {/* "أسعارنا" (Home menu): prices managed in the Dashboard's "إدارة الأسعار". */}
           <Stack.Screen name="pricing" options={{ animation: "slide_from_left" }} />
+          <Stack.Screen name="calculator/index" options={{ animation: "slide_from_left" }} />
+          <Stack.Screen name="calculator/[page]" options={{ animation: "slide_from_left" }} />
           {/* "تواصل معانا": contact details (Dashboard) and the contact form; guests included. */}
           <Stack.Screen name="contact" options={{ animation: "slide_from_left" }} />
           {/* Any managed content page by its stable key (pages added in the Dashboard, notification links). */}

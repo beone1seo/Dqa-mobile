@@ -55,6 +55,7 @@ export const HomeMenuSheet = memo(function HomeMenuSheet({ visible, isGuest, onC
         <MenuRow icon="headset_mic" label="تواصل معنا" onPress={run(() => servicesNav.contactOffice())} />
         {!isGuest && <MenuRow icon="chat" label="رسائلي مع دقة" onPress={run(() => router.push('/messages'))} />}
         <MenuRow icon="account_balance_wallet" label="أسعارنا" onPress={run(() => router.push('/pricing'))} />
+        <MenuRow icon="calculate" label="الآلة الحاسبة" onPress={run(() => router.push('/calculator'))} />
         {menuPages.map((page) => (
           <MenuRow key={page.key} icon={page.layout === 'legal' ? 'description' : 'info'} label={page.title} onPress={run(() => router.push(pageRoute(page.key)))} />
         ))}
