@@ -19,6 +19,7 @@ import { PushNotificationsProvider } from "@/context/push-notifications-context"
 import { NotificationToast } from "@/features/notifications/components/notification-toast";
 import { useNotificationDeepLinks } from "@/features/notifications/use-notification-deep-links";
 import { useReturnToService } from "@/features/questionnaire/use-return-to-service";
+import { useReturnToCalculator } from "@/features/calculators/return-after-login";
 import { BrandSplash } from "@/features/splash/brand-splash";
 import { IS_EXPO_GO } from "@/utils/runtime";
 
@@ -69,6 +70,8 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   useNotificationDeepLinks(ready && onboarded && auth.status === "authenticated");
   // Signed in from a service's questions: back to that service.
   useReturnToService(ready && onboarded && auth.status === "authenticated");
+  // Signed in from the calculator: back to the calculator screen that was asked for.
+  useReturnToCalculator(ready && onboarded && auth.status === "authenticated");
 
   // Not ready yet: the native splash (navy) is still on screen.
   if (!ready) return <View style={[styles.root, { backgroundColor: SPLASH_NAVY }]} />;
@@ -81,6 +84,12 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="(tabs)" />
           {/* Services catalogue: all services, sub-services, health check entry (guest or signed in). */}
           <Stack.Screen name="services" options={{ animation: "slide_from_left" }} />
+          {/*
+            "الآلة الحاسبة": signed-in users only. Reachable in the app (guest or signed in) so that a
+            guest who opens it is sent to Login by CalculatorAuthGate and brought back after signing in.
+          */}
+          <Stack.Screen name="calculator/index" options={{ animation: "slide_from_left" }} />
+          <Stack.Screen name="calculator/[page]" options={{ animation: "slide_from_left" }} />
         </Stack.Protected>
         {/* Notification inbox / push deep-link target: signed-in users only. */}
         <Stack.Protected guard={onboarded && auth.status === "authenticated"}>
@@ -121,8 +130,6 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="about" options={{ animation: "slide_from_left" }} />
           {/* "أسعارنا" (Home menu): prices managed in the Dashboard's "إدارة الأسعار". */}
           <Stack.Screen name="pricing" options={{ animation: "slide_from_left" }} />
-          <Stack.Screen name="calculator/index" options={{ animation: "slide_from_left" }} />
-          <Stack.Screen name="calculator/[page]" options={{ animation: "slide_from_left" }} />
           {/* "تواصل معانا": contact details (Dashboard) and the contact form; guests included. */}
           <Stack.Screen name="contact" options={{ animation: "slide_from_left" }} />
           {/* Any managed content page by its stable key (pages added in the Dashboard, notification links). */}
