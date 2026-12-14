@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
+import { IndicativePrice } from '@/components/ui/indicative-price';
 import { Skeleton, SkeletonText } from '@/components/ui/skeleton';
 import { colors, radius, spacing } from '@/design-system';
 
@@ -44,6 +45,8 @@ export const SubServiceCard = memo(function SubServiceCard({ item, onPress, vari
             {item.description}
           </AppText>
         )}
+        {/* "السعر الاسترشادي": only when the backend resolved a real price for this sub-service. */}
+        <IndicativePrice price={item.indicativePrice} />
       </View>
       <Icon name="arrow_back" size={16} color="textPrimary" direction="ltr" />
     </Pressable>

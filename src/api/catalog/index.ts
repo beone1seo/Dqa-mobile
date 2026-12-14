@@ -37,8 +37,16 @@ export type ServiceNode = {
   showOnHome: boolean;
   /** Guided questions are configured and active for this service (GET /services/:id/questionnaire). */
   hasQuestionnaire?: boolean;
+  /**
+   * Sub-services: "السعر الاسترشادي", read live from "أسعارنا" by the backend. Absent = no price
+   * is shown (never a zero or a placeholder).
+   */
+  indicativePrice?: IndicativePrice;
   children: ServiceNode[];
 };
+
+/** A real price of "أسعارنا" (amount above zero), as the backend resolved it. */
+export type IndicativePrice = { amount: number; currency: string; period: string; label: string; note: string };
 
 export type HealthCheckOptionAction =
   | { type: 'service'; path: string[] }
@@ -110,7 +118,13 @@ export type ServiceQuestionnaireData = {
   result: { title: string; text: string };
   actionLabel: string;
   popup: { title: string; contactMethods: { value: 'whatsapp' | 'call' | 'office'; label: string }[] };
+  /** Some answers can lead to an "السعر الاسترشادي" on the final step (ask getQuestionnairePrice). */
+  hasIndicativePrice?: boolean;
 };
+
+/** "السعر الاسترشادي" of the final step for the answers given, decided by the backend (null: none). */
+export const getQuestionnairePrice = (serviceId: string, answers: QuestionnaireAnswer[]) =>
+  api.post<{ price: IndicativePrice | null }>(`/services/${encodeURIComponent(serviceId)}/questionnaire/price`, { answers });
 
 export const getServiceQuestionnaire = (serviceId: string) => api.get<ServiceQuestionnaireData>(`/services/${encodeURIComponent(serviceId)}/questionnaire`);
 export const getServiceTree = () => api.get<{ services: ServiceNode[] }>('/services');

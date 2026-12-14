@@ -2,10 +2,11 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { getServiceQuestionnaire, type QuestionnaireAnswer, type ServiceOption, type ServiceQuestion, type ServiceQuestionnaireData } from '@/api/catalog';
+import { getQuestionnairePrice, getServiceQuestionnaire, type IndicativePrice as Price, type QuestionnaireAnswer, type ServiceOption, type ServiceQuestion, type ServiceQuestionnaireData } from '@/api/catalog';
 import type { ReviewRequestSummary } from '@/api/reviews';
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
+import { IndicativePrice } from '@/components/ui/indicative-price';
 import { Skeleton, SkeletonGroup, SkeletonText } from '@/components/ui/skeleton';
 import { useAuth } from '@/context/auth-context';
 import { colors, fontFamily, palette, radius, spacing } from '@/design-system';
@@ -207,6 +208,25 @@ function Question({ question, number, progress, chosen, onChoose, onBack, onNext
   );
 }
 
+/**
+ * "السعر الاسترشادي" for these answers, decided by the backend from the Dashboard's rules (same
+ * endpoint as the website). No price, an error or a hidden price list item: nothing is shown.
+ */
+function ResultPrice({ serviceId, answers }: { serviceId: string; answers: readonly QuestionnaireAnswer[] }) {
+  const key = JSON.stringify(answers);
+  const [state, setState] = useState<{ key: string | null; price: Price | null }>({ key: null, price: null });
+  useEffect(() => {
+    let active = true;
+    getQuestionnairePrice(serviceId, JSON.parse(key) as QuestionnaireAnswer[])
+      .then(({ price }) => active && setState({ key, price }))
+      .catch(() => active && setState({ key, price: null }));
+    return () => {
+      active = false;
+    };
+  }, [serviceId, key]);
+  return state.key === key ? <IndicativePrice price={state.price} variant="panel" showLabel /> : null;
+}
+
 type ResultProps = { flow: ServiceQuestionnaireData; answers: readonly QuestionnaireAnswer[]; onBack: (() => void) | null; onBook: () => void };
 
 function Result({ flow, answers, onBack, onBook }: ResultProps) {
@@ -225,6 +245,7 @@ function Result({ flow, answers, onBack, onBook }: ResultProps) {
         <AppText style={styles.serviceName}>{flow.service.title}</AppText>
         <AppText style={styles.serviceText}>{flow.result.text}</AppText>
       </View>
+      {!!flow.hasIndicativePrice && answers.length > 0 && <ResultPrice serviceId={flow.service.id} answers={answers} />}
       {answers.length > 0 && (
         <View style={styles.answers}>
           <Pressable onPress={() => setOpen((value) => !value)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={({ pressed }) => [styles.answersHead, pressed && styles.pressed]}>
