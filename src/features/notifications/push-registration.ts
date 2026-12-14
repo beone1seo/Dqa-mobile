@@ -123,6 +123,12 @@ export async function getPushToken(): Promise<string | null> {
  */
 export function onPushTokenChange(listener: () => void): () => void {
   if (pushUnavailableReason()) return () => undefined;
-  const subscription = addPushTokenListener(() => listener());
-  return () => subscription.remove();
+  try {
+    const subscription = addPushTokenListener(() => listener());
+    return () => subscription.remove();
+  } catch (error) {
+    // Safety net: a client without remote push must never crash the provider's effect.
+    if (__DEV__) console.warn('[push] token listener unavailable:', (error as Error)?.message);
+    return () => undefined;
+  }
 }
