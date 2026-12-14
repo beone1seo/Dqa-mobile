@@ -2,14 +2,12 @@ import type { QuestionnaireAnswer } from '@/api/catalog';
 
 /**
  * Unfinished answers, kept in memory while the app runs: leaving a service and coming back, or
- * signing in to book, continues where the customer stopped. Only question / answer ids.
+ * signing in, continues where the customer stopped. Only question / answer ids.
  */
 export type QuestionnaireDraft = {
   answers: QuestionnaireAnswer[];
   index: number;
   done: boolean;
-  /** The booking popup was asked for before signing in: it opens by itself on return. */
-  book?: boolean;
 };
 
 const drafts = new Map<string, QuestionnaireDraft>();

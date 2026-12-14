@@ -4,7 +4,7 @@ import { servicesNav } from '@/features/services/navigation';
 
 import { takeReturnPath } from './draft';
 
-/** After signing in to book: reopens the service whose questions were answered (see draft.ts). */
+/** After signing in: reopens the service whose questions a guest tried to open (see draft.ts). */
 export function useReturnToService(enabled: boolean): void {
   useEffect(() => {
     if (!enabled) return undefined;

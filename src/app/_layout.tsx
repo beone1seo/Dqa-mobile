@@ -67,7 +67,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   // Push taps open their notification once the session is restored and signed in (a tap made
   // while signed out stays pending until login).
   useNotificationDeepLinks(ready && onboarded && auth.status === "authenticated");
-  // Signed in to book: back to the service whose questions were answered.
+  // Signed in from a service's questions: back to that service.
   useReturnToService(ready && onboarded && auth.status === "authenticated");
 
   // Not ready yet: the native splash (navy) is still on screen.

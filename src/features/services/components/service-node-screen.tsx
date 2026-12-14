@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useAuth } from '@/context/auth-context';
 import { colors, radius } from '@/design-system';
 import { ServiceQuestionnaire } from '@/features/questionnaire/components/service-questionnaire';
+import { returnAfterLogin } from '@/features/questionnaire/draft';
 
 import { useServiceTree } from '../catalog-store';
 import { servicesNav } from '../navigation';
@@ -77,7 +78,8 @@ function OldServiceAddress({ slugPath, stableId, tree }: { slugPath: readonly st
  * below it (empty = the main service).
  *  - With sub-services: the sub-services screen (reference 17).
  *  - Without: the service itself, its guided questions (Dashboard "أسئلة الخدمات") when it has
- *    some, and the ways to contact the office about it.
+ *    some (signed-in users only; guests are sent to Login and brought back here), and the ways to
+ *    contact the office about it.
  * Content, icons / images and the header image all come from the backend (no SEO data in the app).
  */
 export function ServiceNodeScreen({ serviceId, path, stableId }: { serviceId: string; path: readonly string[]; stableId?: string }) {
@@ -128,7 +130,28 @@ function ServiceLeaf({ service, node, path }: { service: Service; node: SubServi
     moved.current = true;
   }, []);
 
-  const questionnaire = questions ? <ServiceQuestionnaire serviceId={questions} path={path} onStep={onStep} /> : null;
+  // Questions are for signed-in users only (the backend answers guests with 401): a guest goes to
+  // Login, and this service reopens by itself after signing in (draft.ts / useReturnToService).
+  const signedIn = auth.status === 'authenticated';
+  const mustSignIn = Boolean(questions) && !signedIn;
+  const { logout } = auth;
+  const pathKey = path.join('/');
+  useEffect(() => {
+    if (mustSignIn) {
+      returnAfterLogin(pathKey.split('/'));
+      void logout();
+    }
+  }, [mustSignIn, pathKey, logout]);
+
+  if (mustSignIn) {
+    return (
+      <ServicesScreen title={path.length > 1 ? service.title : 'الخدمات'}>
+        <CatalogLoading layout="detail" />
+      </ServicesScreen>
+    );
+  }
+
+  const questionnaire = questions ? <ServiceQuestionnaire serviceId={questions} onStep={onStep} /> : null;
 
   return (
     <ServicesScreen title={path.length > 1 ? service.title : 'الخدمات'} scrollRef={scroll}>
@@ -143,7 +166,7 @@ function ServiceLeaf({ service, node, path }: { service: Service; node: SubServi
         />
       )}
       {questionnaire}
-      {first && <ServiceActions node={node} signedIn={auth.status === 'authenticated'} onSignIn={() => void auth.logout()} />}
+      {first && <ServiceActions node={node} signedIn={signedIn} onSignIn={() => void logout()} />}
     </ServicesScreen>
   );
 }

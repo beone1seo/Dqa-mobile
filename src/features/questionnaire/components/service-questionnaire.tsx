@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { getServiceQuestionnaire, type QuestionnaireAnswer, type ServiceOption, type ServiceQuestion, type ServiceQuestionnaireData } from '@/api/catalog';
 import type { ReviewRequestSummary } from '@/api/reviews';
@@ -14,7 +14,7 @@ import { CatalogError } from '@/features/services/components/services-screen';
 import { servicesNav } from '@/features/services/navigation';
 import { toIconName } from '@/features/services/service-catalog';
 
-import { clearDraft, readDraft, returnAfterLogin, saveDraft, type QuestionnaireDraft } from '../draft';
+import { clearDraft, readDraft, saveDraft, type QuestionnaireDraft } from '../draft';
 import { answered, longestPath, messagesOf, nextQuestionId, questionOf, validPath } from '../flow';
 import { QST } from '../styles';
 import { BookingDialog } from './booking-dialog';
@@ -33,8 +33,6 @@ function startOf(flow: ServiceQuestionnaireData, draft: QuestionnaireDraft | nul
 
 type Props = {
   serviceId: string;
-  /** Slug path of the service, reopened after signing in to book. */
-  path: readonly string[];
   /** Called on every step; `first` while nothing was passed yet (the service's header is shown). */
   onStep: (first: boolean) => void;
 };
@@ -82,14 +80,13 @@ export function ServiceQuestionnaire({ serviceId, ...props }: Props) {
   return <WalkThrough flow={state.flow} onChanged={reload} {...props} />;
 }
 
-function WalkThrough({ flow, path, onStep, onChanged }: Omit<Props, 'serviceId'> & { flow: ServiceQuestionnaireData; onChanged: () => void }) {
+function WalkThrough({ flow, onStep, onChanged }: Omit<Props, 'serviceId'> & { flow: ServiceQuestionnaireData; onChanged: () => void }) {
   const auth = useAuth();
   const signedIn = auth.status === 'authenticated';
   const serviceId = flow.service.id;
   const [initial] = useState(() => readDraft(serviceId));
   const [walk, setWalk] = useState<Walk>(() => startOf(flow, initial));
-  // Back from signing in, asked for by the booking button: the popup opens by itself.
-  const [booking, setBooking] = useState(() => !!initial?.book && signedIn && startOf(flow, initial).done);
+  const [booking, setBooking] = useState(false);
   const [created, setCreated] = useState<ReviewRequestSummary | null>(null);
   const { answers, index, done } = walk;
 
@@ -103,23 +100,8 @@ function WalkThrough({ flow, path, onStep, onChanged }: Omit<Props, 'serviceId'>
     onStep(first);
   }, [onStep, first, index, done]);
 
-  const book = () => {
-    if (signedIn) {
-      setBooking(true);
-      return;
-    }
-    Alert.alert('سجّل الدخول لإكمال الحجز', 'إجاباتك محفوظة، وبعد تسجيل الدخول هترجع لنفس الخطوة علشان تتابع طلبك وردود فريق دقة.', [
-      { text: 'إلغاء', style: 'cancel' },
-      {
-        text: 'تسجيل الدخول',
-        onPress: () => {
-          saveDraft(serviceId, { answers, index, done, book: true });
-          returnAfterLogin(path);
-          void auth.logout();
-        },
-      },
-    ]);
-  };
+  // The questions are shown to signed-in users only (service-node-screen), so booking opens the popup directly.
+  const book = () => setBooking(true);
 
   let step: ReactNode;
   if (created) {
