@@ -22,6 +22,16 @@ const IOS_UTI: Record<string, string> = { pdf: 'com.adobe.pdf', jpg: 'public.jpe
 
 const cacheRoot = () => new Directory(Paths.cache, 'documents');
 
+/** Removes the copy kept in the private cache, if any (the account was deleted). Never throws. */
+export function clearDocumentCache(): void {
+  try {
+    const root = cacheRoot();
+    if (root.exists) root.delete();
+  } catch {
+    /* nothing cached, or no file system (web) */
+  }
+}
+
 /** Downloads the file to the private cache. */
 async function downloadToCache(doc: CustomerDocument, disposition: 'inline' | 'attachment'): Promise<File> {
   // Through the API client first: confirms the document still exists for this account and renews

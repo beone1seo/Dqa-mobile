@@ -6,6 +6,9 @@ import { authApi, type OtpTimers, type RegisterBody, type SessionPayload, type U
 import { readGuestMode, writeGuestMode } from '@/features/auth/guest-storage';
 import { tokenStorage } from '@/features/auth/token-storage';
 import { normalizeEmail } from '@/features/auth/validation';
+import { clearDocumentCache } from '@/features/documents/document-files';
+import { clearAllDrafts } from '@/features/questionnaire/draft';
+import { clearReviewFileCache } from '@/features/reviews/review-files';
 
 /**
  * Session states:
@@ -43,6 +46,8 @@ type AuthContextValue = {
   cancelVerification: () => void;
   continueAsGuest: () => void;
   logout: () => Promise<void>;
+  /** Deletes the signed-in account on the server, then clears this device's session and cached data. Throws when refused. */
+  deleteAccount: () => Promise<void>;
 
   startRecovery: (email: string) => Promise<void>;
   resendRecovery: () => Promise<OtpTimers>;
@@ -196,6 +201,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
    *  - Signed-in users: the local session is cleared first so the UI never waits on the network,
    *    then the server session is revoked with the captured refresh token.
    */
+  /**
+   * Account deletion: the server revokes every session and removes the push tokens, so nothing is
+   * sent to /auth/logout afterwards. Locally: tokens, guest flag, flows in progress, unfinished
+   * questionnaires and downloaded files are cleared, and the auth screens (Login) are shown.
+   */
+  const deleteAccount = useCallback(async () => {
+    await authApi.deleteAccount();
+    await writeGuestMode(false);
+    setWelcomePending(false);
+    setVerification(null);
+    setRecovery(null);
+    clearAllDrafts();
+    clearDocumentCache();
+    clearReviewFileCache();
+    await clearSession('signedOut');
+  }, [clearSession]);
+
   const logout = useCallback(async () => {
     const wasAuthenticated = statusRef.current === 'authenticated';
     const refreshToken = wasAuthenticated && tokenStorage.usesBearerTokens ? await tokenStorage.getRefreshToken() : undefined;
@@ -275,6 +297,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       cancelVerification,
       continueAsGuest,
       logout,
+      deleteAccount,
       startRecovery,
       resendRecovery,
       verifyRecoveryOtp,
@@ -284,7 +307,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       welcomePending,
       consumeWelcome,
     }),
-    [welcomePending, consumeWelcome, status, user, verification, recovery, login, register, verifyEmail, resendVerification, cancelVerification, continueAsGuest, logout, startRecovery, resendRecovery, verifyRecoveryOtp, resetPassword, endRecovery, updateUser],
+    [welcomePending, consumeWelcome, status, user, verification, recovery, login, register, verifyEmail, resendVerification, cancelVerification, continueAsGuest, logout, deleteAccount, startRecovery, resendRecovery, verifyRecoveryOtp, resetPassword, endRecovery, updateUser],
   );
 
   return <AuthContext value={value}>{children}</AuthContext>;

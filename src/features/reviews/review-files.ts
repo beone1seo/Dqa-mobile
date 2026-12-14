@@ -18,6 +18,16 @@ const IOS_UTI: Record<string, string> = { pdf: 'com.adobe.pdf', jpg: 'public.jpe
 
 const cacheRoot = () => new Directory(Paths.cache, 'review-files');
 
+/** Removes the copy kept in the private cache, if any (the account was deleted). Never throws. */
+export function clearReviewFileCache(): void {
+  try {
+    const root = cacheRoot();
+    if (root.exists) root.delete();
+  } catch {
+    /* nothing cached, or no file system (web) */
+  }
+}
+
 async function downloadToCache(requestId: string, file: ReviewFile, disposition: 'inline' | 'attachment'): Promise<File> {
   // Through the API client first: confirms the request is still the customer's and renews an
   // expired access token (the raw download below cannot refresh the session itself).

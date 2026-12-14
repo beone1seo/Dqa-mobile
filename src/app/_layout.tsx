@@ -93,10 +93,11 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           {/* "رسائلي مع دقة": the customer's conversations with the team (reply notifications open one). */}
           <Stack.Screen name="messages/index" options={{ animation: "slide_from_left" }} />
           <Stack.Screen name="messages/[id]" options={{ animation: "slide_from_left" }} />
-          {/* "حسابي": edit (modal over the tab), missing data, password change and its recovery. */}
+          {/* "حسابي": edit (modal over the tab), missing data, password change and its recovery, account deletion. */}
           <Stack.Screen name="profile/edit" options={{ presentation: "transparentModal", animation: "fade" }} />
           <Stack.Screen name="profile/complete" options={{ animation: "slide_from_left" }} />
           <Stack.Screen name="profile/change-password" options={{ animation: "slide_from_left" }} />
+          <Stack.Screen name="profile/delete-account" options={{ animation: "slide_from_left" }} />
           <Stack.Screen name="profile/forgot-password" options={{ animation: "slide_from_left" }} />
           <Stack.Screen name="profile/verify-reset-otp" options={{ animation: "slide_from_left" }} />
           <Stack.Screen name="profile/reset-password" options={{ animation: "slide_from_left" }} />

@@ -11,6 +11,8 @@ export interface User {
   phone: string;
   annualTransactionVolume: AnnualTransactionVolume | null;
   isEmailVerified: boolean;
+  /** `admin` accounts are managed on the server (they cannot be deleted from the app). */
+  role?: 'user' | 'admin';
   createdAt: string;
 }
 

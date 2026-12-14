@@ -18,8 +18,9 @@ type HomeMenuSheetProps = {
   onClose: () => void;
   /** Guest: leave guest mode to reach Login / Register. Signed in: sign out. */
   onSessionAction: () => void;
-  /** Entries whose screens are not built yet. */
-  onComingSoon: () => void;
+  /** Signed-in customers: "حذف الحساب" is shown and opens its confirmation screen. */
+  canDeleteAccount: boolean;
+  onDeleteAccount: () => void;
 };
 
 /**
@@ -27,7 +28,7 @@ type HomeMenuSheetProps = {
  * side of the menu button). Header with close, DQA lockup and welcome; the menu entries; the
  * session action pinned at the bottom (logout, or login for guests).
  */
-export const HomeMenuSheet = memo(function HomeMenuSheet({ visible, isGuest, onClose, onSessionAction, onComingSoon }: HomeMenuSheetProps) {
+export const HomeMenuSheet = memo(function HomeMenuSheet({ visible, isGuest, onClose, onSessionAction, canDeleteAccount, onDeleteAccount }: HomeMenuSheetProps) {
   const run = (action: () => void) => () => {
     onClose();
     action();
@@ -60,7 +61,7 @@ export const HomeMenuSheet = memo(function HomeMenuSheet({ visible, isGuest, onC
         <MenuRow icon="verified_user" label={legalLabels.privacy} onPress={run(() => openLegalDocument('privacy', 'page'))} />
         <MenuRow icon="description" label={legalLabels.terms} onPress={run(() => openLegalDocument('terms', 'page'))} />
         {/* Trash icon: "person_remove" draws a minus sign that reads as a stray dash next to the label. */}
-        {!isGuest && <MenuRow icon="delete" label="حذف الحساب" tone="danger" onPress={run(onComingSoon)} />}
+        {canDeleteAccount && <MenuRow icon="delete" label="حذف الحساب" tone="danger" onPress={run(onDeleteAccount)} />}
       </ScrollView>
 
       <View style={styles.footer}>

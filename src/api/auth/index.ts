@@ -3,6 +3,7 @@
  * operation, plus their request / response types.
  */
 import { changePassword } from './change-password';
+import { deleteAccount } from './delete-account';
 import { getVerificationStatus, resendVerification, verifyEmail } from './email-verification';
 import { login } from './login';
 import { logout } from './logout';
@@ -26,4 +27,5 @@ export const authApi = {
   verifyResetOtp,
   resetPassword,
   changePassword,
+  deleteAccount,
 };

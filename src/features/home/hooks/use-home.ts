@@ -1,5 +1,6 @@
 import { useCallback, useDeferredValue, useMemo, useState } from 'react';
-import { Alert, Linking } from 'react-native';
+import { router } from 'expo-router';
+import { Linking } from 'react-native';
 
 import { useAuth } from '@/context/auth-context';
 import { useInbox } from '@/context/inbox-context';
@@ -8,7 +9,7 @@ import { normalizeArabic as normalize } from '@/features/services/search';
 import { serviceImageUri, usesServiceImage } from '@/features/services/components/service-visual';
 import { toIconName } from '@/features/services/service-catalog';
 
-import { COMING_SOON, type HomeService } from '../home-content';
+import type { HomeService } from '../home-content';
 
 /** Service cards shown in Home's "خدماتنا" grid (two rows of two). */
 const HOME_SERVICES_LIMIT = 4;
@@ -66,8 +67,9 @@ export function useHome() {
 
   const greeting = isGuest ? 'مرحباً بك في دقة' : `مرحباً، ${user?.firstName ?? ''}`.trim();
 
-  /** Actions whose destination screens are not built yet. */
-  const showComingSoon = useCallback(() => Alert.alert(COMING_SOON.title, COMING_SOON.message), []);
+  /** "حذف الحساب" (customers only: admin accounts are managed on the server). */
+  const canDeleteAccount = !isGuest && user?.role !== 'admin';
+  const openDeleteAccount = useCallback(() => router.push('/profile/delete-account'), []);
 
   const openUrl = useCallback((url: string) => {
     void Linking.openURL(url).catch(() => undefined);
@@ -106,7 +108,8 @@ export function useHome() {
     leaveSession,
     logoutOpen,
     closeLogout,
-    showComingSoon,
+    canDeleteAccount,
+    openDeleteAccount,
     openUrl,
   };
 }

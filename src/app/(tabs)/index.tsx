@@ -75,7 +75,8 @@ export default function HomeScreen() {
         isGuest={home.isGuest}
         onClose={home.closeMenu}
         onSessionAction={home.leaveSession}
-        onComingSoon={home.showComingSoon}
+        canDeleteAccount={home.canDeleteAccount}
+        onDeleteAccount={home.openDeleteAccount}
       />
       <NotificationPanel visible={home.notificationsOpen} onClose={home.closeNotifications} onRequestLogin={home.leaveSession} />
       <LogoutDialog visible={home.logoutOpen} onClose={home.closeLogout} />

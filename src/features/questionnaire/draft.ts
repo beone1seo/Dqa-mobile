@@ -22,6 +22,12 @@ export function returnAfterLogin(path: readonly string[]): void {
   returnPath = path;
 }
 
+/** Forgets every unfinished questionnaire and the pending return (the account was deleted). */
+export function clearAllDrafts(): void {
+  drafts.clear();
+  returnPath = null;
+}
+
 /** The service to reopen, once. */
 export function takeReturnPath(): readonly string[] | null {
   const path = returnPath;

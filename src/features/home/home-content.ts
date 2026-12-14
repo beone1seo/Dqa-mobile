@@ -32,9 +32,3 @@ export const HEALTH_CHECK = {
   text: 'اطمّن على موقف شركتك القانوني والضريبي في 30 ثانية.',
   action: 'ابدأ الفحص الآن',
 } as const;
-
-/** Shown for actions whose screens are not part of the app yet. */
-export const COMING_SOON = {
-  title: 'قريباً',
-  message: 'هذه الخدمة قيد التجهيز وستتوفر قريباً في تطبيق دقة.',
-} as const;
