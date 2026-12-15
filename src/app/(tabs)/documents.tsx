@@ -12,6 +12,7 @@ import { SearchInput } from '@/components/ui/search-input';
 import { Toast } from '@/components/ui/toast';
 import { useAuth } from '@/context/auth-context';
 import { colors, pageGutter, spacing } from '@/design-system';
+import { GuestSignInPrompt } from '@/features/auth/components/guest-sign-in-prompt';
 import { DocumentActionsMenu, type DocumentAction } from '@/features/documents/components/document-actions-menu';
 import { DocumentCard, type MenuAnchor } from '@/features/documents/components/document-card';
 import {
@@ -126,12 +127,7 @@ export default function DocumentsScreen() {
   if (!signedIn) {
     body = (
       <View style={styles.padded}>
-        <DocumentsMessage
-          icon="folder_open"
-          title="سجّل الدخول لعرض مستنداتك"
-          text="احتفظ بمستنداتك وملفاتك في مكان واحد بعد تسجيل الدخول إلى حسابك."
-          action={<TextAction label="تسجيل الدخول" onPress={() => void auth.logout()} />}
-        />
+        <GuestSignInPrompt />
       </View>
     );
   } else if (docs.status === 'idle' || docs.status === 'loading') {

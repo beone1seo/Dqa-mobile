@@ -10,6 +10,7 @@ import { colors, fontFamily, palette, radius, spacing, type ColorToken, type Ico
 import { openLegalDocument, useLegalLabels } from '@/features/legal/components/legal-links';
 import { pageRoute } from '@/features/pages/page-routes';
 import { useMenuPages } from '@/features/pages/use-public-pages';
+import { openMyRequests } from '@/features/requests/navigation';
 import { servicesNav } from '@/features/services/navigation';
 
 type HomeMenuSheetProps = {
@@ -53,7 +54,8 @@ export const HomeMenuSheet = memo(function HomeMenuSheet({ visible, isGuest, onC
       <ScrollView style={styles.items} contentContainerStyle={styles.itemsContent}>
         <MenuRow icon="info" label="من نحن" onPress={run(() => router.push('/about'))} />
         <MenuRow icon="headset_mic" label="تواصل معنا" onPress={run(() => servicesNav.contactOffice())} />
-        {!isGuest && <MenuRow icon="chat" label="رسائلي مع دقة" onPress={run(() => router.push('/messages'))} />}
+        {/* Requests and conversations live together in "طلباتي" (two sections). */}
+        {!isGuest && <MenuRow icon="assignment" label="طلباتي ورسائلي" onPress={run(() => openMyRequests('requests'))} />}
         <MenuRow icon="account_balance_wallet" label="أسعارنا" onPress={run(() => router.push('/pricing'))} />
         <MenuRow icon="calculate" label="الآلة الحاسبة" onPress={run(() => router.push('/calculator'))} />
         {menuPages.map((page) => (

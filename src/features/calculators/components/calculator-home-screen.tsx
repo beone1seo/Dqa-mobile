@@ -17,6 +17,9 @@ import { servicesNav } from '@/features/services/navigation';
 import { useCalculatorsIndex } from '../use-calculators';
 import { BORDER, NAVY_TINT, ORANGE_TINT, PAGE_BACKGROUND, ScreenHeader } from './calculator-parts';
 
+/** Tool names listed on a page's card; the rest are counted. */
+const TOOLS_SHOWN = 3;
+
 function PageCard({ page }: { page: CalculatorPageSummary }) {
   return (
     <Pressable
@@ -30,7 +33,20 @@ function PageCard({ page }: { page: CalculatorPageSummary }) {
       <View style={styles.cardCopy}>
         <AppText style={styles.cardTitle}>{page.title}</AppText>
         {!!page.description && <AppText style={styles.cardText}>{page.description}</AppText>}
-        <AppText style={styles.cardTools}>{page.tools.map((tool) => tool.title).join(' • ')}</AppText>
+        {/* One tool per line (a single " • "-joined paragraph of long names was hard to read). */}
+        {page.tools.length > 0 && (
+          <View style={styles.toolList}>
+            {page.tools.slice(0, TOOLS_SHOWN).map((tool) => (
+              <View key={tool.key} style={styles.toolRow}>
+                <View style={styles.toolDot} />
+                <AppText numberOfLines={1} style={styles.cardTools}>
+                  {tool.title}
+                </AppText>
+              </View>
+            ))}
+            {page.tools.length > TOOLS_SHOWN && <AppText style={styles.cardMore}>{`و${page.tools.length - TOOLS_SHOWN} أخرى`}</AppText>}
+          </View>
+        )}
       </View>
       <Icon name="arrow_back" size={20} color="textSecondary" direction="ltr" />
     </Pressable>
@@ -120,6 +136,10 @@ const styles = StyleSheet.create({
   cardCopy: { flex: 1, gap: 3 },
   cardTitle: { alignSelf: 'stretch', fontFamily: fontFamily.arabic[700], fontSize: 15.5, lineHeight: 24, color: colors.textPrimary },
   cardText: { alignSelf: 'stretch', fontFamily: fontFamily.arabic[500], fontSize: 12.5, lineHeight: 20, color: colors.textSecondary },
-  cardTools: { alignSelf: 'stretch', fontFamily: fontFamily.arabic[500], fontSize: 11.5, lineHeight: 18, color: palette.orange700 },
+  toolList: { alignSelf: 'stretch', gap: 2, marginTop: 2 },
+  toolRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  toolDot: { width: 5, height: 5, borderRadius: 3, backgroundColor: palette.orange700 },
+  cardTools: { flex: 1, fontFamily: fontFamily.arabic[500], fontSize: 12, lineHeight: 19, color: palette.orange700 },
+  cardMore: { alignSelf: 'stretch', fontFamily: fontFamily.arabic[500], fontSize: 11.5, lineHeight: 18, color: colors.textSecondary },
   empty: { alignSelf: 'stretch', textAlign: 'center', fontFamily: fontFamily.arabic[500], fontSize: 13.5, lineHeight: 22, color: colors.textSecondary, paddingVertical: spacing.lg },
 });

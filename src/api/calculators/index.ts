@@ -83,8 +83,42 @@ export type AdvisorResult = {
 
 export type CalculateBody = { amount?: string; option?: string; answers?: Record<string, string> };
 
+/**
+ * Tools the app does not show. "situation" is the workbook's quick health check ("الفحص الصحي السريع
+ * لشركتك"), removed from the financial advisor (it stays editable in the Dashboard).
+ */
+const HIDDEN_KINDS: ReadonlySet<CalculatorKind> = new Set(['situation']);
+
+/**
+ * Wording copied from the Excel workbook that means nothing in the app ("the yellow lists", "type:"
+ * before choices that are dropdowns here). Applied to every text of the calculator pages.
+ */
+export function readableCalculatorText(text: string): string {
+  return text
+    .replace(/\s*\((?:اختر\s+)?(?:إجاباتك\s+)?من\s+القوائم\s+الصفراء\)/g, '')
+    .replace(/\s*(?:باللون|بالون)\s+الأصفر/g, '')
+    .replace(/\(\s*اكتب\s*:\s*/g, '(')
+    .replace(/[ \t]{2,}/g, ' ')
+    .trim();
+}
+
+/** Every string of a calculators response, made readable (see readableCalculatorText). */
+function readable<T>(value: T): T {
+  if (typeof value === 'string') return readableCalculatorText(value) as T;
+  if (Array.isArray(value)) return value.map(readable) as T;
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, readable(item)])) as T;
+  return value;
+}
+
 export const calculatorsApi = {
-  index: () => api.get<CalculatorIndex>('/calculators'),
-  page: (key: CalculatorPageKey) => api.get<CalculatorPage>(`/calculators/pages/${encodeURIComponent(key)}`),
-  calculate: <R>(key: string, body: CalculateBody) => api.post<{ kind: CalculatorKind; result: R }>(`/calculators/tools/${encodeURIComponent(key)}/calculate`, body),
+  index: () =>
+    api
+      .get<CalculatorIndex>('/calculators')
+      .then((data) => readable({ ...data, pages: data.pages.map((page) => ({ ...page, tools: page.tools.filter((tool) => !HIDDEN_KINDS.has(tool.kind)) })) })),
+  page: (key: CalculatorPageKey) =>
+    api
+      .get<CalculatorPage>(`/calculators/pages/${encodeURIComponent(key)}`)
+      .then((data) => readable({ ...data, tools: data.tools.filter((tool) => !HIDDEN_KINDS.has(tool.kind)) })),
+  calculate: <R>(key: string, body: CalculateBody) =>
+    api.post<{ kind: CalculatorKind; result: R }>(`/calculators/tools/${encodeURIComponent(key)}/calculate`, body).then(readable),
 };

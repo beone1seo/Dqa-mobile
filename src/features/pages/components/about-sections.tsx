@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { ContentSection, SpotlightTarget } from '@/api/pages';
@@ -20,8 +21,16 @@ type Content = Extract<ContentSection, { type: 'content' }>;
 type Features = Extract<ContentSection, { type: 'features' }>;
 type Spotlight = Extract<ContentSection, { type: 'spotlight' }>;
 
+/**
+ * Bundled picture of the hero when its Dashboard image is missing or cannot be loaded (the uploaded
+ * file of production's "من نحن" answered 404 on 2026-12-15, leaving an empty frame).
+ */
+const HERO_FALLBACK = require('@/assets/images/onboarding/onboarding-services.webp');
+
 function HeroSection({ section }: { section: Hero }) {
-  const image = pageImageUri(section.image?.url);
+  const uri = pageImageUri(section.image?.url);
+  const [failedUri, setFailedUri] = useState<string | null>(null);
+  const image = uri && uri !== failedUri ? { uri } : HERO_FALLBACK;
   return (
     <View style={styles.hero}>
       {!!section.badge && (
@@ -34,19 +43,18 @@ function HeroSection({ section }: { section: Hero }) {
         {section.title}
       </AppText>
       <TextParagraphs text={section.subtitle} style={styles.heroSubtitle} gap={4} />
-      {image && (
-        <View style={styles.heroImage}>
-          <Image
-            source={{ uri: image }}
-            style={styles.fill}
-            contentFit="cover"
-            transition={150}
-            accessible={!!section.image?.alt}
-            accessibilityLabel={section.image?.alt || undefined}
-            accessibilityIgnoresInvertColors
-          />
-        </View>
-      )}
+      <View style={styles.heroImage}>
+        <Image
+          source={image}
+          style={styles.fill}
+          contentFit="cover"
+          transition={150}
+          onError={() => setFailedUri(uri)}
+          accessible={!!section.image?.alt}
+          accessibilityLabel={section.image?.alt || undefined}
+          accessibilityIgnoresInvertColors
+        />
+      </View>
     </View>
   );
 }

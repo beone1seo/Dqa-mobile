@@ -49,7 +49,12 @@ export const TextField = memo(
     // Inside a KeyboardAwareScrollView (auth screens): keep this field above the keyboard.
     const revealFocused = useRevealFocusedInput();
     const borderColor = error ? colors.danger : focused ? colors.fieldBorderFocus : colors.fieldBorder;
+    // Fixed minimum heights (never a percentage of an auto-height parent): '100%' of the field, whose own
+    // height comes from this input, fed back on every layout pass on Android and grew the field without
+    // limit (the notes box of 'إضافة مستند جديد' pushed 'حفظ المستند' off screen after a file was picked;
+    // a request's reply box left its details screen blank).
     const multilineStyle = multiline ? { minHeight: 20 * minLines + 24 } : null;
+    const inputMinHeight = multiline ? { minHeight: 20 * minLines } : null;
 
     return (
       <View style={styles.container}>
@@ -83,6 +88,7 @@ export const TextField = memo(
               { textAlign: valueAlign, writingDirection: valueDirection },
               valueDirection === 'ltr' && styles.latin,
               multiline && styles.inputMultiline,
+              inputMinHeight,
               Platform.OS === 'web' && styles.webInput,
             ]}
             {...inputProps}
@@ -128,6 +134,10 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
+    // Lets the input shrink to its field on web: a browser <input> otherwise keeps its intrinsic
+    // width (~20 characters) and, in narrow fields (the three name columns of Register), overflows
+    // its box and draws its text over the neighbouring fields and off the card.
+    minWidth: 0,
     height: '100%',
     paddingVertical: 0,
     fontFamily: fontFamily.arabic[400],
@@ -136,7 +146,6 @@ const styles = StyleSheet.create({
   },
   inputMultiline: {
     height: 'auto',
-    minHeight: '100%',
     lineHeight: 20,
   },
   latin: {

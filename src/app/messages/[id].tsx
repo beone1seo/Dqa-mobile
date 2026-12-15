@@ -12,8 +12,10 @@ import { ConversationSkeleton, ConversationThread, ReplyForm } from '@/features/
 import { useConversation } from '@/features/contact/use-conversations';
 import { DOCS, DocumentsHeader, DocumentsMessage, TextAction } from '@/features/documents/components/document-parts';
 import { isNotificationId } from '@/features/notifications/destinations';
+import { openMyMessages } from '@/features/requests/navigation';
 
-const openList = () => router.replace('/messages');
+// The conversations section of "طلباتي".
+const openList = openMyMessages;
 const back = () => (router.canGoBack() ? router.back() : openList());
 
 /**
@@ -55,7 +57,7 @@ function ConversationContent({ id }: { id: string }) {
         icon="error"
         title={id ? 'تعذر تحميل المحادثة' : 'الرسالة غير موجودة'}
         text={id ? (error ?? undefined) : 'افتح الرسالة من قائمة رسائلك.'}
-        action={id ? <TextAction label="إعادة المحاولة" onPress={() => void refresh()} /> : <TextAction label="رسائلي مع دقة" onPress={openList} />}
+        action={id ? <TextAction label="إعادة المحاولة" onPress={() => void refresh()} /> : <TextAction label="محادثاتي في طلباتي" onPress={openList} />}
       />
     );
   }
@@ -64,7 +66,7 @@ function ConversationContent({ id }: { id: string }) {
     <DirectionView direction="rtl" style={styles.root}>
       <StatusBar style="dark" />
       <View style={[styles.top, { paddingTop: insets.top }]}>
-        <DocumentsHeader title="رسائلي مع دقة" subtitle="المحادثة مع فريق دقة" onBack={back} />
+        <DocumentsHeader title="محادثة مع دقة" subtitle="ضمن طلباتي ← المحادثات والرسائل" onBack={back} />
       </View>
       <KeyboardAwareScrollView
         style={styles.scroll}

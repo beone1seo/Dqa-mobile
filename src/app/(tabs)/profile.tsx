@@ -11,10 +11,12 @@ import { DirectionView } from '@/components/ui/direction-view';
 import { Toast } from '@/components/ui/toast';
 import { useAuth } from '@/context/auth-context';
 import { colors, pageGutter, spacing } from '@/design-system';
+import { GuestSignInPrompt } from '@/features/auth/components/guest-sign-in-prompt';
 import { ANNUAL_TRANSACTION_VOLUMES } from '@/features/auth/validation';
 import { DOCS, DocumentsHeader, DocumentsMessage, TextAction } from '@/features/documents/components/document-parts';
 import { openLegalDocument, useLegalLabels } from '@/features/legal/components/legal-links';
 import { LogoutDialog } from '@/features/profile/components/logout-dialog';
+import { openMyRequests } from '@/features/requests/navigation';
 import { NotificationsSwitch, ProfileCard, ProfileHero, ProfileLink, ProfileRow, ProfileSkeleton } from '@/features/profile/components/profile-parts';
 import { ACCOUNT_TYPES, fullNameOf, localPhone } from '@/features/profile/profile-fields';
 import { takeProfileNotice, useProfile } from '@/features/profile/use-profile';
@@ -72,12 +74,7 @@ export default function ProfileScreen() {
   let content: ReactElement | null = null;
   if (!signedIn) {
     content = (
-      <DocumentsMessage
-        icon="person"
-        title="سجّل الدخول لعرض حسابك"
-        text="بياناتك وإعدادات حسابك تظهر هنا بعد تسجيل الدخول."
-        action={<TextAction label="تسجيل الدخول" onPress={() => void auth.logout()} />}
-      />
+      <GuestSignInPrompt />
     );
   } else if (profile.status === 'error') {
     content = <DocumentsMessage icon="error" title="تعذر تحميل بياناتك" text={profile.error ?? undefined} action={<TextAction label="إعادة المحاولة" onPress={() => void refresh()} />} />;
@@ -123,9 +120,8 @@ export default function ProfileScreen() {
         {signedIn && (
           <ProfileCard title="إعدادات الحساب والأمان">
             <ProfileLink icon="lock" title="تغيير كلمة المرور" onPress={() => router.push('/profile/change-password')} />
-            <ProfileLink icon="assignment" title="طلباتي" onPress={() => router.navigate('/requests')} />
+            <ProfileLink icon="assignment" title="طلباتي ومحادثاتي" onPress={() => openMyRequests('requests')} />
             <ProfileLink icon="folder_open" title="مستنداتي" onPress={() => router.navigate('/documents')} />
-            <ProfileLink icon="chat" title="رسائلي مع دقة" onPress={() => router.push('/messages')} />
           </ProfileCard>
         )}
         <ProfileCard>

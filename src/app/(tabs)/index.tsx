@@ -4,7 +4,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTabBarInset } from '@/components/navigation/bottom-tab-bar';
 import { AppText } from '@/components/ui/app-text';
 import { DirectionView } from '@/components/ui/direction-view';
-import { SearchInput } from '@/components/ui/search-input';
 import { Toast } from '@/components/ui/toast';
 import { colors, pageGutter, spacing } from '@/design-system';
 import { ContactSection } from '@/features/home/components/contact-section';
@@ -12,6 +11,7 @@ import { HealthCheckCard } from '@/features/home/components/health-check-card';
 import { HomeFooter } from '@/features/home/components/home-footer';
 import { HomeHeader } from '@/features/home/components/home-header';
 import { HomeMenuSheet } from '@/features/home/components/home-menu-sheet';
+import { SearchLauncher } from '@/features/home/components/search-launcher';
 import { ServicesSection } from '@/features/home/components/services-section';
 import { WhyDqaSection } from '@/features/home/components/why-dqa-section';
 import { useHome } from '@/features/home/hooks/use-home';
@@ -49,12 +49,7 @@ export default function HomeScreen() {
               كيف يمكننا مساعدتك اليوم؟
             </AppText>
           </View>
-          <SearchInput
-            value={home.query}
-            onChangeText={home.setQuery}
-            placeholder="ابحث عن خدمة أو استشارة…"
-            accessibilityLabel="ابحث عن خدمة أو استشارة"
-          />
+          <SearchLauncher />
           <HealthCheckCard onStart={servicesNav.openHealthCheck} />
           <ServicesSection
             services={home.services}

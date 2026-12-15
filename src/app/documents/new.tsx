@@ -123,7 +123,7 @@ export default function NewDocumentScreen() {
       </View>
       <KeyboardAwareScrollView
         style={styles.scroll}
-        contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.xl }]}
+        contentContainerStyle={[styles.content, { paddingBottom: spacing.xl }]}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}>
         <View style={styles.card}>
@@ -172,17 +172,20 @@ export default function NewDocumentScreen() {
               </AppText>
             </View>
           )}
-          <View style={styles.actions}>
-            <PillButton
-              label={uploading ? `جارٍ رفع المستند… ${percent}٪` : 'حفظ المستند'}
-              icon="save"
-              loading={uploading}
-              disabled={uploadsOff}
-              onPress={() => void save()}
-            />
-          </View>
         </View>
       </KeyboardAwareScrollView>
+      {/* Pinned under the form: always visible, whatever the form's height (file chosen, long notes). */}
+      <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.sm }]}>
+        <View style={styles.actions}>
+          <PillButton
+            label={uploading ? `جارٍ رفع المستند… ${percent}٪` : 'حفظ المستند'}
+            icon="save"
+            loading={uploading}
+            disabled={uploadsOff}
+            onPress={() => void save()}
+          />
+        </View>
+      </View>
     </DirectionView>
   );
 }
@@ -211,5 +214,12 @@ const styles = StyleSheet.create({
     borderColor: DOCS.cardBorder,
     backgroundColor: colors.background,
   },
-  actions: { flexDirection: 'row', marginTop: spacing.xxs },
+  actions: { flexDirection: 'row' },
+  footer: {
+    paddingHorizontal: pageGutter - 4,
+    paddingTop: spacing.sm,
+    borderTopWidth: 1,
+    borderTopColor: DOCS.cardBorder,
+    backgroundColor: colors.background,
+  },
 });

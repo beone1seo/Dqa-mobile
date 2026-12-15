@@ -59,8 +59,11 @@ export function KeyboardAwareScrollView({
     timer.current = setTimeout(() => {
       timer.current = null;
       const top = keyboardTop.current;
-      const input = TextInput.State.currentlyFocusedInput();
-      if (top === null || !input) return;
+      // No software keyboard shown (always the case on web): nothing to reveal. Checked first because
+      // react-native-web's TextInput.State has no currentlyFocusedInput (calling it threw on web).
+      if (top === null) return;
+      const input = TextInput.State.currentlyFocusedInput?.();
+      if (!input) return;
       input.measureInWindow((_x, y, _width, height) => {
         const overlap = y + height + REVEAL_MARGIN - top;
         if (overlap > 0) scrollRef.current?.scrollTo({ y: offsetY.current + overlap, animated: true });

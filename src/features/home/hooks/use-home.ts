@@ -1,11 +1,10 @@
-import { useCallback, useDeferredValue, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { router } from 'expo-router';
 import { Linking } from 'react-native';
 
 import { useAuth } from '@/context/auth-context';
 import { useInbox } from '@/context/inbox-context';
 import { useServiceTree } from '@/features/services/catalog-store';
-import { normalizeArabic as normalize } from '@/features/services/search';
 import { serviceImageUri, usesServiceImage } from '@/features/services/components/service-visual';
 import { toIconName } from '@/features/services/service-catalog';
 
@@ -28,8 +27,6 @@ export function useHome() {
   const inbox = useInbox();
   const isGuest = status !== 'authenticated';
 
-  const [query, setQuery] = useState('');
-  const deferredQuery = useDeferredValue(query);
   // "خدماتنا": main services marked "show on Home" in the Admin Dashboard, in their configured order.
   const serviceTree = useServiceTree();
   const homeServices = useMemo<readonly HomeService[]>(
@@ -45,13 +42,9 @@ export function useHome() {
         })),
     [serviceTree.data],
   );
-  const services = useMemo(() => {
-    const q = normalize(deferredQuery);
-    // Home previews the first HOME_SERVICES_LIMIT (configured order); "عرض جميع الخدمات" lists them
-    // all, and a search still looks through every Home service.
-    if (!q) return homeServices.slice(0, HOME_SERVICES_LIMIT);
-    return homeServices.filter((service) => normalize(`${service.title} ${service.keywords}`).includes(q));
-  }, [deferredQuery, homeServices]);
+  // Home previews the first HOME_SERVICES_LIMIT (configured order); "عرض جميع الخدمات" lists them
+  // all, and the search bar opens the full-screen search of the whole catalogue (app/search.tsx).
+  const services = useMemo(() => homeServices.slice(0, HOME_SERVICES_LIMIT), [homeServices]);
   const servicesState = serviceTree.data ? ('success' as const) : serviceTree.status;
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -97,8 +90,6 @@ export function useHome() {
     welcome,
     hideWelcome: consumeWelcome,
     greeting,
-    query,
-    setQuery,
     services,
     servicesState,
     retryServices: serviceTree.retry,

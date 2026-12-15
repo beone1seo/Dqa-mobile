@@ -5,7 +5,7 @@ import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-n
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { CalculatorPageKey, CalculatorTool } from '@/api/calculators';
-import { AppText, SINGLE_LINE_LABEL } from '@/components/ui/app-text';
+import { AppText } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { DirectionView } from '@/components/ui/direction-view';
 import { Icon } from '@/components/ui/icon';
@@ -23,8 +23,10 @@ export const CALCULATOR_PAGE_KEYS: readonly CalculatorPageKey[] = ['tax', 'advis
 export const isCalculatorPageKey = (value: unknown): value is CalculatorPageKey => typeof value === 'string' && (CALCULATOR_PAGE_KEYS as readonly string[]).includes(value);
 
 /**
- * "المستشار المالي": the situation question, then one advisor at a time, picked from chips (five
- * long forms one under the other would be a very long screen).
+ * "المستشار المالي": one advisor at a time, picked from a list (five long forms one under the other
+ * would be a very long screen). The quick health check ("situation") is not shown (calculatorsApi).
+ * The advisors' names are long ("قسم تأسيس الشركات والتعديلات والتراخيص والإيصال الإلكتروني"): each
+ * option is a full-width row whose name wraps, never a one-line chip wider than the screen.
  */
 function AdvisorPage({ tools }: { tools: CalculatorTool[] }) {
   const situation = tools.filter((tool) => tool.kind !== 'advisor');
@@ -48,10 +50,11 @@ function AdvisorPage({ tools }: { tools: CalculatorTool[] }) {
                 accessibilityRole="tab"
                 accessibilityState={{ selected: active }}
                 style={({ pressed }) => [styles.chip, active && styles.chipActive, pressed && styles.pressed]}>
-                <Icon name={toIconName(tool.icon)} size={16} color={active ? 'textInverse' : 'textPrimary'} />
-                <AppText {...SINGLE_LINE_LABEL} style={[styles.chipText, active && styles.chipTextActive]}>
+                <Icon name={toIconName(tool.icon)} size={18} color={active ? 'textInverse' : 'textPrimary'} />
+                <AppText numberOfLines={2} style={[styles.chipText, active && styles.chipTextActive]}>
                   {tool.title}
                 </AppText>
+                <Icon name={active ? 'check_circle' : 'chevron_left'} size={18} color={active ? 'textInverse' : 'textSecondary'} direction="ltr" />
               </Pressable>
             );
           })}
@@ -132,20 +135,22 @@ const styles = StyleSheet.create({
   pageTitle: { alignSelf: 'stretch', fontFamily: fontFamily.arabic[700], fontSize: 17, lineHeight: 26, color: '#FFFFFF' },
   pageText: { alignSelf: 'stretch', fontFamily: fontFamily.arabic[500], fontSize: 12.5, lineHeight: 20, color: '#D6E3FF' },
 
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
+  chips: { gap: spacing.xs },
   chip: {
+    alignSelf: 'stretch',
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    minHeight: 40,
+    gap: spacing.xs,
+    minHeight: 48,
     paddingHorizontal: 12,
-    borderRadius: 999,
+    paddingVertical: 8,
+    borderRadius: radius.md,
     backgroundColor: colors.background,
     borderWidth: 1,
     borderColor: BORDER,
   },
   chipActive: { backgroundColor: palette.navy700, borderColor: palette.navy700 },
-  chipText: { fontFamily: fontFamily.arabic[700], fontSize: 12.5, lineHeight: 19, color: colors.textPrimary },
+  chipText: { flex: 1, fontFamily: fontFamily.arabic[700], fontSize: 13, lineHeight: 20, color: colors.textPrimary },
   chipTextActive: { color: '#FFFFFF' },
 
   disclaimer: { alignSelf: 'stretch', textAlign: 'center', fontFamily: fontFamily.arabic[500], fontSize: 12, lineHeight: 19, color: colors.textSecondary },

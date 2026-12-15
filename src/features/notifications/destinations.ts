@@ -90,7 +90,7 @@ export function destinationHref(destination: NotificationDestination | undefined
     case 'contact-message': {
       // The exact conversation with DQA (the list when the id is invalid).
       const id = destination.params?.id;
-      return isNotificationId(id) ? { pathname: '/messages/[id]', params: { id } } : '/requests';
+      return isNotificationId(id) ? { pathname: '/messages/[id]', params: { id } } : { pathname: '/requests', params: { section: 'messages' } };
     }
     case 'documents-upload':
       return '/documents/new';
