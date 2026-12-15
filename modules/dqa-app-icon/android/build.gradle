@@ -1,0 +1,15 @@
+plugins {
+  id 'com.android.library'
+  id 'expo-module-gradle-plugin'
+}
+
+group = 'com.beonedeveloper1.dqa'
+version = '1.0.0'
+
+android {
+  namespace "expo.modules.dqaappicon"
+  defaultConfig {
+    versionCode 1
+    versionName '1.0.0'
+  }
+}

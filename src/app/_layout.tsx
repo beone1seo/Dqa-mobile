@@ -20,6 +20,7 @@ import { NotificationToast } from "@/features/notifications/components/notificat
 import { useNotificationDeepLinks } from "@/features/notifications/use-notification-deep-links";
 import { useReturnToService } from "@/features/questionnaire/use-return-to-service";
 import { useReturnToCalculator } from "@/features/calculators/return-after-login";
+import { useSeasonalAppIcon } from "@/features/app-icon/use-seasonal-app-icon";
 import { BrandSplash } from "@/features/splash/brand-splash";
 import { IS_EXPO_GO } from "@/utils/runtime";
 
@@ -79,6 +80,8 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   useReturnToService(ready && onboarded && auth.status === "authenticated");
   // Signed in from the calculator: back to the calculator screen that was asked for.
   useReturnToCalculator(ready && onboarded && auth.status === "authenticated");
+  // Seasonal launcher icon chosen in the Dashboard: applied only while the app is in the background.
+  useSeasonalAppIcon();
 
   // Not ready yet: the native splash (navy) is still on screen.
   if (!ready) return <View style={[styles.root, { backgroundColor: SPLASH_NAVY }]} />;

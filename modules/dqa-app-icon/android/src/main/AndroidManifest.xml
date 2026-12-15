@@ -1,0 +1,4 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+  <!-- The launcher activity-aliases are added to the app manifest by plugins/with-seasonal-app-icons.js;
+       this library only carries the icon resources (res/mipmap-*) and the switching code. -->
+</manifest>

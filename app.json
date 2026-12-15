@@ -4,7 +4,7 @@
     "slug": "DQA",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/app-icon/icon.png",
     "scheme": "dqa",
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0A1F3C",
@@ -13,14 +13,20 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "backgroundColor": "#0A1F3C",
+        "foregroundImage": "./assets/images/app-icon/android-foreground.png",
+        "backgroundImage": "./assets/images/app-icon/android-background.png",
+        "monochromeImage": "./assets/images/app-icon/android-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.beonedeveloper1.DQA",
-      "googleServicesFile": "./google-services.json"
+      "versionCode": 2,
+      "googleServicesFile": "./google-services.json",
+      "blockedPermissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "web": {
       "output": "server",
@@ -40,7 +46,14 @@
       "expo-sharing",
       "expo-secure-store",
       "expo-image",
-      "expo-notifications"
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/app-icon/notification-icon.png",
+          "color": "#F05A22"
+        }
+      ],
+      "./plugins/with-seasonal-app-icons"
     ],
     "experiments": {
       "typedRoutes": true,
