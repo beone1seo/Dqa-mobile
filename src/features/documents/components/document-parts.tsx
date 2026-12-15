@@ -20,10 +20,6 @@ export const DOCS = {
 
 // ---------------------------------------------------------------- header
 
-/**
- * White top bar (references مستنداتي / 34 / 35): back button on the start side (right), centred
- * title with its subtitle, DQA mark on the end side.
- */
 export const DocumentsHeader = memo(function DocumentsHeader({ title, subtitle, onBack }: { title: string; subtitle?: string; onBack: () => void }) {
   return (
     <View style={styles.header}>

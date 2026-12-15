@@ -13,18 +13,6 @@ import Animated, {
 
 import { radius as radii } from '@/design-system';
 
-/**
- * Content-shaped loading placeholders.
- *
- *  - <SkeletonGroup> wraps one loading section (a card, a list, a grid): it owns a single pulse
- *    animation shared by all its blocks, is announced as "busy" to screen readers, and stays
- *    invisible for the first `delayMs` (layout already reserved) so very short requests never flash.
- *  - <Skeleton> is one block; <SkeletonText> is a text line sized like the real text.
- *  - Reduced motion: the pulse is replaced by a static tone.
- *
- * Skeletons only stand in for data that is not loaded yet: callers keep showing cached data while
- * refetching, and render their own empty / error states.
- */
 
 /** Bone colors: on light surfaces, and on the navy (inverse) cards. */
 const BONE = '#E7ECF3';

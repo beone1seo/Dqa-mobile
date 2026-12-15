@@ -17,11 +17,6 @@ import { changePasswordSchema, type ChangePasswordValues } from '@/features/prof
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/profile'));
 
-/**
- * Change password (design dqa_change_password.html): POST /api/auth/change-password checks the
- * current password, keeps this session and signs out the other devices. "هل نسيت كلمة المرور؟"
- * opens the Login screen's own recovery flow for the signed-in account.
- */
 export default function ChangePasswordScreen() {
   const [done, setDone] = useState(false);
   const { field, values, submit, submitting, formError } = useAuthForm<ChangePasswordValues>({

@@ -8,26 +8,9 @@ export type AppTextProps = TextProps & {
   /** Color token from the design system. */
   color?: ColorToken;
   align?: 'auto' | 'left' | 'right' | 'center' | 'justify';
-  /**
-   * One-line label that must never lose a word (buttons, menu actions, chips, tags). Spread
-   * `SINGLE_LINE_LABEL` instead of setting it by hand.
-   */
   fitLabel?: boolean;
 };
 
-/**
- * Props for one-line action labels (buttons, menu actions, chips, tags).
- *
- * Why not just `numberOfLines={1}`: on the customer's Android phone, Arabic text in a shrink-wrapped
- * box (a centered row, a pill, a chip) needs a few pixels more than the width Yoga measured. Android
- * then breaks the line before the last word and the one-line box shows only the first word:
- * "تسجيل الدخول" / "تسجيل الخروج" -> "تسجيل", "الدخول كزائر" -> "الدخول", "تغيير الملف" -> "تغيير",
- * "تم الرد" -> "تم". `textBreakStrategy="simple"` (2026-12-09) and `adjustsFontSizeToFit`
- * (2026-12-10) did not fix it on that device (videos of 2026-12-15).
- *
- * `fitLabel` sizes the label's box from an invisible copy of the text plus a little extra width
- * and draws the visible text over that box, so the visible line always has spare room.
- */
 export const SINGLE_LINE_LABEL = { numberOfLines: 1, fitLabel: true } as const;
 
 /** Extra width measured with the invisible copy (about 4 tatweel widths, ~12-16px). */
@@ -63,14 +46,6 @@ const LAYOUT_KEYS = new Set<string>([
   'transform',
 ]);
 
-/**
- * The only text primitive used by DQA screens. It applies the shared typography
- * tokens, so font family and weight always come from the design system.
- *
- * Android: the default `highQuality` line breaker can need slightly more width than the width
- * Yoga measured for shrink-wrapped Arabic text (custom font, RTL). The `simple` strategy breaks
- * lines exactly as measured; one-line labels additionally use `fitLabel` (see SINGLE_LINE_LABEL).
- */
 export function AppText({ variant = 'body', color = 'textPrimary', align, style, fitLabel, children, ...rest }: AppTextProps) {
   const textStyle = [styles[variant], { color: colors[color] }, align && { textAlign: align }, style];
   if (!fitLabel) {

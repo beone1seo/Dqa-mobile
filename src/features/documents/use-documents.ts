@@ -43,12 +43,6 @@ const INITIAL: State = {
 
 export const errorMessage = (error: unknown, fallback: string) => (isApiClientError(error) ? error.message : fallback);
 
-/**
- * The signed-in customer's documents and their counts, from the backend only (no cached or sample
- * data). The skeleton is shown until the first answer; later refreshes (screen focus, pull to
- * refresh, after an upload / rename / delete) keep the current list on screen. An expired session
- * is renewed by the API client; if it cannot be, the user is signed out by the auth context.
- */
 export function useDocuments() {
   const [state, setState] = useState<State>(INITIAL);
   const [query, setQueryState] = useState<Query>(ALL);

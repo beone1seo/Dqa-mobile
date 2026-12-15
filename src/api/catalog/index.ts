@@ -1,9 +1,5 @@
 import { api } from '../client';
 
-/**
- * Services catalogue and quick health check (public, managed from the website's Admin Dashboard).
- * The same endpoints feed the website, so both always show the same content.
- */
 
 /** One service or sub-service; nested to any depth. Addressed by its slug path from the main service. */
 export type ServiceNode = {
@@ -37,10 +33,6 @@ export type ServiceNode = {
   showOnHome: boolean;
   /** Guided questions are configured and active for this service (GET /services/:id/questionnaire). */
   hasQuestionnaire?: boolean;
-  /**
-   * Sub-services: "السعر الاسترشادي", read live from "أسعارنا" by the backend. Absent = no price
-   * is shown (never a zero or a placeholder).
-   */
   indicativePrice?: IndicativePrice;
   children: ServiceNode[];
 };
@@ -102,10 +94,6 @@ export type ServiceOption = {
   /** Shown as soon as the answer is chosen. */
   blocks: ServiceMessage[];
   action: { type: 'question'; questionId: string } | { type: 'finish' } | { type: 'service'; serviceId: string; path: string[] };
-  /**
-   * Price of this answer, read live from "أسعارنا" by the backend (null or absent: no price, or its
-   * item is hidden, zero or deleted). Shown once the answer is chosen; never added into a total.
-   */
   price?: IndicativePrice | null;
 };
 

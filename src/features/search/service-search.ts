@@ -63,11 +63,6 @@ const WEIGHTS: Record<keyof SearchEntry['fields'], number> = {
 };
 const FIELDS = Object.keys(WEIGHTS) as (keyof SearchEntry['fields'])[];
 
-/**
- * Services matching every word of the query (in any field), best first: title matches, then
- * keywords, subtitle, category, parent services and description; a title starting with the query
- * comes first. Empty query: no results.
- */
 export function searchServices(entries: readonly SearchEntry[], query: string, limit = 50): SearchEntry[] {
   const q = normalizeSearch(query);
   if (!q) return [];

@@ -1,9 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-/**
- * Remembers that the user chose "continue as guest". This is only a UI preference (no account,
- * no token, no permissions): protected APIs still answer 401 for guests.
- */
 const GUEST_KEY = 'dqa.session.guest.v1';
 
 export async function readGuestMode(): Promise<boolean> {

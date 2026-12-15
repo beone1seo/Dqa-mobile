@@ -20,10 +20,6 @@ import { announceProfileSaved } from '@/features/profile/use-profile';
 
 const close = () => (router.canGoBack() ? router.back() : router.replace('/profile'));
 
-/**
- * "تعديل البيانات الشخصية" (edit modal of dqa_profile_mobile_app.html), a transparent modal route
- * over the profile so the form stays above the keyboard.
- */
 export default function EditProfileScreen() {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();

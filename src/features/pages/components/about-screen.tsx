@@ -25,15 +25,6 @@ function goBack() {
   else router.replace('/');
 }
 
-/**
- * Spotlight call to action -> an existing app destination:
- *  - contact:      the contact screen (same as the menu's "تواصل معنا"),
- *  - services:     all services,
- *  - health-check: the quick health check,
- *  - register:     the Register screen (a guest leaves guest mode first; a signed-in user, who
- *                  already has an account, gets the services instead).
- * Signed-out users (no app screens yet) are sent to Register or Login.
- */
 function useSpotlightAction() {
   const { status, logout } = useAuth();
   return useCallback(
@@ -64,11 +55,6 @@ function useSpotlightAction() {
   );
 }
 
-/**
- * "من نحن" (design reference dqa_about_us.html): header (back, title, DQA mark), then the
- * sections published from the Admin Dashboard (hero, content cards, numbered features, spotlight
- * with its call to action). Reloaded on focus and by pull to refresh; nothing is bundled.
- */
 export function AboutScreen({ pageKey = 'about' }: { pageKey?: string }) {
   const insets = useSafeAreaInsets();
   // "من نحن", or any page added in the Dashboard with the "sections" layout (same design).

@@ -16,10 +16,6 @@ import { iconOf } from '../format';
 
 const TOAST_MS = 5000;
 
-/**
- * A notification that arrives while the app is open, shown over any screen for 5 seconds. Opening
- * it marks it read and goes to its exact request or page; it stays in the inbox either way.
- */
 export function NotificationToast() {
   const { arrived } = useInbox();
   return arrived ? <Toast key={arrived.id} notification={arrived} /> : null;

@@ -4,10 +4,6 @@ import { isApiClientError } from '@/api';
 
 export type FieldErrors<K extends string> = Partial<Record<K, string>>;
 
-/**
- * Splits an API error into per-field messages (shown under the inputs) and a form-level message.
- * Backend messages are already Arabic and user-facing.
- */
 export function splitApiError<K extends string>(error: unknown, fields: readonly K[]): { fieldErrors: FieldErrors<K>; formError: string | null } {
   if (!isApiClientError(error)) return { fieldErrors: {}, formError: 'حدث خطأ غير متوقع، حاول مرة أخرى' };
   const fieldErrors: FieldErrors<K> = {};
@@ -19,10 +15,6 @@ export function splitApiError<K extends string>(error: unknown, fields: readonly
   return { fieldErrors, formError: hasFieldErrors && error.status === 422 ? null : error.message };
 }
 
-/**
- * Shows an API error on a React Hook Form form: field messages under their inputs, the rest as
- * the form-level message (`errors.root.server`, typed with the API error code when there is one).
- */
 export function applyApiError<T extends FieldValues>(error: unknown, fields: readonly Path<T>[], setError: UseFormSetError<T>): void {
   const { fieldErrors, formError } = splitApiError(error, fields);
   for (const [field, message] of Object.entries(fieldErrors) as [Path<T>, string][]) setError(field, { type: 'server', message });

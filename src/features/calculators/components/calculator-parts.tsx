@@ -67,10 +67,6 @@ export function Unavailable() {
   );
 }
 
-/**
- * Field that opens its options below it (as "نوع المستند" in the documents upload form): the app has
- * no native picker, and the options are long Arabic labels that must wrap, never be clipped.
- */
 export function OptionSelect({
   label,
   value,

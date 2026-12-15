@@ -34,17 +34,6 @@ function openEntry(entry: Pick<SearchEntry, 'path'>) {
   else servicesNav.openService(serviceId);
 }
 
-/**
- * Full-screen search of the services (opened from Home's search bar): the field is focused on
- * arrival and results update while typing. It searches the live backend catalogue
- * (GET /api/catalog/services, shared with the services screens) at every depth, by title,
- * keywords, subtitle, category, parent services and description, Arabic-insensitively.
- *
- *  - empty field: recent searches (this device) and the main services to browse;
- *  - loading (first load only): result-shaped placeholders; error: message and retry;
- *  - results: count, then one row per service with its place in the catalogue; a tap opens it;
- *  - no results: what was searched and ways forward (all services, contact).
- */
 export default function SearchScreen() {
   const insets = useSafeAreaInsets();
   const catalogue = useServiceTree();

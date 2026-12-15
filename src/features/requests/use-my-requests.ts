@@ -28,12 +28,6 @@ type State = {
 
 const INITIAL: State = { status: 'loading', items: [], itemsType: null, counts: null, page: 1, totalPages: 1, refreshing: false, loadingMore: false, moreFailed: false, error: null };
 
-/**
- * "طلباتي" -> "الطلبات المقدمة": the service requests and document reviews of the signed-in customer,
- * latest activity first (GET /api/my-requests). Contact messages are shown in the conversations
- * section, so they are left out here (`items`); `counts.requests` counts the submitted requests only.
- * Refreshes keep the current list on screen.
- */
 export function useMyRequests() {
   const [state, setState] = useState<State>(INITIAL);
   const [type, setTypeState] = useState<SubmittedRequestType | null>(null);

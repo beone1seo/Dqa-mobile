@@ -18,10 +18,6 @@ import { openMyMessages } from '@/features/requests/navigation';
 const openList = openMyMessages;
 const back = () => (router.canGoBack() ? router.back() : openList());
 
-/**
- * One conversation with DQA: the screen a reply notification opens. The backend only returns the
- * signed-in customer's own conversations.
- */
 export default function ConversationScreen() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   // Another conversation opened from a notification starts clean.

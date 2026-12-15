@@ -1,7 +1,3 @@
-/**
- * Backend /api/auth endpoints (the same API and payloads the website uses), one module per
- * operation, plus their request / response types.
- */
 import { changePassword } from './change-password';
 import { deleteAccount } from './delete-account';
 import { getVerificationStatus, resendVerification, verifyEmail } from './email-verification';

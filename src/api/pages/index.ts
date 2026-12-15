@@ -1,13 +1,5 @@
 import { api } from '../client';
 
-/**
- * Managed content pages (/api/pages, public): the system pages ("من نحن", Privacy Policy, Terms of
- * Use) and every page added in the Admin Dashboard. Their text, address (slug), design (layout) and
- * menu visibility are managed there; the website shows the same pages. Pages are opened by their
- * stable key, never by their slug (which an admin can change).
- * Every text field is plain text (rendered as text, never HTML); paragraphs may contain line
- * breaks. Optional fields are absent when not set.
- */
 
 /** "about", "privacy", "terms", or "page-…" for a page added in the Dashboard. */
 export type ContentPageKey = string;
@@ -100,10 +92,6 @@ export const pagesApi = {
       .then((data) => ({ versions: data.versions, documents: data.documents ?? [] })),
 };
 
-/**
- * Old addresses (a slug changed): the current address of what lived at `path` ("/services/a/b",
- * "/about-us"), or null. The backend answers with live addresses only, so this never loops.
- */
 export const redirectsApi = {
   resolve: (path: string) =>
     api

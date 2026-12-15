@@ -3,12 +3,6 @@ import { useCallback, useSyncExternalStore } from 'react';
 
 import { pagesApi, type LegalDocumentLink, type PageSummary } from '@/api/pages';
 
-/**
- * The published pages (GET /api/pages) and the registration documents' titles / addresses
- * (GET /api/pages/legal/versions), shared by every screen that lists or links pages (side menu,
- * registration consent, generic page screen). Kept for the session and refreshed when a screen
- * using them gains focus, at most once every 60 s, so pages published from the Dashboard appear.
- */
 
 type Snapshot<T> = { data: T | null; status: 'idle' | 'loading' | 'ready' | 'error' };
 

@@ -251,12 +251,6 @@ function ContactSkeleton() {
   );
 }
 
-/**
- * "تواصل معانا" (design references dqa_contact_us.html and its success state): intro card, the
- * contact methods and the form. Details, subjects and services come from the backend (Dashboard:
- * "بيانات التواصل", "إدارة الخدمات"). `serviceId` / `topic` come from the booking buttons and select
- * the request in the form.
- */
 export function ContactScreen({ serviceId, topic }: { serviceId?: string; topic?: string }) {
   const insets = useSafeAreaInsets();
   const { user } = useAuth();

@@ -9,10 +9,6 @@ import { Icon } from './icon';
 export type CheckboxProps = {
   checked: boolean;
   onChange: (checked: boolean) => void;
-  /**
-   * Label. Plain text, or text with nested pressable <AppText> links (e.g. to the legal documents):
-   * pressing a link follows it and does not toggle the box.
-   */
   children: ReactNode;
   /** Accessible name of the box (the visible label may contain links). */
   accessibilityLabel: string;
@@ -21,11 +17,6 @@ export type CheckboxProps = {
   onBlur?: () => void;
 };
 
-/**
- * Checkbox of the DQA input standard (docs/inputs.md): error (red) wins over the normal state
- * (light blue border); checked is navy; disabled is muted. Pressing the box or the label text
- * toggles it.
- */
 export function Checkbox({ checked, onChange, children, accessibilityLabel, error, disabled = false, onBlur }: CheckboxProps) {
   const toggle = () => {
     onChange(!checked);

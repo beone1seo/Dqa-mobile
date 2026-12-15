@@ -11,12 +11,6 @@ import { servicesNav } from '@/features/services/navigation';
 import { filterServices } from '@/features/services/search';
 import type { Service, SubService } from '@/features/services/service-catalog';
 
-/**
- * "جميع الخدمات" (references 12 collapsed, 13 expanded): searchable list of every DQA service,
- * from the backend catalogue (managed in the Admin Dashboard).
- * The + of a card shows its sub-services inline (one card open at a time); each sub-service opens
- * its own screen.
- */
 export default function AllServicesScreen() {
   const [query, setQuery] = useState('');
   const deferredQuery = useDeferredValue(query);

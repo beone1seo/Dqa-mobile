@@ -19,10 +19,6 @@ import { OutlinePill, ProgressBar } from './review-parts';
 
 const PAGE_SIZE = 50;
 
-/**
- * The customer's saved documents (GET /api/documents) as a multi-select list. Documents already
- * attached to the request (`exclude`) are not offered again.
- */
 export function ExistingDocumentsPicker({
   selected,
   onToggle,
@@ -144,10 +140,6 @@ export function ExistingDocumentsPicker({
   );
 }
 
-/**
- * New files for the request: category and optional type for the next files, the picker button
- * (several files), then each file with its progress bar, "إعادة المحاولة" on failure and remove.
- */
 export function NewUploadsPanel({ uploads, disabled, maxFiles }: { uploads: DocumentUploads; disabled?: boolean; maxFiles: number }) {
   const [category, setCategory] = useState<DocumentCategory>('tax');
   const [docType, setDocType] = useState<DocumentType | null>(null);

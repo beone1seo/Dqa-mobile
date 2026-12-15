@@ -12,14 +12,6 @@ import {
   type AnnualTransactionVolume,
 } from './validation';
 
-/**
- * Zod schemas of the auth forms. Messages come from the shared rule functions in validation.ts,
- * so every form reports exactly the same Arabic messages, in the same priority, as before; the
- * rules stay the single source of truth (and mirror the backend).
- *
- * `rules` maps each field to a check over all form values (cross-field checks such as password
- * confirmation included) that returns an error message or null.
- */
 export function ruleSchema<Shape extends z.ZodRawShape>(shape: Shape, rules: Partial<Record<keyof Shape, (values: z.output<z.ZodObject<Shape>>) => string | null>>) {
   return z.object(shape).superRefine((values, ctx) => {
     for (const [field, rule] of Object.entries(rules)) {

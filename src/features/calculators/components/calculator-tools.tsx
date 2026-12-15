@@ -22,10 +22,6 @@ import { colors, fontFamily, palette, radius, spacing } from '@/design-system';
 import { formatEgp, formatRate, normalizeAmount, useCalculation } from '../use-calculators';
 import { BORDER, InlineError, OptionSelect, PAGE_BACKGROUND, PendingBadge, ResultRows, ToolCard, Unavailable, type ResultRow } from './calculator-parts';
 
-/**
- * The calculators of "الآلة الحاسبة". Each one sends its inputs to the backend and shows the
- * result it returns: rates, thresholds and recommendations are never computed in the app.
- */
 
 type ToolOf<K extends CalculatorTool['kind']> = Extract<CalculatorTool, { kind: K }>;
 

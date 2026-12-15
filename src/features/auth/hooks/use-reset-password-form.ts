@@ -5,10 +5,6 @@ import { RECOVERY_ROUTES, type RecoveryFlow } from '../recovery-flow';
 import { resetPasswordSchema, type ResetPasswordValues } from '../schemas';
 import { useAuthForm } from './use-auth-form';
 
-/**
- * New password (after a verified recovery code). `expired` is true once the server rejected the
- * reset authorization; the form is then locked and the user can request a new code.
- */
 export function useResetPasswordForm(flow: RecoveryFlow) {
   const { recovery, resetPassword } = useAuth();
 

@@ -5,10 +5,6 @@ import { OnboardingView } from '@/features/onboarding/components/onboarding-view
 import { useOnboarding } from '@/context/onboarding-context';
 import { ONBOARDING_SLIDES } from '@/features/onboarding/onboarding-slides';
 
-/**
- * Onboarding route (design screens 2-4). Slides change by swiping or with "Next"; completing or
- * skipping persists the flag and the root layout's protected routes then switch to the login screen.
- */
 export default function OnboardingRoute() {
   const { complete } = useOnboarding();
   const [index, setIndex] = useState(0);

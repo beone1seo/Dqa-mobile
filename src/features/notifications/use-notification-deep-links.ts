@@ -7,17 +7,6 @@ import { isNotificationId, openNotificationHref } from './destinations';
 /** Responses already handled in this app run (same tap delivered twice: launch + listener). */
 const handled = new Set<string>();
 
-/**
- * Opens the notification a push tap refers to (`data.notificationId`), whether the tap launched the
- * app from a closed state, brought it back from the background, or happened while it was open.
- *
- *  - Runs only once the app is ready and signed in (`enabled`): after a cold start the session is
- *    restored first; if the user must log in, the tap stays pending (the last response is kept by
- *    the OS) and is opened right after login.
- *  - The inbox screen resolves the id, marks it read and opens its destination through the central
- *    mapping (destinations.ts); deleted or foreign notifications are explained there.
- *  - Each response is processed once, so the same tap never navigates twice.
- */
 export function useNotificationDeepLinks(enabled: boolean): void {
   useEffect(() => {
     if (!enabled) return;

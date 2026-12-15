@@ -13,11 +13,6 @@ export function goBack() {
   else router.replace('/');
 }
 
-/**
- * Top bar of the services screens: back button on the start side (right in RTL). With a `title`
- * (reference 17) the title is centred and the logo mark sits on the end side; without one
- * (references 12, 13) the DQA lockup is centred.
- */
 export const ServicesHeader = memo(function ServicesHeader({ title }: { title?: string }) {
   return (
     <View style={styles.bar}>

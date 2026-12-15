@@ -7,11 +7,6 @@ import type { IconName } from '@/design-system';
 import { ruleSchema } from '@/features/auth/schemas';
 import { confirmPasswordError, nameError, passwordError, phoneError, toAsciiDigits, type AnnualTransactionVolume } from '@/features/auth/validation';
 
-/**
- * Profile forms: options and Zod schemas, mirroring the backend (modules/profile). The server
- * validates everything again. Keep in sync with the website: src/utils/profile-schemas.js.
- * The role / legal entity / accounting lists are the review requests' ones (reviews-meta.ts).
- */
 
 export const ACCOUNT_TYPES: readonly { value: AccountType; label: string; icon: IconName }[] = [
   { value: 'company', label: 'شركة / مؤسسة', icon: 'corporate_fare' },

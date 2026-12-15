@@ -1,15 +1,5 @@
 import type { TextStyle } from 'react-native';
 
-/**
- * DQA typography standard (shared with the website):
- *   - Arabic content  -> IBM Plex Sans Arabic 400 / 500 / 600 / 700
- *   - Latin / English -> Plus Jakarta Sans    500 / 600 / 700 / 800
- *   - Monospace       -> Spline Sans Mono     500 (codes, identifiers, reference numbers)
- *
- * In React Native each weight is registered as its own family (see ../fonts.ts),
- * so styles select the family by weight and never set `fontWeight`
- * (that breaks custom fonts on Android).
- */
 export const fontFamily = {
   arabic: {
     400: 'IBMPlexSansArabic_400Regular',

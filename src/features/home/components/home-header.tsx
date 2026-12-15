@@ -14,10 +14,6 @@ type HomeHeaderProps = {
   unreadCount: number;
 };
 
-/**
- * Top bar (reference "home screen"): notification bell on the start side (right in RTL), centred
- * DQA lockup, menu button on the end side (left). Each opens its drawer from its own screen edge.
- */
 export const HomeHeader = memo(function HomeHeader({ onOpenMenu, onOpenNotifications, unreadCount }: HomeHeaderProps) {
   return (
     <View style={styles.bar}>

@@ -47,17 +47,6 @@ type Params = { serviceId?: string; serviceTitle?: string; documentIds?: string 
 const DOCUMENTS_STEP = 3;
 const SUMMARY_STEP = REQUEST_STEPS.length - 1;
 
-/**
- * "طلب مراجعة مستندات": the customer sends documents to DQA for a (free, preliminary) review.
- * Entries: a service screen (A: `serviceId` / `serviceTitle`), "مستنداتي" (B: `documentIds`
- * preselected) or the requests list (C: a general request).
- *
- * One React Hook Form form across five steps (details, profile snapshot, contact preference,
- * documents, summary). New files are uploaded first with POST /api/documents (progress, retry,
- * remove), then the request is sent with their ids. The submission carries a `clientKey` created
- * once for this form session and reused on every retry, so a repeated send never creates a second
- * request. 422 field errors land on their fields (e.g. "profile.phone") and open their step.
- */
 export default function NewReviewRequestScreen() {
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<Params>();

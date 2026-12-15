@@ -29,10 +29,6 @@ import { ACCOUNTING_STATUSES, COMPANY_ROLES, LEGAL_ENTITIES } from '@/features/r
 
 const back = () => (router.canGoBack() ? router.back() : router.replace('/profile'));
 
-/**
- * "استكمال البيانات" (design dqa_profile.html) with the customer questions of the requirements PDF
- * (p.24). The form starts from the saved profile and is sent with PATCH /api/profile.
- */
 export default function CompleteProfileScreen() {
   const insets = useSafeAreaInsets();
   const { status, data, error, refresh } = useProfile();

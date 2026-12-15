@@ -5,12 +5,6 @@ import { Icon } from '@/components/ui/icon';
 import { colors, fontFamily, palette, radius, spacing } from '@/design-system';
 import { usePushNotifications } from '@/context/push-notifications-context';
 
-/**
- * Fixed bottom area of the notification panel / screen: the current push state and the two
- * working controls "تفعيل الإشعارات" / "غلق الإشعارات". The OS permission is only requested from
- * "تفعيل"; a denial is explained with a shortcut to the system settings. Turning push off never
- * affects the in-app inbox.
- */
 export function PushSettingsBar() {
   const push = usePushNotifications();
   const denied = push.permission === 'denied';

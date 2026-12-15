@@ -19,10 +19,6 @@ type ServiceAccordionCardProps = {
   onOpenService: (service: Service) => void;
 };
 
-/**
- * Service card of "جميع الخدمات" (references 12, 13): category, title and description with a +
- * toggle. Expanded, the card turns orange and lists the service's sub-services inline.
- */
 export const ServiceAccordionCard = memo(function ServiceAccordionCard({
   service,
   expanded,

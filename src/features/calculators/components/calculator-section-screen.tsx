@@ -22,12 +22,6 @@ import { CalculatorToolCard } from './calculator-tools';
 export const CALCULATOR_PAGE_KEYS: readonly CalculatorPageKey[] = ['tax', 'advisor', 'references'];
 export const isCalculatorPageKey = (value: unknown): value is CalculatorPageKey => typeof value === 'string' && (CALCULATOR_PAGE_KEYS as readonly string[]).includes(value);
 
-/**
- * "المستشار المالي": one advisor at a time, picked from a list (five long forms one under the other
- * would be a very long screen). The quick health check ("situation") is not shown (calculatorsApi).
- * The advisors' names are long ("قسم تأسيس الشركات والتعديلات والتراخيص والإيصال الإلكتروني"): each
- * option is a full-width row whose name wraps, never a one-line chip wider than the screen.
- */
 function AdvisorPage({ tools }: { tools: CalculatorTool[] }) {
   const situation = tools.filter((tool) => tool.kind !== 'advisor');
   const advisors = tools.filter((tool) => tool.kind === 'advisor');

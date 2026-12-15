@@ -25,10 +25,6 @@ export function splitParagraphs(text: string | null | undefined): string[] {
     .filter(Boolean);
 }
 
-/**
- * Paragraphs of one plain-text field. Text always wraps inside the available width (flexShrink,
- * no fixed heights), long unbroken words included.
- */
 export function TextParagraphs({ text, style, gap = 8 }: { text: string | null | undefined; style: StyleProp<TextStyle>; gap?: number }) {
   const parts = splitParagraphs(text);
   if (!parts.length) return null;
@@ -113,12 +109,6 @@ function Block({ block, variant, first }: BlockProps) {
   }
 }
 
-/**
- * Body of a content section: paragraphs, headings, lists (bullet / check / number), images and
- * note callouts, in the order published. Unknown block types are skipped.
- *  - 'legal': Terms / Privacy cards (13px body, as in their approved designs),
- *  - 'page':  "من نحن" cards (14px body, first paragraph darker).
- */
 export function ContentBlocks({ blocks, variant }: { blocks: readonly ContentBlock[] | null | undefined; variant: BlocksVariant }) {
   if (!Array.isArray(blocks) || !blocks.length) return null;
   const firstParagraph = blocks.findIndex((block) => block?.type === 'paragraph');

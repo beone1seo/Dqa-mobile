@@ -36,12 +36,6 @@ const CARD_BORDER = '#E6EBF3';
 
 type LegalSection = Extract<ContentSection, { type: 'content' }>;
 
-/**
- * Back from a document:
- *  - modal (opened from Register): dismiss onto the Register screen, still mounted with its state;
- *    if there is nothing under it (e.g. opened by a deep link), open Register;
- *  - page: the previous screen, or Home when there is none.
- */
 function goBack(presentation: LegalPresentation) {
   if (router.canGoBack()) router.back();
   else router.replace(presentation === 'modal' ? '/register' : '/');
@@ -74,11 +68,6 @@ function Section({ section, index, active, onMeasure, onSelect }: SectionProps) 
   );
 }
 
-/**
- * Exactly one active (orange) section: the one under the reading line while scrolling, the last one
- * at the bottom of the document. A tapped section becomes active, scrolls to the top and stays
- * active until the user scrolls by hand again.
- */
 function useActiveSection(count: number) {
   const [active, setActive] = useState(0);
   const offsets = useRef<number[]>([]);
@@ -122,16 +111,6 @@ function useActiveSection(count: number) {
   return { active, scrollRef, onScroll, select, release, onColumnLayout, measure };
 }
 
-/**
- * Terms of Use / Privacy Policy screen. The text is managed from the Admin Dashboard and loaded
- * from the backend (GET /api/pages/:key), reloaded on focus and by pull to refresh. The layout
- * reproduces the approved mobile designs: white header (back button, title, DQA mark), navy
- * document card, then one white card per numbered section, scrolling vertically.
- */
-/**
- * `documentId` is a page key: the two registration documents, or any page added in the Dashboard
- * with the "legal" layout (same design, neutral header icon).
- */
 export function LegalDocumentScreen({ documentId, presentation = 'page' }: { documentId: string; presentation?: LegalPresentation }) {
   const isModal = presentation === 'modal';
   const insets = useSafeAreaInsets();

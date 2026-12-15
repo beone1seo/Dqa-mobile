@@ -1,11 +1,6 @@
 import { api } from '../client';
 import type { Appointment, ReplyDestination } from '../requests';
 
-/**
- * "تواصل معانا" (/api/contact). The contact details and social links are managed in the Dashboard
- * ("بيانات التواصل"); the app bundles none. Guests can send a message; the conversations are the
- * signed-in customer's own (the session decides, no user id is ever sent).
- */
 
 /** One phone, WhatsApp number or email; `href` opens it (tel:, https://wa.me/, mailto:). */
 export type ContactChannel = { id: string; label: string; value: string; href: string };

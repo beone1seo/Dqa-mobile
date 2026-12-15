@@ -8,11 +8,6 @@ import { colors, fontFamily, spacing } from '@/design-system';
 import { NotificationInbox } from './notification-inbox';
 import { PushSettingsBar } from './push-settings-bar';
 
-/**
- * Notification panel (references 25-26): grows out of the right screen edge (the bell's side),
- * opposite to the side menu, and opens independently of it. The inbox scrolls; the push settings
- * stay fixed at the bottom.
- */
 export function NotificationPanel({ visible, onClose, onRequestLogin }: { visible: boolean; onClose: () => void; onRequestLogin: () => void }) {
   return (
     <SideDrawer visible={visible} side="right" onClose={onClose} accessibilityLabel="الإشعارات">

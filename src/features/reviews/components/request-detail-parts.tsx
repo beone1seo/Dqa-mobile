@@ -315,10 +315,6 @@ const replySchema = z.object({
 });
 type ReplyValues = z.infer<typeof replySchema>;
 
-/**
- * Documents to attach (saved ones and new uploads) and, for replies, the message. `onSubmit`
- * receives the ids to send; errors are shown in the form.
- */
 function AttachForm({
   title,
   excludeIds,

@@ -19,25 +19,10 @@ const REVEAL_DELAY_MS = 80;
 
 const RevealContext = createContext<(() => void) | null>(null);
 
-/**
- * Inside a KeyboardAwareScrollView: scrolls the focused input above the keyboard. TextField calls
- * it on focus, so moving between fields while the keyboard stays open keeps the field visible.
- */
 export function useRevealFocusedInput(): (() => void) | null {
   return use(RevealContext);
 }
 
-/**
- * ScrollView that keeps the focused text input visible above the software keyboard.
- *
- * The app is edge-to-edge on Android (gradle `edgeToEdgeEnabled=true`), so the window is no longer
- * resized by `adjustResize` and a KeyboardAvoidingView without a behavior leaves the keyboard
- * covering the lower fields (password / confirm password on Register). Instead, this view:
- *  - adds the keyboard height as bottom padding, so the last fields can scroll above it;
- *  - scrolls the focused input into the visible area when the keyboard opens and on every focus.
- * It measures the real overlap, so it also behaves when the OS does resize the window (no
- * double adjustment), and it works the same on iOS. `scrollRef` lets a screen scroll it itself.
- */
 export function KeyboardAwareScrollView({
   children,
   contentContainerStyle,

@@ -5,16 +5,6 @@ import { API_CONFIG, CLIENT_PLATFORM } from '@/api';
 import { notificationsApi } from '@/api/notifications';
 import { tokenStorage } from '@/features/auth/token-storage';
 
-/**
- * Real-time inbox events (Server-Sent Events from GET /api/notifications/stream).
- *
- * Native: expo/fetch streams the response body, with the Bearer access token. Web (Expo web): the
- * browser fetch with the HttpOnly session cookies. The server ends the stream when the access token
- * it was opened with expires or the session is revoked; the client renews the session through the
- * API client (refresh-token rotation) and reconnects with backoff. Each (re)connection starts with a
- * `ready` event, on which the inbox is re-fetched, so events missed while offline or in the
- * background are never lost.
- */
 type StreamEvent = { name: string; data: unknown };
 
 const MAX_BACKOFF_MS = 30_000;

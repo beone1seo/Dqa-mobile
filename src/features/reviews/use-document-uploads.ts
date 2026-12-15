@@ -21,11 +21,6 @@ export type UploadItem = {
 
 let sequence = 0;
 
-/**
- * New files attached in a review flow: each one is uploaded to "مستنداتي" with the existing
- * POST /api/documents (real progress), can be retried when it fails and removed from the selection
- * before sending. Only the ids of the uploaded documents are sent with the request / reply.
- */
 export function useDocumentUploads() {
   const [items, setItems] = useState<UploadItem[]>([]);
   const mounted = useRef(true);

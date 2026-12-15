@@ -20,15 +20,6 @@ import { isObjectId } from '@/features/reviews/request-form';
 import { formatDate, labelOf, TRANSACTION_VOLUMES } from '@/features/reviews/reviews-meta';
 import { useReviewRequest } from '@/features/reviews/use-review-request';
 
-/**
- * One request of the customer, a questionnaire's or a document review (GET /api/review-requests/:id):
- * header (kind, number, service, date, status), what DQA asks for, the appointment, quotations
- * (accept / reject the open one), messages and replies, the attached documents (add more while
- * allowed), reports and deliverables, the questionnaire's answers, the status timeline and the
- * contact details sent with the request. Every action answers the full request, which replaces
- * what is on screen. Opened from "طلباتي", after sending a request, from "مستنداتي" and from
- * notifications; ?focus=documents goes straight to the documents with their upload form open.
- */
 export default function ReviewRequestScreen() {
   const insets = useSafeAreaInsets();
   const params = useLocalSearchParams<{ id?: string; focus?: string }>();

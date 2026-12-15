@@ -8,10 +8,6 @@ import { colors, fontFamily } from '@/design-system';
 
 const openSearch = () => router.push('/search');
 
-/**
- * Home's search bar: drawn like the app's search field, it opens the full-screen search (with the
- * keyboard up) instead of filtering Home in place.
- */
 export const SearchLauncher = memo(function SearchLauncher({ placeholder = 'ابحث عن خدمة أو استشارة…' }: { placeholder?: string }) {
   return (
     <Pressable

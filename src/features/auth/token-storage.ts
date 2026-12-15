@@ -1,9 +1,5 @@
 import * as SecureStore from 'expo-secure-store';
 
-/**
- * Native session storage. The refresh token lives in the platform keystore (iOS Keychain /
- * Android Keystore) via expo-secure-store; the short-lived access token is kept in memory only.
- */
 const REFRESH_TOKEN_KEY = 'dqa.auth.refreshToken.v1';
 const OPTIONS: SecureStore.SecureStoreOptions = { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY };
 

@@ -1,7 +1,3 @@
-/**
- * Icons of the social links (the links themselves, their names and order come from the Dashboard:
- * GET /api/contact). Same keys as the backend's SOCIAL_ICONS and the website.
- */
 const WEBSITE: number = require('@/assets/images/social/website.svg');
 const SOCIAL_ICONS: Record<string, number> = {
   facebook: require('@/assets/images/social/facebook.svg'),

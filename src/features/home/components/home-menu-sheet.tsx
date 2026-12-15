@@ -24,11 +24,6 @@ type HomeMenuSheetProps = {
   onDeleteAccount: () => void;
 };
 
-/**
- * Side menu of Home (references 23 signed in / 24 guest): grows out of the left screen edge (the
- * side of the menu button). Header with close, DQA lockup and welcome; the menu entries; the
- * session action pinned at the bottom (logout, or login for guests).
- */
 export const HomeMenuSheet = memo(function HomeMenuSheet({ visible, isGuest, onClose, onSessionAction, canDeleteAccount, onDeleteAccount }: HomeMenuSheetProps) {
   const run = (action: () => void) => () => {
     onClose();

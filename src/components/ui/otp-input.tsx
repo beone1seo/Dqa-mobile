@@ -20,13 +20,6 @@ export type OtpInputProps = {
   accessibilityLabel?: string;
 };
 
-/**
- * One-time-code input drawn as `length` boxes (design screen 9). Controlled: the parent owns
- * `value` (digits only). Focused box: brand orange; error: red (global input standard).
- * A single invisible TextInput captures typing,
- * pasting and OS code autofill (iOS "From Messages/Mail", Android SMS retriever); the boxes only
- * display its value. Codes read left-to-right, also in the RTL layout.
- */
 export const OtpInput = memo(function OtpInput({
   value,
   onChange,

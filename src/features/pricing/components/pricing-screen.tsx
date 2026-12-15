@@ -151,12 +151,6 @@ function PricingSkeleton() {
   );
 }
 
-/**
- * "أسعارنا" (design reference dqa_pricing.html): header (back, title, DQA mark), navy intro card,
- * collapsible price sections (rows or package cards) and the "اطلب عرض سعر" call to action (the
- * office contact form, like the services' booking action). Everything comes from GET /api/pricing,
- * managed in the Dashboard's "إدارة الأسعار"; reloaded on focus and by pull to refresh.
- */
 export function PricingScreen() {
   const insets = useSafeAreaInsets();
   const { status, pricing, refreshing, error, retry, refresh } = usePricing();

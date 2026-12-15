@@ -7,15 +7,6 @@ import expo.modules.kotlin.exception.Exceptions
 import expo.modules.kotlin.modules.Module
 import expo.modules.kotlin.modules.ModuleDefinition
 
-/**
- * Launcher icon switching. Every icon is an <activity-alias> of MainActivity with its own icon
- * (plugins/with-seasonal-app-icons.js): exactly one alias is enabled and shows in the launcher.
- *
- * Changing the enabled alias is done with DONT_KILL_APP, and the app only calls setIcon while it is
- * in the background (src/features/app-icon), so a session in use is never closed by it. Some
- * launchers still refresh or drop the app's home-screen shortcut / recent task when the alias
- * changes: that happens while the app is not in use, and the account stays signed in.
- */
 class DqaAppIconModule : Module() {
   private val context: Context
     get() = appContext.reactContext ?: throw Exceptions.ReactContextLost()
@@ -51,11 +42,6 @@ class DqaAppIconModule : Module() {
     /** The icon the launcher shows now: "default", "ramadan" or "eid". */
     Function("getIcon") { currentIcon() }
 
-    /**
-     * Shows `icon` in the launcher. Returns false when nothing changed (already shown, unknown
-     * icon, or a build without the aliases). The new alias is enabled before the old one is
-     * disabled, so the app is never left without a launcher entry.
-     */
     Function("setIcon") { icon: String ->
       if (icon !in ICONS || !ICONS.all { isDeclared(it) }) return@Function false
       if (currentIcon() == icon) return@Function false

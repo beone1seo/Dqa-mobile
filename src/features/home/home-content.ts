@@ -1,10 +1,5 @@
 import type { IconName } from '@/design-system';
 
-/**
- * Static marketing copy of the Home screen (design reference "home screen", Design B).
- * The "خدماتنا" cards are not here: they come from the backend catalogue (main services marked
- * "show on Home" in the Admin Dashboard), see use-home.ts.
- */
 
 /** One card of Home's "خدماتنا" grid (built from a main service of the backend catalogue). */
 export type HomeService = {

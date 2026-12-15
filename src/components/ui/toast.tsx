@@ -8,10 +8,6 @@ import { colors, fontFamily, radius, spacing } from '@/design-system';
 import { AppText } from './app-text';
 import { Icon } from './icon';
 
-/**
- * Short confirmation shown at the top of the screen, under the status bar / notch, then hidden
- * after `durationMs`. Announced to screen readers. Render it conditionally (`message` set).
- */
 export function Toast({ message, onHide, durationMs = 4500 }: { message: string; onHide: () => void; durationMs?: number }) {
   const insets = useSafeAreaInsets();
   useEffect(() => {

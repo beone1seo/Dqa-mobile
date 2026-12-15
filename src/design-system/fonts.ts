@@ -12,10 +12,6 @@ import { SplineSansMono_500Medium } from '@expo-google-fonts/spline-sans-mono/50
 
 import { fontFamily } from './tokens/typography';
 
-/**
- * Text font files loaded once at startup (see src/app/_layout.tsx).
- * Keys must match the family names in tokens/typography.ts.
- */
 export const TEXT_FONTS = {
   [fontFamily.arabic[400]]: IBMPlexSansArabic_400Regular,
   [fontFamily.arabic[500]]: IBMPlexSansArabic_500Medium,

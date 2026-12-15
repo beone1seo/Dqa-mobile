@@ -27,11 +27,6 @@ export type OtpVerificationViewProps = {
   footer?: ReactNode;
 };
 
-/**
- * OTP verification screen (design screen 9), shared by email verification and password recovery.
- * The two flows stay separate: each passes its own verify/resend actions (different endpoints,
- * different OTP purposes on the server).
- */
 export function OtpVerificationView({ heroCaption, title = 'رمز التحقق', subtitle, maskedEmail, timers, onVerify, onResend, footer }: OtpVerificationViewProps) {
   const otp = useOtpVerification({ timers, onVerify, onResend });
   const resendLabel =

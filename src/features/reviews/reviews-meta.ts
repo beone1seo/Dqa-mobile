@@ -10,11 +10,6 @@ import type {
 } from '@/api/reviews';
 import type { IconName } from '@/design-system';
 
-/**
- * Options and Arabic labels of the review request ("طلبات المراجعة") enums. Values are the
- * backend's (modules/reviews/review.constants.ts); the API also returns its own labels, which the
- * screens prefer whenever a response carries them.
- */
 
 type Option<T extends string> = { value: T; label: string };
 

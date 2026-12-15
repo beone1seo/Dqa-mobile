@@ -22,10 +22,6 @@ export type IconProps = {
   accessibilityLabel?: string;
 };
 
-/**
- * Material Symbols Outlined icon. The icon font is loaded lazily the first time
- * an icon is rendered, so screens without icons do not pay for it.
- */
 export const Icon = memo(function Icon({
   name,
   size = iconSize.lg,

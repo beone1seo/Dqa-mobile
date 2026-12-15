@@ -21,13 +21,6 @@ type SideDrawerProps = {
   children: ReactNode;
 };
 
-/**
- * Full-height panel that grows out of a screen edge (design references 23-26): it slides in from
- * the edge while expanding (scale + corner radius anchored on that edge), over a dimming overlay.
- * Closes with the close control inside, a tap on the overlay, or Android Back; the closing
- * animation plays before it unmounts. Sidebar and notification panel are two independent drawers
- * on opposite edges.
- */
 export function SideDrawer({ visible, side, onClose, accessibilityLabel, children }: SideDrawerProps) {
   const { width: screenWidth } = useWindowDimensions();
   const insets = useSafeAreaInsets();

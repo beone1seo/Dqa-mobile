@@ -24,11 +24,6 @@ const DEFAULT_VALUES: RegisterValues = {
   legalConsent: false,
 };
 
-/**
- * Registration form values -> API body (names and email normalized, optional volume omitted).
- * The form only submits once the consent box is checked; the body then carries the versions of
- * the documents in force (from the backend), which the backend checks again.
- */
 const toRegisterBody = (values: RegisterValues, versions: LegalVersions): RegisterBody => ({
   firstName: normalizeName(values.firstName),
   secondName: normalizeName(values.secondName),
@@ -41,10 +36,6 @@ const toRegisterBody = (values: RegisterValues, versions: LegalVersions): Regist
   legalConsent: legalConsentBody(versions),
 });
 
-/**
- * The backend refused the accepted document versions (documents updated meanwhile): its message
- * is shown under the consent box, whatever nested key it used (e.g. `legalConsent.termsVersion`).
- */
 function legalConsentError(error: unknown): ApiClientError | null {
   if (!isApiClientError(error) || error.status !== 422) return null;
   const key = Object.keys(error.fieldErrors).find((field) => field === 'legalConsent' || field.startsWith('legalConsent.'));

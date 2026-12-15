@@ -21,10 +21,6 @@ export type InboxNotification = {
 export type InboxPage = { items: InboxNotification[]; nextCursor: string | null; unreadCount: number };
 export type NotificationPreferences = { pushEnabled: boolean; updatedAt: string | null };
 
-/**
- * Signed-in user's notification inbox and account-wide preference (/api/notifications).
- * Every action is persisted by the backend; the app only reflects its answers.
- */
 export const listNotifications = (options: { cursor?: string | null; limit?: number } = {}) =>
   api.get<InboxPage>('/notifications', {
     params: { ...(options.cursor && { cursor: options.cursor }), ...(options.limit && { limit: options.limit }) },

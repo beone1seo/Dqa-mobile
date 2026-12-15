@@ -1,15 +1,6 @@
 // Subpath import: bundles only the 400 weight instead of all 14 Material Symbols variants.
 import { MaterialSymbols_400Regular } from '@expo-google-fonts/material-symbols/400Regular';
 
-/**
- * Material Symbols Outlined (weight 400) is the only icon set used by DQA,
- * on mobile and on the website.
- *
- * Icons render as font glyphs, so each name maps to its codepoint.
- * Names are the official Material Symbols names (https://fonts.google.com/icons),
- * which the website uses as ligatures, so both platforms share one vocabulary.
- * To add an icon, look up its codepoint on fonts.google.com/icons and add it here.
- */
 export const ICON_FONT_FAMILY = 'MaterialSymbolsOutlined_400';
 export const ICON_FONT = { [ICON_FONT_FAMILY]: MaterialSymbols_400Regular };
 

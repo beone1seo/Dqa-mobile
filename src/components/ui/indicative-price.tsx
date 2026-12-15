@@ -15,10 +15,6 @@ type IndicativePriceProps = {
   showLabel?: boolean;
 };
 
-/**
- * "السعر الاسترشادي" as the backend returned it (same data as the website). Nothing is rendered
- * without a real price: no placeholder, no zero, no bundled fallback.
- */
 export function IndicativePrice({ price, variant = 'card', showLabel = false }: IndicativePriceProps) {
   if (!price || !(Number(price.amount) > 0)) return null;
   const amount = Number(price.amount).toLocaleString('ar-EG');
@@ -55,11 +51,6 @@ export function IndicativePrice({ price, variant = 'card', showLabel = false }: 
 /** "7٬500 جنيه مصري / شهريًا" */
 export const priceText = (price: Price) => `${Number(price.amount).toLocaleString('ar-EG')} ${price.currency}${price.period ? ` / ${price.period}` : ''}`;
 
-/**
- * Price of one chosen questionnaire answer (backend-resolved from "أسعارنا", same data as the
- * website). Labelled "سعر هذا الاختيار" so it is never mistaken for the service's overall
- * "السعر الاسترشادي".
- */
 export function AnswerPrice({ price }: { price?: Price | null }) {
   if (!price || !(Number(price.amount) > 0)) return null;
   return (

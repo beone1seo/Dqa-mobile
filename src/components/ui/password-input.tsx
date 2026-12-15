@@ -18,13 +18,6 @@ export type PasswordInputProps = Omit<
   children?: ReactNode;
 };
 
-/**
- * The single password field used everywhere (registration, login, reset, and the future change
- * password screen). Design reference 5: eye toggle inside the field (left in RTL), icon at the start.
- *
- * Every instance keeps its own visibility state, toggling never changes or clears the value, and
- * the field stays a native secure input when hidden (no autocorrect/capitalization, OS autofill).
- */
 export const PasswordInput = memo(
   forwardRef<TextInputHandle, PasswordInputProps>(function PasswordInput(
     { icon = 'lock', autoComplete = 'current-password', disabled, ...props },

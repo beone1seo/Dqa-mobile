@@ -10,13 +10,6 @@ import { clearDocumentCache } from '@/features/documents/document-files';
 import { clearAllDrafts } from '@/features/questionnaire/draft';
 import { clearReviewFileCache } from '@/features/reviews/review-files';
 
-/**
- * Session states:
- *  - loading:       restoring the previous session at launch
- *  - signedOut:     no session; the auth screens are shown
- *  - guest:         browsing without an account (no token, no permissions)
- *  - authenticated: signed in with a server session
- */
 export type AuthStatus = 'loading' | 'signedOut' | 'guest' | 'authenticated';
 
 /** Pending email verification (after registration, or login to an unverified account). */
@@ -193,19 +186,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setStatus('guest');
   }, []);
 
-  /**
-   * Leaves the current session and shows the auth screens.
-   *  - Guests have no server session: they leave guest mode immediately, with no request (the
-   *    notification panel's "تسجيل الدخول" used to wait on a pointless /auth/logout call and
-   *    looked stuck, or never moved on when the server was slow or unreachable).
-   *  - Signed-in users: the local session is cleared first so the UI never waits on the network,
-   *    then the server session is revoked with the captured refresh token.
-   */
-  /**
-   * Account deletion: the server revokes every session and removes the push tokens, so nothing is
-   * sent to /auth/logout afterwards. Locally: tokens, guest flag, flows in progress, unfinished
-   * questionnaires and downloaded files are cleared, and the auth screens (Login) are shown.
-   */
   const deleteAccount = useCallback(async () => {
     await authApi.deleteAccount();
     await writeGuestMode(false);

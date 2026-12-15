@@ -1,12 +1,6 @@
 import type { ServiceNode } from '@/api/catalog';
 import { ICON_GLYPHS, type IconName } from '@/design-system';
 
-/**
- * DQA services catalogue: types and lookups over the backend tree (GET /api/services, managed
- * from the Admin Dashboard). There is no bundled catalogue: the data comes from catalog-store.ts.
- * A main service and its sub-services share one shape and nest to any depth; a node is
- * addressed by its slug path from the main service (route /services/[serviceId]/[...path]).
- */
 
 export type { HealthCheckEmergencyAction, HealthCheckFlow, HealthCheckOptionData, HealthCheckQuestion, ServiceNode } from '@/api/catalog';
 

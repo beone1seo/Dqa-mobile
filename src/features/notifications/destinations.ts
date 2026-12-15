@@ -4,23 +4,12 @@ import { Linking } from 'react-native';
 import type { NotificationDestination } from '@/api/notifications';
 import { isPageKey, pageRoute } from '@/features/pages/page-routes';
 
-/**
- * Notification deep links. The backend stores a stable destination identifier with each
- * notification (backend: notification-destinations.ts), never a URL; this is the app's single
- * mapping from those identifiers to Expo Router screens (the website keeps its own mapping to its
- * routes). Unknown identifiers fall back to the inbox.
- */
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 
 export const isNotificationId = (value: unknown): value is string => typeof value === 'string' && OBJECT_ID.test(value);
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-/**
- * Service / sub-service screen from its slug path ("company-formation/new-company", refreshed by
- * the backend when the notification is sent) and its stable id: if the path is no longer current
- * (a slug changed later), the screen finds the service by id, or resolves the old address.
- */
 function serviceHref(path: unknown, id: unknown): Href {
   const parts = typeof path === 'string' ? path.split('/') : [];
   const [serviceId, ...rest] = parts;

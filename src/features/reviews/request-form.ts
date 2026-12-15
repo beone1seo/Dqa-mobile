@@ -8,10 +8,6 @@ import { toAsciiDigits } from '@/utils/digits';
 
 import { REVIEW_LIMITS } from './reviews-meta';
 
-/**
- * The "طلب مراجعة مستندات" form: one React Hook Form form for every step, validated with Zod.
- * Rules mirror the backend (modules/reviews/reviews.validation.ts), which checks them again.
- */
 
 const OBJECT_ID = /^[a-f0-9]{24}$/i;
 export const isObjectId = (value: unknown): value is string => typeof value === 'string' && OBJECT_ID.test(value);
@@ -185,10 +181,6 @@ export function toCreateBody(values: RequestFormValues, options: { clientKey: st
 
 const FORM_FIELDS = new Set<string>(REQUEST_STEPS.flatMap((step) => step.fields));
 
-/**
- * 422 field errors of the API (keys like "profile.phone", "documents", "documents.0.id") -> form
- * fields, and the first step that has one. Anything else is a form-level message.
- */
 export function mapServerErrors(error: unknown): { fields: [FieldPath<RequestFormValues>, string][]; formError: string | null; step: number | null } {
   if (!isApiClientError(error)) return { fields: [], formError: 'حدث خطأ غير متوقع، حاول مرة أخرى', step: null };
   const fields: [FieldPath<RequestFormValues>, string][] = [];

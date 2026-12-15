@@ -15,12 +15,6 @@ import { NotificationInbox } from '@/features/notifications/components/notificat
 import { PushSettingsBar } from '@/features/notifications/components/push-settings-bar';
 import { destinationHref, isNotificationId, openExternalDestination } from '@/features/notifications/destinations';
 
-/**
- * Notification inbox screen (signed in only), also the entry point of push deep links:
- *  - ?open=<id>: the tapped notification is loaded, marked read and its destination opened in place
- *    of this screen. A deleted / foreign / unknown notification shows an explanation instead.
- *  - ?focus=<id>: highlights one notification of the list.
- */
 export default function NotificationsScreen() {
   const params = useLocalSearchParams<{ open?: string; focus?: string }>();
   const insets = useSafeAreaInsets();

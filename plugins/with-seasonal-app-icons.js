@@ -1,12 +1,3 @@
-/**
- * Seasonal launcher icons (Android). Declares one <activity-alias> of MainActivity per icon packaged
- * in the app (modules/dqa-app-icon/android/src/main/res): "Default" (the app icon, enabled) and
- * "Ramadan" / "Eid" (disabled). The launcher entry (MAIN + LAUNCHER) moves from MainActivity to the
- * aliases; MainActivity keeps every other intent filter (deep links), so links and notifications
- * still open it directly. The app enables one alias at a time (modules/dqa-app-icon).
- *
- * iOS is not configured: alternate icons there need a system alert while the app is open.
- */
 const { AndroidConfig, withAndroidManifest } = require('expo/config-plugins');
 
 const ICONS = [

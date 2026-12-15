@@ -12,11 +12,6 @@ type State = {
   error: string | null;
 };
 
-/**
- * The signed-in user's profile from the backend (GET /api/profile). Call `refresh` on focus: the
- * skeleton is shown until the first answer, later refreshes keep the data on screen. Every answer
- * also updates the session's user (greeting on Home, names).
- */
 export function useProfile() {
   const { updateUser } = useAuth();
   const [state, setState] = useState<State>({ status: 'idle', data: null, refreshing: false, error: null });
@@ -43,10 +38,6 @@ export function useProfile() {
   return { ...state, refresh };
 }
 
-/**
- * One-shot confirmation from the edit / complete screens to the profile screen, read when it
- * regains focus. Holds a message only, never profile data.
- */
 let pendingNotice: string | null = null;
 
 export function announceProfileSaved(message: string): void {

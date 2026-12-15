@@ -12,10 +12,6 @@ import { AuthScreenLayout } from './auth-screen-layout';
 import { OtpVerificationView } from './otp-verification-view';
 import { PasswordStrengthMeter } from './password-strength-meter';
 
-/**
- * Password recovery screens, shared by Login and by "تغيير كلمة المرور" of a signed-in user (see
- * recovery-flow.ts). One flow: email code -> verification -> new password -> sign in again.
- */
 
 /** Forgot password (design screen 8): request a recovery code by email. */
 export function ForgotPasswordView({ flow }: { flow: RecoveryFlow }) {
@@ -56,10 +52,6 @@ export function ForgotPasswordView({ flow }: { flow: RecoveryFlow }) {
   );
 }
 
-/**
- * Password-recovery code verification. Separate from registration verification: it calls the
- * recovery endpoints, and only a verified recovery code unlocks the New Password screen.
- */
 export function VerifyResetOtpView({ flow }: { flow: RecoveryFlow }) {
   const { recovery, verifyRecoveryOtp, resendRecovery } = useAuth();
   const routes = RECOVERY_ROUTES[flow];

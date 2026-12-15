@@ -16,14 +16,6 @@ import { newClientKey } from '@/features/reviews/reviews-meta';
 
 import { keepCallbackDraft, takeCallbackDraft } from '../callback-draft';
 
-/**
- * "محتاج مساعدة من فريق دقة؟" (reference "home screen", scrolled view): name, mobile number and an
- * optional inquiry type. A call-back request for signed-in customers (POST
- * /api/contact/callback-requests, which refuses guests): it becomes one of their conversations in
- * "طلباتي". A guest who sends it is offered Login / Register; what they typed comes back in the form
- * after signing in (callback-draft.ts), and `onRestored` lets Home scroll to it. The full form, open
- * to guests, is the "تواصل معانا" screen.
- */
 export const ContactSection = memo(function ContactSection({ onRestored }: { onRestored?: (y: number) => void }) {
   const { status, logout } = useAuth();
   const signedIn = status === 'authenticated';

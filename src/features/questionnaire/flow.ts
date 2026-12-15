@@ -1,13 +1,5 @@
 import type { IndicativePrice, QuestionnaireAnswer, ServiceMessage, ServiceOption, ServiceQuestion, ServiceQuestionnaireData } from '@/api/catalog';
 
-/**
- * Walking through a service's questions. The questions, answers and paths all come from
- * GET /api/services/<id>/questionnaire; these helpers only follow them, with the backend's rule: an
- * answer that leads to a question already answered ends the flow.
- *
- * `answers` is the path so far, first question first.
- * Keep in sync with the DQA website: src/features/questionnaire/flow.js.
- */
 
 type Flow = ServiceQuestionnaireData;
 type Answers = readonly QuestionnaireAnswer[];
@@ -71,10 +63,6 @@ export function messagesOf(flow: Flow, answers: Answers): ServiceMessage[] {
 /** A price the backend returned for an answer (read live from "أسعارنا"); null when there is none. */
 export const answerPrice = (option: ServiceOption | null | undefined): IndicativePrice | null => (option?.price && Number(option.price.amount) > 0 ? option.price : null);
 
-/**
- * The chosen answers that carry a price, in path order, for the result step. One entry per answer:
- * prices are never added up (an answer's price is not the service's total).
- */
 export const pricedAnswers = (flow: Flow, answers: Answers) =>
   answered(flow, answers).flatMap(({ question, option }) => {
     const price = answerPrice(option);

@@ -1,9 +1,5 @@
 import type { QuestionnaireAnswer } from '@/api/catalog';
 
-/**
- * Unfinished answers, kept in memory while the app runs: leaving a service and coming back, or
- * signing in, continues where the customer stopped. Only question / answer ids.
- */
 export type QuestionnaireDraft = {
   answers: QuestionnaireAnswer[];
   index: number;

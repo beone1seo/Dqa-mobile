@@ -15,11 +15,6 @@ type State = {
 
 const INITIAL: State = { status: 'loading', pricing: null, refreshing: false, error: null };
 
-/**
- * The price list (GET /api/pricing), from the backend only. Reloaded every time the screen gains
- * focus, so a change saved in the Dashboard shows when the user comes back; pull to refresh reloads
- * it on demand. A failed refresh keeps the prices already shown (same pattern as useContentPage).
- */
 export function usePricing() {
   const [state, setState] = useState<State>(INITIAL);
   const request = useRef(0);

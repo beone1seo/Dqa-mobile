@@ -7,10 +7,6 @@ import { colors, palette, radius, spacing } from '@/design-system';
 
 type HealthCheckEmergencyCardProps = { eyebrow: string; text: string; action: string; onPress: () => void };
 
-/**
- * Emergency card of the health check (reference 16), shown for "جالي إخطار": navy card with an
- * orange border, support icon, fast-response line, and the orange "call me now" button.
- */
 export const HealthCheckEmergencyCard = memo(function HealthCheckEmergencyCard({ eyebrow, text, action, onPress }: HealthCheckEmergencyCardProps) {
   return (
     <View style={styles.card} accessibilityRole="alert">

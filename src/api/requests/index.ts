@@ -1,10 +1,6 @@
 import type { IndicativePrice, ServiceMessage } from '../catalog';
 import { api } from '../client';
 
-/**
- * "طلباتي" (/api/my-requests): service requests, document reviews and contact messages of the
- * signed-in customer in one list. `kind` tells which screen opens an item.
- */
 
 /** Date, time and place the team set; `mapUrl` is a Google Maps link. */
 export type Appointment = { date: string; time: string; dateLabel: string; timeLabel: string; location: string; mapUrl: string | null };

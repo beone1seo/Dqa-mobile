@@ -1,7 +1,3 @@
-/**
- * Shared API contract types. These mirror the backend response envelope
- * (backend/src/utils/ApiResponse.ts).
- */
 
 export interface ApiSuccessResponse<T> {
   success: true;

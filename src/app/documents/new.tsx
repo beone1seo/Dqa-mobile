@@ -26,12 +26,6 @@ type Errors = { name?: string | null; category?: string | null; file?: string | 
 
 const NOTES_MAX = 500;
 
-/**
- * "إضافة مستند جديد" (reference 35), opened from "مستنداتي". The file is chosen with the system
- * picker, checked here for type and size, then uploaded to POST /api/documents (the backend checks
- * the real content again and records the document under the signed-in account). The button shows
- * the real upload progress; nothing is reported as saved before the server confirms it.
- */
 export default function NewDocumentScreen() {
   const insets = useSafeAreaInsets();
   const [name, setName] = useState('');

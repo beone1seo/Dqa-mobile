@@ -3,10 +3,6 @@ import { api } from '../client';
 import type { CustomerDocument } from '../documents';
 import type { Appointment, ReplyDestination, RequestAnswer, RequestSource } from '../requests';
 
-/**
- * The signed-in customer's review requests ("طلبات المراجعة", /api/review-requests). The backend
- * scopes every call to the session's account; statuses only change through the dedicated actions.
- */
 
 export type ReviewStatus = 'submitted' | 'under_review' | 'info_required' | 'reviewed' | 'offer_sent' | 'accepted' | 'rejected' | 'completed';
 export type ContactPreference = 'whatsapp' | 'call' | 'office';

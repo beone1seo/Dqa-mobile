@@ -4,11 +4,6 @@ import { Platform } from 'react-native';
 import { ACCEPTED_EXTENSIONS, ACCEPTED_MIME_TYPES } from './documents-meta';
 import type { PickedFile } from './components/upload-form-parts';
 
-/**
- * Opens the system file picker (several files) and checks each file's type and size, with the
- * same rules as the "إضافة مستند جديد" form (the backend checks the real content again).
- * Returns the accepted files and one Arabic message per rejected file.
- */
 export async function pickDocumentFiles(maxBytes: number): Promise<{ files: PickedFile[]; rejected: string[] }> {
   const result = await DocumentPicker.getDocumentAsync({ type: ACCEPTED_MIME_TYPES, copyToCacheDirectory: true, multiple: true });
   if (result.canceled) return { files: [], rejected: [] };

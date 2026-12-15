@@ -4,10 +4,6 @@ import { useAuth } from '@/context/auth-context';
 import { InlineLink } from '@/features/auth/components/auth-bits';
 import { OtpVerificationView } from '@/features/auth/components/otp-verification-view';
 
-/**
- * Email verification after registration (design screen 9). Only reachable with a pending
- * verification ticket; on success the session starts and the root navigator opens Home.
- */
 export default function VerifyEmailScreen() {
   const { verification, verifyEmail, resendVerification, cancelVerification } = useAuth();
   if (!verification) return <Redirect href="/login" />;

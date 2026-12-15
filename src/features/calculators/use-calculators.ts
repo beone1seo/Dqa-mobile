@@ -15,10 +15,6 @@ type LoadState<T> = {
   errorStatus: number | null;
 };
 
-/**
- * Loads `fetcher` when the screen gains focus (a change saved in the Dashboard shows when the user
- * comes back) and on pull to refresh; a failed refresh keeps what is on screen (as usePricing).
- */
 function useFocusedResource<T>(fetcher: () => Promise<T>, fallbackError: string) {
   const [state, setState] = useState<LoadState<T>>({ status: 'loading', data: null, refreshing: false, error: null, errorStatus: null });
   const request = useRef(0);
@@ -65,10 +61,6 @@ export function useCalculatorPage(key: CalculatorPageKey) {
   return useFocusedResource<CalculatorPage>(fetcher, 'تعذر تحميل الصفحة، حاول مرة أخرى');
 }
 
-/**
- * One calculation on the backend (POST /api/calculators/tools/:key/calculate): the app never
- * computes a tax or picks a recommendation itself.
- */
 export function useCalculation<R>(toolKey: string) {
   const [state, setState] = useState<{ result: R | null; loading: boolean; error: string | null; fieldErrors: Record<string, string> }>({
     result: null,

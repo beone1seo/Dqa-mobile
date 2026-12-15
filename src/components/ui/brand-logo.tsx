@@ -5,11 +5,6 @@ import { StyleSheet } from 'react-native';
 import { AppText } from './app-text';
 import { DirectionView } from './direction-view';
 
-/**
- * Official DQA symbol variants: unmodified copies of png_dqa_symbol_*.png (1024x1024).
- * The mark fills ~80% of the canvas (818 / 1024); the built-in padding provides the official
- * optical centering, which matches the approved designs.
- */
 const SYMBOLS = {
   /** Navy + orange, for light backgrounds. */
   dark: require('@/assets/images/brand/dqa-symbol-primary.png'),

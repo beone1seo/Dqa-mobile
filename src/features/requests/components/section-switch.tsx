@@ -10,11 +10,6 @@ import type { MyRequestsSection } from '../navigation';
 
 type Item = { value: MyRequestsSection; label: string; icon: IconName; count?: number | null };
 
-/**
- * The two sections of "طلباتي", side by side: "الطلبات المقدمة" (service requests and document
- * reviews) and "المحادثات والرسائل" (conversations with DQA). The selected one is navy, like the
- * selected filter chips.
- */
 export const SectionSwitch = memo(function SectionSwitch({ items, value, onChange }: { items: readonly Item[]; value: MyRequestsSection; onChange: (value: MyRequestsSection) => void }) {
   return (
     <View style={styles.track} accessibilityRole="tablist">

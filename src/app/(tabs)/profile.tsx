@@ -42,11 +42,6 @@ function establishmentRows({ user, profile }: ProfileData) {
   return rows.filter((row): row is { label: string; value: string; ltr?: boolean } => !!row.value);
 }
 
-/**
- * "حسابي" (design dqa_profile_mobile_app.html): the signed-in user's own data from GET /api/profile,
- * refreshed on focus; account settings, notifications, legal documents and sign-out. Guests get the
- * sign-in prompt, as on "مستنداتي".
- */
 export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const auth = useAuth();

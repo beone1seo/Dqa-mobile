@@ -53,10 +53,6 @@ function PageCard({ page }: { page: CalculatorPageSummary }) {
   );
 }
 
-/**
- * "الآلة الحاسبة": intro and one card per page (الحاسبات الضريبية / المستشار المالي / المراجع),
- * from GET /api/calculators (Dashboard: "إدارة الآلة الحاسبة"). Open to guests.
- */
 export function CalculatorHomeScreen() {
   const insets = useSafeAreaInsets();
   const { status, data, refreshing, error, retry, refresh } = useCalculatorsIndex();

@@ -18,11 +18,6 @@ const QUICK_LINKS: readonly { href: Href; label: string; inApp: boolean }[] = [
   { href: '/pricing', label: 'أسعارنا', inApp: false },
 ];
 
-/**
- * Not found: an address that matches no screen, e.g. an old link. Exact values of the narrow-screen
- * layout of the design dqa_web_404_desktop (1).html, the same one the website uses. Home and the
- * services need a session or guest mode, so signed-out users go back to Login instead.
- */
 export default function NotFoundScreen() {
   const insets = useSafeAreaInsets();
   const { status } = useAuth();

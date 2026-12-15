@@ -13,7 +13,7 @@ import {
   OnboardingProvider,
   useOnboarding,
 } from "@/context/onboarding-context";
-import { HomePermissionRequest } from "@/features/notifications/components/home-permission-request";
+import { OnboardingPermissionRequest } from "@/features/notifications/components/onboarding-permission-request";
 import { PushNotificationsProvider } from "@/context/push-notifications-context";
 import { NotificationToast } from "@/features/notifications/components/notification-toast";
 import { useNotificationDeepLinks } from "@/features/notifications/use-notification-deep-links";
@@ -28,15 +28,7 @@ SplashScreen.preventAutoHideAsync();
 // Fade-out options: development and release builds only. Expo Go does not support customizing its
 // splash screen (it warns and ignores them), so they are not set there; the splash still hides.
 if (!IS_EXPO_GO) SplashScreen.setOptions({ fade: true, duration: 250 });
-// Root background = splash navy until the brand splash is gone: whatever shows between the native
-// splash and the first JS frame is navy, never black (dark mode) or white. (app.json sets the same
-// color natively for new builds.)
 const SPLASH_NAVY = "#0A1F3C";
-/**
- * Navigation theme: the app is designed light only. Its background is what shows behind screens while
- * they slide or fade; with the dark theme (phone in dark mode) or the navy root it flashed dark blue
- * between pages.
- */
 const NAV_THEME: Theme = { ...DefaultTheme, colors: { ...DefaultTheme.colors, background: colors.background, card: colors.background } };
 /** Every screen paints its own background, so no root color shows through during transitions. */
 const SCREEN_OPTIONS = { headerShown: false, animation: "fade", contentStyle: { backgroundColor: colors.background } } as const;
@@ -87,10 +79,6 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
 
   return (
     <ThemeProvider value={NAV_THEME}>
-      {/*
-        White (not the splash navy of the root view) behind the navigator once the brand splash is
-        gone: a page leaving or entering never uncovers a navy screen.
-      */}
       <View style={[styles.root, { backgroundColor: showSplash ? SPLASH_NAVY : colors.background }]}>
         <Stack screenOptions={SCREEN_OPTIONS}>
           {/* Splash -> onboarding -> login (or guest) -> Home */}
@@ -98,10 +86,6 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
             <Stack.Screen name="(tabs)" />
             {/* Services catalogue: all services, sub-services, health check entry (guest or signed in). */}
             <Stack.Screen name="services" options={{ animation: "slide_from_left" }} />
-            {/*
-              "الآلة الحاسبة": signed-in users only. Reachable in the app (guest or signed in) so that a
-              guest who opens it is sent to Login by CalculatorAuthGate and brought back after signing in.
-            */}
             <Stack.Screen name="calculator/index" options={{ animation: "slide_from_left" }} />
             <Stack.Screen name="calculator/[page]" options={{ animation: "slide_from_left" }} />
             {/* Full-screen services search (Home's search bar), guests included. */}
@@ -133,11 +117,6 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Protected guard={status === "pending"}>
             <Stack.Screen name="onboarding" />
           </Stack.Protected>
-          {/*
-            Terms of Use / Privacy Policy: reachable from every screen after onboarding (auth screens,
-            guest or signed in), pushed over the current screen. Guarded by onboarding so that on a first
-            launch "/" (whose tabs are protected) resolves to the onboarding screen, never to a legal page.
-          */}
           <Stack.Protected guard={onboarded}>
             <Stack.Screen name="legal" options={{ animation: "slide_from_left" }} />
             {/* Opened from Register: a native modal over the form, which stays mounted (state kept). */}
@@ -156,8 +135,8 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         </Stack>
       </View>
 
-      {/* Notification permission: the system dialog on Home (guest, login, registration), never over the splash. */}
-      <HomePermissionRequest allowed={onboarded && inApp && !showSplash} />
+      {/* Notification permission: the Android system dialog while onboarding is on screen (after the splash). */}
+      <OnboardingPermissionRequest active={status === "pending" && !showSplash} />
       {onboarded && inApp && !showSplash && <NotificationToast />}
       {showSplash && (
         <BrandSplash onReady={SplashScreen.hide} onFinish={hideSplash} />

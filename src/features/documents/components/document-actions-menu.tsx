@@ -18,10 +18,6 @@ const ITEMS: { id: DocumentAction; label: string; icon: IconName }[] = [
 const MENU_WIDTH = 176;
 const MENU_HEIGHT = ITEMS.length * 44 + 8;
 
-/**
- * Floating menu of a document card's other actions (viewing, saving and deleting are on the card):
- * opens under the "more" button, or above it near the bottom of the screen.
- */
 export function DocumentActionsMenu({
   target,
   onClose,

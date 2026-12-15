@@ -55,15 +55,6 @@ type StreamData = {
 
 const InboxContext = createContext<InboxContextValue | null>(null);
 
-/**
- * In-app notification inbox of the signed-in user (mobile).
- *
- *  - Independent of the OS push permission: it reads the backend inbox, so notifications created
- *    while push was off or the app was closed are always there.
- *  - Every action is performed by the backend first; the state follows its answer.
- *  - Real-time: changes made on the website or another device arrive over the inbox stream while
- *    the app is in the foreground; returning to the foreground re-syncs the list and the badge.
- */
 export function InboxProvider({ children }: { children: ReactNode }) {
   const { status } = useAuth();
   const signedIn = status === 'authenticated';

@@ -45,11 +45,6 @@ function isErrorBody(value: unknown): value is ApiErrorResponse {
 }
 
 /** Turns any Axios/unknown error into an ApiClientError. */
-/**
- * Message of an error answered by the hosting layer (reverse proxy / web server) instead of the API,
- * so without the API's JSON body: e.g. a file above the proxy's request size limit (413) or the API
- * process down or restarting (502 / 503 / 504).
- */
 function nonApiErrorMessage(status: number): string {
   if (status === 413) return 'حجم الملف أكبر من المسموح به، اختر ملفًا أصغر';
   if (status === 502 || status === 503 || status === 504) return 'الخدمة غير متاحة مؤقتًا، حاول مرة أخرى بعد قليل';
@@ -84,9 +79,6 @@ export function normalizeApiError(error: unknown): ApiClientError {
   return new ApiClientError('حدث خطأ غير متوقع، حاول مرة أخرى', 'unknown');
 }
 
-// ---------------------------------------------------------------------------
-// Session hooks (registered by the auth feature)
-// ---------------------------------------------------------------------------
 
 let authTokenProvider: AuthTokenProvider | null = null;
 let unauthorizedHandler: UnauthorizedHandler | null = null;
@@ -107,16 +99,8 @@ export function setSessionRefresher(refresher: SessionRefresher | null): void {
   sessionRefresher = refresher;
 }
 
-/**
- * How the backend should deliver sessions to this client:
- *  - native: tokens in the response body, kept in SecureStore, sent as Bearer tokens;
- *  - web (Expo web): HttpOnly cookies, never readable by JavaScript.
- */
 export const CLIENT_PLATFORM = Platform.OS === 'web' ? 'web' : 'mobile';
 
-// ---------------------------------------------------------------------------
-// Axios instance
-// ---------------------------------------------------------------------------
 
 export const apiClient: AxiosInstance = create({
   baseURL: API_CONFIG.apiUrl,
@@ -164,9 +148,6 @@ apiClient.interceptors.response.use(
   },
 );
 
-// ---------------------------------------------------------------------------
-// Typed helpers: return the unwrapped `data` field of the backend envelope.
-// ---------------------------------------------------------------------------
 
 async function unwrap<T>(request: Promise<{ data: ApiSuccessResponse<T> }>): Promise<T> {
   const response = await request;

@@ -35,19 +35,6 @@ import { DOCUMENT_CATEGORIES } from '@/features/documents/documents-meta';
 import { errorMessage, useDocuments } from '@/features/documents/use-documents';
 import { OutlinePill } from '@/features/reviews/components/review-parts';
 
-/**
- * "مستنداتي", matching the website's page: the signed-in customer's own documents from the backend
- * (GET /api/documents, /summary), never sample data.
- *
- *  - first load: contextual skeleton (figures, actions, chips, cards); later refreshes (focus,
- *    pull to refresh, after an upload / rename / delete) keep the list on screen;
- *  - no documents: the empty card of reference مستنداتي 1 with "إضافة أول مستند";
- *  - documents: introduction, real count and used space, "إضافة مستند جديد", name search, category
- *    chips with counts, cards with view / download / delete and a menu (rename, send for review),
- *    more pages on scroll;
- *  - error: message and retry; guests: sign-in prompt (documents belong to an account).
- * The floating tab bar stays visible; the list pads its end so the last card scrolls above it.
- */
 export default function DocumentsScreen() {
   const insets = useSafeAreaInsets();
   const auth = useAuth();

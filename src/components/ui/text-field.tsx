@@ -31,14 +31,6 @@ export type TextFieldProps = Omit<TextInputProps, 'style' | 'placeholderTextColo
   minLines?: number;
 };
 
-/**
- * Base input of the DQA app (design screens 5-9): label above, 44pt field, orange icon at the
- * start, inline Arabic error below. Every text-like input (text, email, password, phone, search,
- * multi-line) is drawn by this component, so the states live in one place:
- *   error (red, also while focused) > focused (brand orange) > normal (light blue); disabled is muted.
- * Inside forms use the React Hook Form bindings in components/form (FormTextField, ...).
- * See docs/inputs.md.
- */
 export const TextField = memo(
   forwardRef<TextInputHandle, TextFieldProps>(function TextField(
     { label, icon, error, disabled = false, loading = false, valueDirection = 'rtl', valueAlign = 'right', endAccessory, children, multiline = false, minLines = 4, onFocus, onBlur, ...inputProps },
@@ -49,10 +41,6 @@ export const TextField = memo(
     // Inside a KeyboardAwareScrollView (auth screens): keep this field above the keyboard.
     const revealFocused = useRevealFocusedInput();
     const borderColor = error ? colors.danger : focused ? colors.fieldBorderFocus : colors.fieldBorder;
-    // Fixed minimum heights (never a percentage of an auto-height parent): '100%' of the field, whose own
-    // height comes from this input, fed back on every layout pass on Android and grew the field without
-    // limit (the notes box of 'إضافة مستند جديد' pushed 'حفظ المستند' off screen after a file was picked;
-    // a request's reply box left its details screen blank).
     const multilineStyle = multiline ? { minHeight: 20 * minLines + 24 } : null;
     const inputMinHeight = multiline ? { minHeight: 20 * minLines } : null;
 
@@ -134,9 +122,6 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    // Lets the input shrink to its field on web: a browser <input> otherwise keeps its intrinsic
-    // width (~20 characters) and, in narrow fields (the three name columns of Register), overflows
-    // its box and draws its text over the neighbouring fields and off the card.
     minWidth: 0,
     height: '100%',
     paddingVertical: 0,

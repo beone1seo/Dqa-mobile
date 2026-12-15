@@ -133,11 +133,6 @@ function InboxSkeleton() {
   );
 }
 
-/**
- * The notification inbox (newest first): "mark all read" / "delete all" (confirmed), one card per
- * notification (tap = mark read + open its destination; mark read; delete), paging on scroll, and
- * the loading / empty / error states of references 25-26. Every action goes through the backend.
- */
 export function NotificationInbox({ onNavigate, onRequestLogin, focusId = null }: Props) {
   const inbox = useInbox();
 

@@ -41,12 +41,6 @@ function runEmergencyAction(action: HealthCheckEmergencyAction) {
   }
 }
 
-/**
- * Quick health check (references 14 and 16), driven by the backend flow managed in the Admin
- * Dashboard. Each answer either opens a service / sub-service (any depth), moves to another
- * question (conditional flow, with back), or shows the emergency card (reference 16) whose
- * button runs the configured action.
- */
 export default function HealthCheckScreen() {
   const flow = useHealthCheckFlow();
   const data = flow.data;

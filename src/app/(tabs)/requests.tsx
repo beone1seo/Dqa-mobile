@@ -30,13 +30,6 @@ const FILTERS: readonly { value: SubmittedRequestType | null; count: 'requests' 
 const writeMessage = () => router.push('/contact');
 const openConversation = (item: ConversationSummary) => router.push({ pathname: '/messages/[id]', params: { id: item.id } });
 
-/**
- * "طلباتي": everything the signed-in customer has with DQA, in two clearly separated sections:
- *  - "الطلبات المقدمة": service requests (questionnaires) and document reviews, with their filters;
- *  - "المحادثات والرسائل": the conversations with the team (what "رسائلي مع دقة" used to be).
- * Both are read again whenever the screen is shown and when a notification arrives (a reply or a
- * new status). ?section=messages opens the conversations (menu, profile, a conversation's back).
- */
 export default function RequestsScreen() {
   const insets = useSafeAreaInsets();
   const auth = useAuth();

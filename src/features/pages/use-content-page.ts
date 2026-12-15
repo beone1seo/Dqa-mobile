@@ -20,12 +20,6 @@ function loadErrorMessage(error: unknown): string {
   return isApiClientError(error) ? error.message : 'تعذر تحميل الصفحة، حاول مرة أخرى';
 }
 
-/**
- * A managed content page (GET /api/pages/:key), from the backend only (no bundled or sample text).
- * It is (re)loaded every time the screen gains focus, so a version published from the Dashboard
- * shows up when the user comes back; pull to refresh reloads it on demand. The skeleton is only
- * for the first load: later refreshes keep the current page on screen, and a failed refresh keeps it.
- */
 export function useContentPage(key: ContentPageKey) {
   const [state, setState] = useState<State>(INITIAL);
   const request = useRef(0);

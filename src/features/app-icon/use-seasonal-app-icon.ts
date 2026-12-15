@@ -9,15 +9,6 @@ import { applyAppIcon, canSwitchAppIcon, currentAppIcon, isAppIcon, type AppIcon
 /** Last icon the backend asked for (applies even when the next start is offline). */
 export const WANTED_ICON_KEY = 'dqa.appIcon.wanted.v1';
 
-/**
- * Seasonal launcher icon (Android). The icon chosen in the Dashboard is read when the app starts and
- * every time it comes back to the foreground, and remembered on the device. It is applied only when
- * the app goes to the background: switching the launcher alias never happens on screen, so the
- * person using the app is never interrupted, and the new icon is there the next time the app is
- * not running. The session is kept (it is stored securely, not tied to the icon).
- *
- * No-op on iOS, the web, Expo Go and builds without the packaged icons.
- */
 export function useSeasonalAppIcon(): void {
   const wanted = useRef<AppIcon | null>(null);
 

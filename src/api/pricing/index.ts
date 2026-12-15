@@ -1,10 +1,5 @@
 import { api } from '../client';
 
-/**
- * "أسعارنا" (GET /api/pricing, public): the page texts and the active price sections with their
- * active items, in the order set in the Admin Dashboard ("إدارة الأسعار"). The website reads the
- * same API; the app bundles no price or text.
- */
 export type PricingItem = { id: string; title: string; amount: number; period: string; badge: string; note: string };
 
 export type PricingSection = {

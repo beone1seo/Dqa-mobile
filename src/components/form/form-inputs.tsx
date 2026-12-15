@@ -8,21 +8,6 @@ import { SearchInput, type SearchInputProps } from '@/components/ui/search-input
 import { TextArea, type TextAreaProps } from '@/components/ui/text-area';
 import { TextField, type TextFieldProps, type TextInputHandle } from '@/components/ui/text-field';
 
-/**
- * React Hook Form bindings for the DQA inputs (global input standard, docs/inputs.md).
- *
- * Each component connects one input to a form field through `useController`:
- *   - value         <- field.value
- *   - onChangeText  -> field.onChange   (then `onValueChange`, e.g. re-validate a confirmation field)
- *   - onBlur        -> field.onBlur     (blur validation, per the form's `mode`)
- *   - error         <- fieldState.error.message (client rules and server errors set with setError)
- *   - disabled      <- formState.isSubmitting, unless `disabled` is passed
- *   - ref           -> field.ref        (RHF focuses the first invalid field on submit)
- * No value / error / submitting state is duplicated in components.
- *
- * Usage: <FormTextField control={control} name="email" label="..." />, or spread the binding a
- * form hook returns: <FormTextField label="..." {...field('email')} />.
- */
 export type FormBinding<T extends FieldValues> = {
   control: Control<T>;
   name: Path<T>;
@@ -96,10 +81,6 @@ export function FormSearchInput<T extends FieldValues>({ control, name, onValueC
   return <SearchInput {...props} {...bound} />;
 }
 
-/**
- * Checkbox bound to a boolean form field: checked <- field.value, toggle -> field.onChange (+ blur,
- * so "onTouched" validation runs), error <- fieldState, disabled <- isSubmitting.
- */
 export function FormCheckbox<T extends FieldValues>({
   control,
   name,

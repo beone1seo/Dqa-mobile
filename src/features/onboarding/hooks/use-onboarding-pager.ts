@@ -18,16 +18,6 @@ type PagerOptions = {
   onIndexChange: (index: number) => void;
 };
 
-/**
- * Horizontal swipe paging for the onboarding slides.
- *
- * `position` is the fractional page shown (0 = first slide), animated on the UI thread. Swipes move
- * it directly; buttons (Next / back) change `index`, which animates it. Both stay in sync because
- * a finished swipe reports the new page through `onIndexChange`.
- *
- * Gesture conflicts: the pan only activates after 12pt of horizontal movement and fails on 14pt of
- * vertical movement first, so taps on buttons and vertical scrolling are unaffected.
- */
 export function useOnboardingPager({ count, index, width, direction, onIndexChange }: PagerOptions): {
   position: SharedValue<number>;
   gesture: ReturnType<typeof usePanGesture>;

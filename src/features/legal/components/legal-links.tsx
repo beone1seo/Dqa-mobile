@@ -9,23 +9,12 @@ import { useLegalDocuments } from '@/features/pages/use-public-pages';
 
 import { LEGAL_LINK_LABELS, LEGAL_MODAL_ROUTE, LEGAL_ROUTES, type LegalDocumentId, type LegalPresentation } from '../legal';
 
-/**
- * Labels of the links to the registration documents: their published titles (managed in the
- * Dashboard, GET /api/pages/legal/versions); the app's navigation labels only until they are known
- * (first launch offline).
- */
 export function useLegalLabels(): Record<LegalDocumentId, string> {
   const { data } = useLegalDocuments();
   const titleOf = (id: LegalDocumentId) => data?.find((doc) => doc.key === id)?.title || LEGAL_LINK_LABELS[id];
   return { terms: titleOf('terms'), privacy: titleOf('privacy') };
 }
 
-/**
- * Opens a legal document inside the app (never an external browser or WebView):
- *  - 'modal' (Register): native modal over the form, which stays mounted, so closing it returns to
- *    the exact form state;
- *  - 'page' (elsewhere): a regular screen pushed on the stack; back returns to the previous screen.
- */
 export const openLegalDocument = (id: LegalDocumentId, presentation: LegalPresentation = 'page') =>
   presentation === 'modal' ? router.push({ pathname: LEGAL_MODAL_ROUTE, params: { document: id } }) : router.push(LEGAL_ROUTES[id]);
 

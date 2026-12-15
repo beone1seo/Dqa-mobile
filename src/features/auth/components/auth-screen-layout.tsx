@@ -37,10 +37,6 @@ export type AuthScreenLayoutProps = {
   legalPresentation?: LegalPresentation;
 };
 
-/**
- * Shared frame of the authentication screens (design screens 6-9): navy illustration hero with
- * the white DQA lockup, overlapped by a white card with rounded top corners holding the form.
- */
 export function AuthScreenLayout({ hero, heroCaption, title, subtitle, children, footer, legalPresentation = 'page' }: AuthScreenLayoutProps) {
   const insets = useSafeAreaInsets();
 

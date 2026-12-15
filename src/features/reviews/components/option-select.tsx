@@ -23,10 +23,6 @@ type OptionSelectProps<T extends string> = {
   onBlur?: () => void;
 };
 
-/**
- * Drop-down select in the style of the documents "التصنيف" field: muted field that opens its
- * options below it; the border follows the input standard (error red > open orange > normal).
- */
 export function OptionSelect<T extends string>({ label, options, value, onChange, placeholder = 'اختر', optional = false, error, disabled, onBlur }: OptionSelectProps<T>) {
   const [open, setOpen] = useState(false);
   const current = options.find((option) => option.value === value);

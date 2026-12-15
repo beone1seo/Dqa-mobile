@@ -1,8 +1,3 @@
-/**
- * Client-side mirror of the backend identity rules (backend/src/modules/auth/auth.rules.ts),
- * used for instant feedback. The server re-validates everything and is the authority.
- * Keep in sync with the backend and with website/DQA/src/features/auth/validation.js.
- */
 
 import { toAsciiDigits } from '@/utils/digits';
 

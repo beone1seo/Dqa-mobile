@@ -64,11 +64,6 @@ export function CategorySelect({ value, onChange, error, disabled }: { value: Do
 
 export type PickedFile = { uri: string; name: string; size: number; mimeType: string; webFile?: Blob };
 
-/**
- * "ملف المستند" (reference 35): dashed area that opens the system file picker; once a file is
- * chosen it shows its name and size with "تغيير الملف". Dragging files does not exist on phones,
- * so only the tap instruction is shown.
- */
 export function FilePickerField({
   file,
   maxBytes,

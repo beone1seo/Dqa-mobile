@@ -1,11 +1,6 @@
 import type { DocumentCategory } from '@/api/documents';
 import type { IconName } from '@/design-system';
 
-/**
- * Categories of the "مستنداتي" references (filter chips, card tags, upload form), in chip order.
- * Card tint follows the references: tax and identity documents on a peach circle, legal documents
- * on a light blue one.
- */
 export const DOCUMENT_CATEGORIES: readonly { id: DocumentCategory; label: string; icon: IconName; tint: 'orange' | 'blue' }[] = [
   { id: 'tax', label: 'مستندات ضريبية', icon: 'receipt_long', tint: 'orange' },
   { id: 'legal', label: 'مستندات قانونية', icon: 'gavel', tint: 'blue' },

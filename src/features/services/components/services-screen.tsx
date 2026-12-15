@@ -55,12 +55,6 @@ export function ServiceNotFound() {
 const LIST_PLACEHOLDERS = 5;
 const DETAIL_PLACEHOLDERS = 3;
 
-/**
- * The catalogue is loading from the backend (first load only: cached data is shown while it
- * refreshes). Content-shaped placeholders in the layout that will replace them:
- *  - `list`: the service cards of "جميع الخدمات",
- *  - `detail`: a service / health check screen (navy hero, then sub-service cards).
- */
 export function CatalogLoading({ label = 'جارٍ تحميل الخدمات…', layout = 'list' }: { label?: string; layout?: 'list' | 'detail' }) {
   if (layout === 'detail') {
     return (

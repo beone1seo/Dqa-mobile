@@ -2,10 +2,6 @@ import type { AxiosProgressEvent } from 'axios';
 
 import { api } from '../client';
 
-/**
- * The signed-in customer's documents (/api/documents). The backend scopes every call to the
- * session's account: the app never sends a user id, and another customer's document id answers 404.
- */
 
 export type DocumentCategory = 'tax' | 'legal' | 'identity';
 
@@ -43,10 +39,6 @@ export type CustomerDocument = {
   updatedAt: string;
   /** Review requests using this document. */
   requests: DocumentRequestLink[];
-  /**
-   * Cannot be deleted right now: a request using it is under active review (rename / notes stay
-   * possible). Deletable again once no request using it is under review.
-   */
   locked: boolean;
 };
 

@@ -111,10 +111,6 @@ export function ProfileLink({ icon, title, text, onPress, highlight = false }: {
   );
 }
 
-/**
- * "الإشعارات" switch: the same setting as the notification panel (OS permission, this device and
- * the account preference). A permission denied in the system settings can only be changed there.
- */
 export function NotificationsSwitch() {
   const push = usePushNotifications();
   const denied = push.permission === 'denied' && !push.unavailable;

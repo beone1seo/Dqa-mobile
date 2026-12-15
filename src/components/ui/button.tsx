@@ -25,11 +25,6 @@ export type ButtonProps = Omit<PressableProps, 'children' | 'style'> & {
   icon?: IconName;
 };
 
-/**
- * Labels longer than this (e.g. a service's booking action "احصل على عرض سعر لباقة ...") use a
- * smaller font and may wrap to two lines inside the same button height, instead of one shrunken,
- * clipped line. Short labels keep the single-line style.
- */
 const LONG_LABEL = 26;
 /** Two lines of 13.5/19 fit the 52px (and 44px) button heights with room to spare. */
 const LONG_LABEL_TEXT = { numberOfLines: 2, adjustsFontSizeToFit: true, minimumFontScale: 0.8 } as const;

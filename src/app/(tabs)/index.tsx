@@ -20,13 +20,6 @@ import { servicesNav } from '@/features/services/navigation';
 import { NotificationPanel } from '@/features/notifications/components/notification-panel';
 import { LogoutDialog } from '@/features/profile/components/logout-dialog';
 
-/**
- * Home (design reference "home screen", Design B, initial + scrolled views): header with the
- * notification bell and the menu, greeting, search, quick health check, services, why DQA, the
- * contact form and the footer (social channels, legal links). The floating tab bar never covers
- * the content (bottom inset). Side menu (left edge) and notification panel (right edge) are
- * independent drawers.
- */
 export default function HomeScreen() {
   const home = useHome();
   const insets = useSafeAreaInsets();

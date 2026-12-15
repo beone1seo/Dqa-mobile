@@ -1,10 +1,5 @@
 import { router } from 'expo-router';
 
-/**
- * Where the password recovery runs: from Login ("login") or, signed in, from "تغيير كلمة المرور"
- * ("account"). The same screens, endpoints, codes and rules; only the addresses differ, because the
- * login screens are available to signed-out users only (root navigator guards).
- */
 export type RecoveryFlow = 'login' | 'account';
 
 export const RECOVERY_ROUTES = {

@@ -11,11 +11,6 @@ import { colors, fontFamily, radius, spacing } from '@/design-system';
 /** Message shared by every account-only tab (طلباتي, مستنداتي, حسابي) for guests. */
 export const GUEST_SIGN_IN_TITLE = 'سجل الدخول لعرض طلباتك أو مستنداتك أو ملفك الشخصي';
 
-/**
- * Sign-in prompt of the account-only tabs for guests: one clear message and two full-width actions.
- * "تسجيل الدخول" leaves guest mode (the auth flow opens on Login); "إنشاء حساب جديد" leaves guest
- * mode and opens Register.
- */
 export const GuestSignInPrompt = memo(function GuestSignInPrompt() {
   const { logout } = useAuth();
   const signIn = useCallback(() => void logout(), [logout]);

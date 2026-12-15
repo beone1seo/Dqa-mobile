@@ -22,11 +22,6 @@ type DocumentCardProps = {
   onOpenRequest: (request: DocumentRequestLink) => void;
 };
 
-/**
- * Document card, as on the website: file icon, name, category tag with "PDF • 1.2 MB", upload
- * date, the request it is attached to, then view / download / delete (a lock while a request under
- * review uses it: tapping it explains why) and the "more" menu.
- */
 export const DocumentCard = memo(function DocumentCard({ document, downloading, onAction, onMore, onOpenRequest }: DocumentCardProps) {
   const pdf = document.extension === 'pdf';
   const more = useRef<ComponentRef<typeof View>>(null);

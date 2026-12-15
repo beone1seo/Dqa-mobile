@@ -1,7 +1,3 @@
-/**
- * DQA color palette. Values are sampled from the approved designs.
- * Keep in sync with design-system/web/tokens.css at the workspace root.
- */
 export const palette = {
   navy900: '#081A33', // splash backdrop base
   navy800: '#0A1F3C', // primary brand navy (buttons, headings)

@@ -7,12 +7,6 @@ import { reviewsApi, type ReviewFile } from '@/api/reviews';
 import { tokenStorage } from '@/features/auth/token-storage';
 import { localFileName } from '@/features/documents/documents-meta';
 
-/**
- * Opening and saving the files DQA made available on a review request (reports, deliverables,
- * quotations). Same approach as the customer's own documents (features/documents/document-files):
- * only the authenticated stream (/api/review-requests/:id/files/:fileId, with the session's access
- * token), a temporary copy in the app's private cache, removed before each new one.
- */
 
 const IOS_UTI: Record<string, string> = { pdf: 'com.adobe.pdf', jpg: 'public.jpeg', jpeg: 'public.jpeg', png: 'public.png' };
 

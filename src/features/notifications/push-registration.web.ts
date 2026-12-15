@@ -1,7 +1,3 @@
-/**
- * Expo web build: native push is not used here (the DQA website has its own Web Push flow), so
- * the intro is never shown and nothing is registered.
- */
 export type PushPermission = 'granted' | 'denied' | 'undetermined';
 export type PushUnavailableReason = 'expo-go' | 'missing-project-id' | 'web';
 

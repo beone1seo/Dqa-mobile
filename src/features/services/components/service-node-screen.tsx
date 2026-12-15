@@ -36,13 +36,6 @@ function replaceWithPath(path: readonly string[]) {
   else router.replace({ pathname: '/services/[serviceId]', params: { serviceId } });
 }
 
-/**
- * An address that matches no current service (its slug, or a parent's, changed since the link
- * was made): the node is found by its stable id when the link carries one (notification links),
- * otherwise the backend resolves the old address (database redirect mapping). The screen is
- * replaced by the node's current address; "not found" only when nothing lives there any more.
- * The backend answers with live addresses only, and one lookup is made per address, so no loop.
- */
 function OldServiceAddress({ slugPath, stableId, tree }: { slugPath: readonly string[]; stableId?: string; tree: readonly Service[] }) {
   const key = slugPath.join('/');
   const [missing, setMissing] = useState<string | null>(null);
@@ -73,15 +66,6 @@ function OldServiceAddress({ slugPath, stableId, tree }: { slugPath: readonly st
   );
 }
 
-/**
- * One node of the backend service tree, addressed by the main service's slug and the slug path
- * below it (empty = the main service).
- *  - With sub-services: the sub-services screen (reference 17).
- *  - Without: the service itself, its guided questions (Dashboard "أسئلة الخدمات") when it has
- *    some (signed-in users only; guests are sent to Login and brought back here), and the ways to
- *    contact the office about it.
- * Content, icons / images and the header image all come from the backend (no SEO data in the app).
- */
 export function ServiceNodeScreen({ serviceId, path, stableId }: { serviceId: string; path: readonly string[]; stableId?: string }) {
   const tree = useServiceTree();
   if (!tree.data) {

@@ -29,16 +29,6 @@ type BrandSplashProps = {
   onFinish: () => void;
 };
 
-/**
- * Design screen 1 (reference 1.png): full-screen brand splash on every launch.
- *
- * Hand-off without a black flash: the native splash (app.json) is plain navy (#0A1F3C, no logo),
- * the same color as this view and as the app's root background. The native splash is only hidden
- * once this view's background image is displayed, so nothing dark or blank is ever visible in
- * between. The official DQA logo then drops from the top of the screen into its centred position
- * (decelerating), the wordmark and taglines fade in under it, and the wave background stays
- * visible throughout.
- */
 export const BrandSplash = memo(function BrandSplash({ onReady, onFinish }: BrandSplashProps) {
   const { height } = useWindowDimensions();
   const [shown, setShown] = useState(false);

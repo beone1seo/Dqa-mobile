@@ -38,10 +38,6 @@ type Props = {
   onChanged: () => void;
 };
 
-/**
- * Final popup of a service's questions (design: mobile screen 21): how the customer wants to be
- * contacted, then the required details that are not known yet. Confirming creates the request.
- */
 export function BookingDialog({ visible, ...props }: Props & { visible: boolean }) {
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={props.onClose} statusBarTranslucent>

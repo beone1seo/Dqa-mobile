@@ -2,10 +2,6 @@ import type { User } from '../auth/types';
 import { api } from '../client';
 import type { AccountingStatus, CompanyRole, LegalEntity, TransactionVolume } from '../reviews';
 
-/**
- * The signed-in user's own profile (/api/profile, the same API the website uses). The session
- * identifies the account: no user id is ever sent.
- */
 
 export type AccountType = 'company' | 'individual';
 

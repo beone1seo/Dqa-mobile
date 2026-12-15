@@ -18,10 +18,6 @@ const MENU_CLOSE_MS = 320;
 
 export const WELCOME_TOAST = 'أهلاً بيك في DQA! تم إنشاء حسابك بنجاح 🎉';
 
-/**
- * Home screen state and actions. The screen component only renders; everything it needs
- * (greeting from the real session, search, menu, session actions) comes from here.
- */
 export function useHome() {
   const { status, user, logout, welcomePending, consumeWelcome } = useAuth();
   const inbox = useInbox();
@@ -68,11 +64,6 @@ export function useHome() {
     void Linking.openURL(url).catch(() => undefined);
   }, []);
 
-  /**
-   * Guests leave guest mode to reach Login / Register (the root navigator then shows the auth
-   * screens); signed-in users confirm first (LogoutDialog), once the side menu has closed: two
-   * native modals cannot be swapped in the same frame on iOS.
-   */
   const [logoutOpen, setLogoutOpen] = useState(false);
   const closeLogout = useCallback(() => setLogoutOpen(false), []);
   const leaveSession = useCallback(() => {

@@ -9,10 +9,6 @@ import { useAuth } from '@/context/auth-context';
 import { colors, fontFamily, radius, spacing } from '@/design-system';
 import { DOCS } from '@/features/documents/components/document-parts';
 
-/**
- * "هل أنت متأكد من تسجيل الخروج؟" (design dqa_mobile_app.html). Confirming ends the session with
- * the existing logout; the root navigator then shows the login screen.
- */
 export function LogoutDialog({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const { logout } = useAuth();
   const [leaving, setLeaving] = useState(false);

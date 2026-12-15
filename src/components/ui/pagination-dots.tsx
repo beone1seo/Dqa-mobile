@@ -15,10 +15,6 @@ export type PaginationDotsProps = {
   accessibilityLabel?: string;
 };
 
-/**
- * Page indicator. Dots follow the layout direction of their container,
- * so the first page sits on the right in RTL screens.
- */
 export const PaginationDots = memo(function PaginationDots({ count, activeIndex, accessibilityLabel }: PaginationDotsProps) {
   return (
     <View

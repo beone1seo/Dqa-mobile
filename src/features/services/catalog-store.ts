@@ -6,13 +6,6 @@ import { isApiClientError } from '@/api';
 import { contactApi, type ContactInfo } from '@/api/contact';
 import { getHealthCheckFlow, getServiceTree, type HealthCheckFlow, type ServiceNode } from '@/api/catalog';
 
-/**
- * Backend-driven services catalogue, health check and contact details (Dashboard: "بيانات
- * التواصل"), shared by Home, the services screens, the health check and the contact screen. Fetched once, kept in memory, and refreshed when stale (the app returns to
- * the foreground or a screen mounts after STALE_MS), so Admin Dashboard edits reach the app
- * without a release. There is no bundled fallback catalogue: on failure the screens show an
- * error with a retry.
- */
 
 const STALE_MS = 60_000;
 

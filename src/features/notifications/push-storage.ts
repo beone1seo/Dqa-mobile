@@ -1,16 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
-/**
- * Local push settings (no personal data):
- *  - installation id: random id of this app install, so a rotated token replaces the old one,
- *  - preference: 'enabled' (the user tapped "Enable") | 'disabled' (turned off in the notification
- *    settings) | 'dismissed' ("Not now").
- *    null means the intro has never been answered, the only state in which it is shown.
- */
 const INSTALLATION_KEY = 'dqa.push.installation.v1';
 const PREFERENCE_KEY = 'dqa.push.preference.v1';
-/** Set once the automatic Home permission request has been made on this installation. */
-const AUTO_REQUEST_KEY = 'dqa.push.auto-request.v1';
+const AUTO_REQUEST_KEY = 'dqa.push.auto-request.v2';
 
 export type PushPreference = 'enabled' | 'disabled' | 'dismissed';
 
@@ -48,7 +40,7 @@ export async function writePushPreference(value: PushPreference): Promise<void> 
   }
 }
 
-/** True once the OS permission dialog was requested automatically on Home (once per installation). */
+/** True once the system permission dialog was requested automatically during onboarding (once per installation). */
 export async function readAutoRequestDone(): Promise<boolean> {
   try {
     return (await AsyncStorage.getItem(AUTO_REQUEST_KEY)) === 'done';

@@ -21,10 +21,6 @@ type Content = Extract<ContentSection, { type: 'content' }>;
 type Features = Extract<ContentSection, { type: 'features' }>;
 type Spotlight = Extract<ContentSection, { type: 'spotlight' }>;
 
-/**
- * Bundled picture of the hero when its Dashboard image is missing or cannot be loaded (the uploaded
- * file of production's "من نحن" answered 404 on 2026-12-15, leaving an empty frame).
- */
 const HERO_FALLBACK = require('@/assets/images/onboarding/onboarding-services.webp');
 
 function HeroSection({ section }: { section: Hero }) {
@@ -141,9 +137,6 @@ function SpotlightSection({ section, onAction }: { section: Spotlight; onAction:
   );
 }
 
-/**
- * One section of the "من نحن" page, by type. Types this app version does not know are skipped.
- */
 export function AboutSection({ section, onAction }: { section: ContentSection; onAction: (target: SpotlightTarget) => void }) {
   switch (section?.type) {
     case 'hero':

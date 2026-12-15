@@ -44,10 +44,6 @@ export const ServiceHero = memo(function ServiceHero({ badge, badgeIcon, title, 
   );
 });
 
-/**
- * Hero placeholder on the real navy card: badge, title and text lines. Must be rendered inside an
- * `inverse` <SkeletonGroup> so its blocks are drawn light on navy.
- */
 export function ServiceHeroSkeleton() {
   return (
     <View style={styles.card}>

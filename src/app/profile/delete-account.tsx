@@ -16,13 +16,6 @@ const RED = '#DC2626';
 const RED_TINT = '#FEF2F2';
 const RED_BORDER = '#FECACA';
 
-/**
- * "تأكيد حذف الحساب" (design: image 33): back button, title and logo mark on top; a centred card with
- * the red warning, the question, what deletion means, "تأكيد حذف الحساب" and "إلغاء".
- * Confirming calls POST /api/auth/delete-account (the same endpoint as the website). On success the
- * session and cached data are cleared and the root navigator shows the auth screens (Login); a
- * refusal keeps this screen with the reason.
- */
 export default function DeleteAccountScreen() {
   const insets = useSafeAreaInsets();
   const { deleteAccount } = useAuth();

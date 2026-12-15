@@ -41,11 +41,6 @@ type Props = {
 type LoadState = { status: 'loading' | 'ready' | 'error'; flow: ServiceQuestionnaireData | null; error: string | null };
 const LOADING: LoadState = { status: 'loading', flow: null, error: null };
 
-/**
- * Guided questions of a service (design: mobile screens 18-21): one question at a time, the message
- * of the chosen answer under it, then that answer's next question, until the result and its booking
- * button. Everything shown comes from the Dashboard (GET /api/services/<id>/questionnaire).
- */
 export function ServiceQuestionnaire({ serviceId, ...props }: Props) {
   const [state, setState] = useState<LoadState>(LOADING);
 
@@ -209,10 +204,6 @@ function Question({ question, number, progress, chosen, onChoose, onBack, onNext
   );
 }
 
-/**
- * "السعر الاسترشادي" for these answers, decided by the backend from the Dashboard's rules (same
- * endpoint as the website). No price, an error or a hidden price list item: nothing is shown.
- */
 function ResultPrice({ serviceId, answers }: { serviceId: string; answers: readonly QuestionnaireAnswer[] }) {
   const key = JSON.stringify(answers);
   const [state, setState] = useState<{ key: string | null; price: Price | null }>({ key: null, price: null });

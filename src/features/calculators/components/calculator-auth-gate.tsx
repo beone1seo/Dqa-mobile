@@ -11,11 +11,6 @@ import { useAuth } from '@/context/auth-context';
 import { returnToCalculatorAfterLogin } from '../return-after-login';
 import { PAGE_BACKGROUND, ScreenHeader } from './calculator-parts';
 
-/**
- * "الآلة الحاسبة" for signed-in users only. A guest leaves guest mode and lands on Login (the same
- * path as a service's questions); the requested calculator screen reopens after signing in
- * (useReturnToCalculator). Nothing of the calculator is loaded or shown before that.
- */
 export function CalculatorAuthGate({ page, children }: { page: CalculatorPageKey | null; children: ReactNode }) {
   const insets = useSafeAreaInsets();
   const { status, logout } = useAuth();

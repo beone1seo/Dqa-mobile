@@ -11,10 +11,6 @@ type State = {
   error: string | null;
 };
 
-/**
- * One review request of the signed-in customer (GET /api/review-requests/:id). Every customer
- * action answers the full request: `replace` puts that answer on screen as is (no local merging).
- */
 export function useReviewRequest(id: string) {
   const [state, setState] = useState<State>({ status: 'loading', detail: null, refreshing: false, error: null });
   const request = useRef(0);

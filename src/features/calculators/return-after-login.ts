@@ -3,11 +3,6 @@ import { useEffect } from 'react';
 
 import type { CalculatorPageKey } from '@/api/calculators';
 
-/**
- * "الآلة الحاسبة" is for signed-in users only (the API answers guests 401). A guest who opens it is
- * sent to Login (CalculatorAuthGate); the calculator screen they asked for is kept here and opened
- * again right after signing in, as the services do with their questions (questionnaire/draft.ts).
- */
 type CalculatorReturn = { page: CalculatorPageKey | null };
 
 let pending: CalculatorReturn | null = null;

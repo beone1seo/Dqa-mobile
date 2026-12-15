@@ -1,11 +1,5 @@
 import { api } from '../client';
 
-/**
- * "الآلة الحاسبة" (public: GET /api/calculators...). Pages, texts, options and questions come from
- * the backend (Dashboard: "إدارة الآلة الحاسبة"); every result is calculated by the backend with the
- * published rules, so the app bundles no rate, threshold, recommendation or fee. The website reads
- * the same API.
- */
 export type CalculatorPageKey = 'tax' | 'advisor' | 'references';
 export type CalculatorKind = 'simplified_tax' | 'withholding_tax' | 'vat' | 'situation' | 'advisor' | 'entity_comparison' | 'tax_calendar';
 
@@ -83,16 +77,8 @@ export type AdvisorResult = {
 
 export type CalculateBody = { amount?: string; option?: string; answers?: Record<string, string> };
 
-/**
- * Tools the app does not show. "situation" is the workbook's quick health check ("الفحص الصحي السريع
- * لشركتك"), removed from the financial advisor (it stays editable in the Dashboard).
- */
 const HIDDEN_KINDS: ReadonlySet<CalculatorKind> = new Set(['situation']);
 
-/**
- * Wording copied from the Excel workbook that means nothing in the app ("the yellow lists", "type:"
- * before choices that are dropdowns here). Applied to every text of the calculator pages.
- */
 export function readableCalculatorText(text: string): string {
   return text
     .replace(/\s*\((?:اختر\s+)?(?:إجاباتك\s+)?من\s+القوائم\s+الصفراء\)/g, '')

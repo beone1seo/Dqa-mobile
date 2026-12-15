@@ -8,12 +8,6 @@ import { tokenStorage } from '@/features/auth/token-storage';
 
 import { localFileName } from './documents-meta';
 
-/**
- * Opening and saving documents. Files come only from the authenticated file endpoint
- * (/api/documents/:id/file, with the session's access token): there is no public or reusable file
- * URL. A temporary copy is kept in the app's private cache for the platform viewer; previous
- * copies are removed before each new one.
- */
 
 /** Fields needed to open a document (a list item or a document attached to a review request). */
 type CustomerDocument = Pick<FullDocument, 'id' | 'name' | 'extension' | 'mimeType' | 'size'>;
@@ -96,10 +90,6 @@ export async function viewDocument(doc: CustomerDocument): Promise<void> {
   await share(file, doc, doc.name);
 }
 
-/**
- * "تحميل المستند": Android asks for a folder (Storage Access Framework) and writes the file there;
- * iOS opens the share sheet ("Save to Files"). Resolves `saved`, `shared` or `canceled`.
- */
 export async function saveDocument(doc: CustomerDocument): Promise<'saved' | 'shared' | 'canceled'> {
   if (Platform.OS === 'web') {
     await openOnWeb(doc, 'attachment');
