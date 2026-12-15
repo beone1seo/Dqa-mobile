@@ -12,6 +12,7 @@ import { AppText, SINGLE_LINE_LABEL } from '@/components/ui/app-text';
 import { Button } from '@/components/ui/button';
 import { DirectionView } from '@/components/ui/direction-view';
 import { Icon } from '@/components/ui/icon';
+import { priceText } from '@/components/ui/indicative-price';
 import { colors, fontFamily, palette, radius, spacing } from '@/design-system';
 import { DOCS, PillButton } from '@/features/documents/components/document-parts';
 import { viewDocument } from '@/features/documents/document-files';
@@ -499,6 +500,12 @@ function AnswerRow({ item }: { item: RequestAnswer }) {
         <Icon name="check_circle" size={18} color="fieldIcon" />
         <AppText style={[styles.answerText, styles.flex]}>{item.answer}</AppText>
       </View>
+      {!!item.price && Number(item.price.amount) > 0 && (
+        <View style={styles.answerPrice} accessible accessibilityLabel={`سعر الاختيار عند الطلب ${priceText(item.price)}`}>
+          <AppText style={styles.answerPriceText}>{`سعر الاختيار عند الطلب: ${priceText(item.price)}`}</AppText>
+          {!!item.price.label && <AppText style={styles.answerPriceLabel}>{item.price.label}</AppText>}
+        </View>
+      )}
       {item.blocks.length > 0 && (
         <Pressable onPress={() => setOpen((value) => !value)} hitSlop={6} accessibilityRole="button" accessibilityState={{ expanded: open }} style={({ pressed }) => [pressed && styles.pressed]}>
           <AppText style={styles.answerMore}>{open ? 'إخفاء التفاصيل' : 'تفاصيل هذه الإجابة'}</AppText>
@@ -583,6 +590,9 @@ const styles = StyleSheet.create({
 
   answer: { gap: 4, paddingBottom: spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: DOCS.cardBorder },
   answerText: { fontFamily: fontFamily.arabic[700], fontSize: 13.5, lineHeight: 21, color: colors.textPrimary },
+  answerPrice: { alignSelf: 'stretch', gap: 2, paddingHorizontal: spacing.sm, paddingVertical: spacing.xs, borderRadius: radius.md, borderWidth: 1, borderColor: '#FBD9BD', backgroundColor: '#FFF4EA' },
+  answerPriceText: { alignSelf: 'stretch', fontFamily: fontFamily.arabic[700], fontSize: 13, lineHeight: 21, color: palette.orange700 },
+  answerPriceLabel: { alignSelf: 'stretch', fontFamily: fontFamily.arabic[400], fontSize: 12, lineHeight: 19, color: colors.textSecondary },
   answerMore: { fontFamily: fontFamily.arabic[700], fontSize: 12.5, lineHeight: 20, color: colors.accentStrong },
 
   event: { flexDirection: 'row', gap: spacing.sm },

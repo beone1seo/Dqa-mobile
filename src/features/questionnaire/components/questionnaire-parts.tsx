@@ -1,4 +1,4 @@
-import { memo } from 'react';
+import { memo, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, SINGLE_LINE_LABEL } from '@/components/ui/app-text';
@@ -28,10 +28,10 @@ export function FlowButton({ label, icon, onPress, outline = false, disabled = f
   );
 }
 
-type ChoiceCardProps = { icon: IconName; label: string; description?: string; selected: boolean; disabled?: boolean; onPress: () => void };
+type ChoiceCardProps = { icon: IconName; label: string; description?: string; selected: boolean; disabled?: boolean; onPress: () => void; footer?: ReactNode };
 
 /** One choice: icon square, label with an optional description, radio mark. */
-export const ChoiceCard = memo(function ChoiceCard({ icon, label, description, selected, disabled, onPress }: ChoiceCardProps) {
+export const ChoiceCard = memo(function ChoiceCard({ icon, label, description, selected, disabled, onPress, footer }: ChoiceCardProps) {
   return (
     <Pressable
       onPress={onPress}
@@ -45,6 +45,7 @@ export const ChoiceCard = memo(function ChoiceCard({ icon, label, description, s
       <View style={styles.choiceCopy}>
         <AppText style={styles.choiceLabel}>{label}</AppText>
         {!!description && <AppText style={styles.choiceText}>{description}</AppText>}
+        {footer}
       </View>
       <Icon name={selected ? 'check_circle' : 'radio_button_unchecked'} size={22} color={selected ? 'fieldIcon' : 'placeholder'} />
     </Pressable>

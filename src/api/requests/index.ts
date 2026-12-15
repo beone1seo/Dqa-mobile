@@ -1,4 +1,4 @@
-import type { ServiceMessage } from '../catalog';
+import type { IndicativePrice, ServiceMessage } from '../catalog';
 import { api } from '../client';
 
 /**
@@ -13,7 +13,13 @@ export type Appointment = { date: string; time: string; dateLabel: string; timeL
 export type ReplyDestination = { screen: string; params: Record<string, string>; label: string; appOnly: boolean };
 
 /** One answered question, as it was when the request was sent. */
-export type RequestAnswer = { question: string; answer: string; blocks: ServiceMessage[] };
+export type RequestAnswer = {
+  question: string;
+  answer: string;
+  blocks: ServiceMessage[];
+  /** The answer's price when the request was submitted (a copy; null or absent: none). */
+  price?: IndicativePrice | null;
+};
 
 export type RequestSource = 'questionnaire' | 'documents' | 'contact' | (string & {});
 export type RequestType = 'service' | 'documents' | 'contact';

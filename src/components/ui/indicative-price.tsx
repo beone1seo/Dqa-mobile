@@ -52,7 +52,48 @@ export function IndicativePrice({ price, variant = 'card', showLabel = false }: 
   );
 }
 
+/** "7٬500 جنيه مصري / شهريًا" */
+export const priceText = (price: Price) => `${Number(price.amount).toLocaleString('ar-EG')} ${price.currency}${price.period ? ` / ${price.period}` : ''}`;
+
+/**
+ * Price of one chosen questionnaire answer (backend-resolved from "أسعارنا", same data as the
+ * website). Labelled "سعر هذا الاختيار" so it is never mistaken for the service's overall
+ * "السعر الاسترشادي".
+ */
+export function AnswerPrice({ price }: { price?: Price | null }) {
+  if (!price || !(Number(price.amount) > 0)) return null;
+  return (
+    <View style={styles.answerBox} accessible accessibilityLabel={`سعر هذا الاختيار ${priceText(price)}${price.label ? `، ${price.label}` : ''}`}>
+      <View style={styles.titleRow}>
+        <Icon name="sell" size={14} color="accentStrong" />
+        <AppText variant="captionStrong" color="accentStrong" style={styles.grow}>
+          سعر هذا الاختيار
+        </AppText>
+      </View>
+      <AppText variant="captionStrong" style={[styles.value, styles.stretch]}>
+        {priceText(price)}
+      </AppText>
+      {!!price.label && (
+        <AppText variant="caption" color="textSecondary" style={styles.stretch}>
+          {price.label}
+        </AppText>
+      )}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  answerBox: {
+    alignSelf: 'stretch',
+    gap: 2,
+    marginTop: spacing.xs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: '#FBD9BD',
+    backgroundColor: '#FFF4EA',
+  },
   box: {
     alignSelf: 'stretch',
     gap: 2,

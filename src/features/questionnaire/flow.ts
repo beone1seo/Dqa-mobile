@@ -1,4 +1,4 @@
-import type { QuestionnaireAnswer, ServiceMessage, ServiceOption, ServiceQuestion, ServiceQuestionnaireData } from '@/api/catalog';
+import type { IndicativePrice, QuestionnaireAnswer, ServiceMessage, ServiceOption, ServiceQuestion, ServiceQuestionnaireData } from '@/api/catalog';
 
 /**
  * Walking through a service's questions. The questions, answers and paths all come from
@@ -67,3 +67,16 @@ export function messagesOf(flow: Flow, answers: Answers): ServiceMessage[] {
       return true;
     });
 }
+
+/** A price the backend returned for an answer (read live from "أسعارنا"); null when there is none. */
+export const answerPrice = (option: ServiceOption | null | undefined): IndicativePrice | null => (option?.price && Number(option.price.amount) > 0 ? option.price : null);
+
+/**
+ * The chosen answers that carry a price, in path order, for the result step. One entry per answer:
+ * prices are never added up (an answer's price is not the service's total).
+ */
+export const pricedAnswers = (flow: Flow, answers: Answers) =>
+  answered(flow, answers).flatMap(({ question, option }) => {
+    const price = answerPrice(option);
+    return price ? [{ question, option, price }] : [];
+  });

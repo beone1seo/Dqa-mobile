@@ -102,6 +102,11 @@ export type ServiceOption = {
   /** Shown as soon as the answer is chosen. */
   blocks: ServiceMessage[];
   action: { type: 'question'; questionId: string } | { type: 'finish' } | { type: 'service'; serviceId: string; path: string[] };
+  /**
+   * Price of this answer, read live from "أسعارنا" by the backend (null or absent: no price, or its
+   * item is hidden, zero or deleted). Shown once the answer is chosen; never added into a total.
+   */
+  price?: IndicativePrice | null;
 };
 
 export type ServiceQuestion = { id: string; text: string; hint: string; stage: string; options: ServiceOption[] };

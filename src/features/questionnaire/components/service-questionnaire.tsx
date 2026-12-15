@@ -6,7 +6,7 @@ import { getQuestionnairePrice, getServiceQuestionnaire, type IndicativePrice as
 import type { ReviewRequestSummary } from '@/api/reviews';
 import { AppText } from '@/components/ui/app-text';
 import { Icon } from '@/components/ui/icon';
-import { IndicativePrice } from '@/components/ui/indicative-price';
+import { AnswerPrice, IndicativePrice, priceText } from '@/components/ui/indicative-price';
 import { Skeleton, SkeletonGroup, SkeletonText } from '@/components/ui/skeleton';
 import { useAuth } from '@/context/auth-context';
 import { colors, fontFamily, palette, radius, spacing } from '@/design-system';
@@ -16,7 +16,7 @@ import { servicesNav } from '@/features/services/navigation';
 import { toIconName } from '@/features/services/service-catalog';
 
 import { clearDraft, readDraft, saveDraft, type QuestionnaireDraft } from '../draft';
-import { answered, longestPath, messagesOf, nextQuestionId, questionOf, validPath } from '../flow';
+import { answerPrice, answered, longestPath, messagesOf, nextQuestionId, pricedAnswers, questionOf, validPath } from '../flow';
 import { QST } from '../styles';
 import { BookingDialog } from './booking-dialog';
 import { MessageBlocks } from './message-blocks';
@@ -196,6 +196,7 @@ function Question({ question, number, progress, chosen, onChoose, onBack, onNext
             description={option.description}
             selected={option.id === chosen?.id}
             onPress={() => onChoose(option)}
+            footer={option.id === chosen?.id ? <AnswerPrice price={answerPrice(option)} /> : undefined}
           />
         ))}
       </View>
@@ -227,6 +228,31 @@ function ResultPrice({ serviceId, answers }: { serviceId: string; answers: reado
   return state.key === key ? <IndicativePrice price={state.price} variant="panel" showLabel /> : null;
 }
 
+/** Prices of the chosen answers (one line each, never a total); nothing when no answer has a price. */
+function AnswerPrices({ flow, answers }: { flow: ServiceQuestionnaireData; answers: readonly QuestionnaireAnswer[] }) {
+  const items = pricedAnswers(flow, answers);
+  if (!items.length) return null;
+  return (
+    <View style={styles.prices}>
+      <View style={styles.pricesHead}>
+        <Icon name="sell" size={18} color="accentStrong" />
+        <AppText style={[styles.answersTitle, styles.flex]} accessibilityRole="header">
+          أسعار اختياراتك
+        </AppText>
+      </View>
+      {items.map(({ question, option, price }, index) => (
+        <View key={question.id} style={[styles.priceRow, index > 0 && styles.priceRowDivider]} accessible accessibilityLabel={`${option.label}: ${priceText(price)}`}>
+          <AppText style={styles.answerQuestion}>{question.text}</AppText>
+          <AppText style={styles.answer}>{option.label}</AppText>
+          <AppText style={styles.priceValue}>{priceText(price)}</AppText>
+          {!!price.label && <AppText style={styles.answerQuestion}>{price.label}</AppText>}
+        </View>
+      ))}
+      <AppText style={styles.priceNote}>سعر كل اختيار مرتبط بالإجابة نفسها، وليس السعر الإجمالي للخدمة. قد يختلف السعر النهائي حسب تفاصيل حالتك.</AppText>
+    </View>
+  );
+}
+
 type ResultProps = { flow: ServiceQuestionnaireData; answers: readonly QuestionnaireAnswer[]; onBack: (() => void) | null; onBook: () => void };
 
 function Result({ flow, answers, onBack, onBook }: ResultProps) {
@@ -246,6 +272,7 @@ function Result({ flow, answers, onBack, onBook }: ResultProps) {
         <AppText style={styles.serviceText}>{flow.result.text}</AppText>
       </View>
       {!!flow.hasIndicativePrice && answers.length > 0 && <ResultPrice serviceId={flow.service.id} answers={answers} />}
+      <AnswerPrices flow={flow} answers={answers} />
       {answers.length > 0 && (
         <View style={styles.answers}>
           <Pressable onPress={() => setOpen((value) => !value)} accessibilityRole="button" accessibilityState={{ expanded: open }} style={({ pressed }) => [styles.answersHead, pressed && styles.pressed]}>
@@ -260,6 +287,7 @@ function Result({ flow, answers, onBack, onBook }: ResultProps) {
               <View key={question.id}>
                 <AppText style={styles.answerQuestion}>{question.text}</AppText>
                 <AppText style={styles.answer}>{option.label}</AppText>
+                {!!answerPrice(option) && <AppText style={styles.answerPrice}>{priceText(answerPrice(option)!)}</AppText>}
               </View>
             ))}
         </View>
@@ -340,5 +368,12 @@ const styles = StyleSheet.create({
   flipped: { transform: [{ rotate: '180deg' }] },
   answerQuestion: { fontFamily: fontFamily.arabic[400], fontSize: 12.5, lineHeight: 20, color: colors.textSecondary },
   answer: { fontFamily: fontFamily.arabic[700], fontSize: 13.5, lineHeight: 22, color: palette.navy700 },
+  answerPrice: { alignSelf: 'stretch', fontFamily: fontFamily.arabic[700], fontSize: 12.5, lineHeight: 20, color: palette.orange700 },
+  prices: { gap: spacing.sm, padding: spacing.sm, borderRadius: radius.lg, borderWidth: 1, borderColor: '#FBD9BD', backgroundColor: '#FFFAF5' },
+  pricesHead: { minHeight: 32, flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  priceRow: { alignSelf: 'stretch', gap: 2 },
+  priceRowDivider: { paddingTop: spacing.sm, borderTopWidth: 1, borderStyle: 'dashed', borderTopColor: '#FBD9BD' },
+  priceValue: { alignSelf: 'stretch', fontFamily: fontFamily.arabic[700], fontSize: 15, lineHeight: 24, color: palette.orange700 },
+  priceNote: { alignSelf: 'stretch', fontFamily: fontFamily.arabic[400], fontSize: 12, lineHeight: 20, color: colors.textSecondary },
   createdIcon: { alignSelf: 'center', width: 72, height: 72, borderRadius: 36, alignItems: 'center', justifyContent: 'center', backgroundColor: '#ECFDF5' },
 });
