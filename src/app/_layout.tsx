@@ -14,7 +14,6 @@ import {
   useOnboarding,
 } from "@/context/onboarding-context";
 import { HomePermissionRequest } from "@/features/notifications/components/home-permission-request";
-import { NotificationIntroSheet } from "@/features/notifications/components/notification-intro-sheet";
 import { PushNotificationsProvider } from "@/context/push-notifications-context";
 import { NotificationToast } from "@/features/notifications/components/notification-toast";
 import { useNotificationDeepLinks } from "@/features/notifications/use-notification-deep-links";
@@ -157,10 +156,9 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         </Stack>
       </View>
 
-      {/* Push intro: after login (case A) or guest entry (case B), never over the splash. */}
+      {/* Notification permission: the system dialog on Home (guest, login, registration), never over the splash. */}
       <HomePermissionRequest allowed={onboarded && inApp && !showSplash} />
       {onboarded && inApp && !showSplash && <NotificationToast />}
-      <NotificationIntroSheet allowed={onboarded && inApp && !showSplash} />
       {showSplash && (
         <BrandSplash onReady={SplashScreen.hide} onFinish={hideSplash} />
       )}

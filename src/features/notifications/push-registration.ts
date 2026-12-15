@@ -2,6 +2,7 @@ import Constants from 'expo-constants';
 import {
   addPushTokenListener,
   AndroidImportance,
+  AndroidNotificationVisibility,
   getExpoPushTokenAsync,
   getPermissionsAsync,
   IosAuthorizationStatus,
@@ -61,6 +62,26 @@ function channelSupported(): boolean {
   return Platform.OS === 'android' && !IS_EXPO_GO && Number(Platform.Version) >= 26;
 }
 
+/**
+ * The app's Android channel. Every push of the backend is sent on "default" (notification.sender.ts).
+ * High importance: the notification drops down as a banner (heads-up) with sound and vibration, as
+ * Android shows messaging apps. Android lets an app change a channel's name and description later,
+ * never raise its importance: a device that created "default" with an older build keeps its
+ * importance until the app is reinstalled (or changed by the user in the system settings).
+ */
+const CHANNEL_ID = 'default';
+const CHANNEL = {
+  name: 'إشعارات دقة',
+  description: 'تحديثات طلباتك ومستنداتك ورسائل فريق دقة',
+  importance: AndroidImportance.HIGH,
+  lightColor: '#F05A22',
+  vibrationPattern: [0, 250, 200, 250],
+  enableVibrate: true,
+  showBadge: true,
+  lockscreenVisibility: AndroidNotificationVisibility.PRIVATE,
+  sound: 'default',
+} as const;
+
 /** Shared in-flight / successful setup; cleared on failure so a later call retries. */
 let channelSetup: Promise<boolean> | null = null;
 
@@ -72,7 +93,7 @@ let channelSetup: Promise<boolean> | null = null;
  */
 export function ensureChannel(): Promise<boolean> {
   if (!channelSupported()) return Promise.resolve(false);
-  channelSetup ??= setNotificationChannelAsync('default', { name: 'DQA', importance: AndroidImportance.DEFAULT }).then(
+  channelSetup ??= setNotificationChannelAsync(CHANNEL_ID, { ...CHANNEL, vibrationPattern: [...CHANNEL.vibrationPattern] }).then(
     (channel) => {
       if (!channel) throw new Error('the channel was not created');
       return true;
