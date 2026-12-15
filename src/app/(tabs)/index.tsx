@@ -1,4 +1,5 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { useCallback, useRef } from 'react';
+import { ScrollView, StyleSheet, View, type ScrollViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTabBarInset } from '@/components/navigation/bottom-tab-bar';
@@ -31,11 +32,15 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   // The floating bar stays over the content: the last section can scroll fully above it.
   const bottomPadding = useTabBarInset(spacing.sm);
+  // After signing in from the call-back form, the form is brought back into view.
+  const scrollRef = useRef<ScrollViewInstance>(null);
+  const showContactForm = useCallback((y: number) => scrollRef.current?.scrollTo({ y: Math.max(0, y - spacing.md), animated: true }), []);
 
   return (
     <DirectionView direction="rtl" style={[styles.root, { paddingTop: insets.top }]}>
       <HomeHeader onOpenMenu={home.openMenu} onOpenNotifications={home.openNotifications} unreadCount={home.unreadCount} />
       <ScrollView
+        ref={scrollRef}
         style={styles.scroll}
         contentContainerStyle={{ paddingBottom: bottomPadding }}
         keyboardShouldPersistTaps="handled"
@@ -61,7 +66,7 @@ export default function HomeScreen() {
         </View>
 
         <WhyDqaSection />
-        <ContactSection />
+        <ContactSection onRestored={showContactForm} />
         <HomeFooter onOpenUrl={home.openUrl} />
       </ScrollView>
 

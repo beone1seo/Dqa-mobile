@@ -66,6 +66,8 @@ export const contactApi = {
   info: () => api.get<ContactInfo>('/contact'),
   /** `id` only for a signed-in sender (a guest has no conversation to open). */
   send: (body: ContactMessageBody) => api.post<{ message: { number: string; id?: string } }>('/contact/messages', body),
+  /** The Home screen's call-back form: signed-in customers only (guests get 401 AUTH_REQUIRED). */
+  requestCallback: (body: ContactMessageBody) => api.post<{ message: { number: string; id?: string } }>('/contact/callback-requests', body),
   list: (params: { page: number; limit: number }) => api.get<ConversationsPage>('/contact/messages', { params }),
   get: (id: string) => api.get<{ message: Conversation }>(path(id)),
   reply: (id: string, body: string) => api.post<{ message: Conversation }>(`${path(id)}/replies`, { body }),
