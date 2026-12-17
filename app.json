@@ -9,7 +9,8 @@
     "userInterfaceStyle": "automatic",
     "backgroundColor": "#0A1F3C",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/app-icon/ios-default.png",
+      "bundleIdentifier": "com.beonedeveloper1.DQA"
     },
     "android": {
       "adaptiveIcon": {

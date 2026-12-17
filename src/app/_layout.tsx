@@ -71,8 +71,9 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   useReturnToService(ready && onboarded && auth.status === "authenticated");
   // Signed in from the calculator: back to the calculator screen that was asked for.
   useReturnToCalculator(ready && onboarded && auth.status === "authenticated");
-  // Seasonal launcher icon chosen in the Dashboard: applied only while the app is in the background.
-  useSeasonalAppIcon();
+  // Seasonal launcher icon chosen in the Dashboard: Android applies it in the background; iOS while
+  // the app is active, once onboarding is done and the splash is gone (iOS shows its own alert).
+  useSeasonalAppIcon(ready && onboarded && inApp && !showSplash);
 
   // Not ready yet: the native splash (navy) is still on screen.
   if (!ready) return <View style={[styles.root, { backgroundColor: SPLASH_NAVY }]} />;

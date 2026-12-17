@@ -2,6 +2,6 @@
   "name": "dqa-app-icon",
   "version": "1.0.0",
   "private": true,
-  "description": "Switches the DQA launcher icon between the icons packaged in the app (Android activity-aliases).",
+  "description": "Switches the DQA launcher icon between the icons packaged in the app (Android activity-aliases, iOS alternate app icons).",
   "main": "index.ts"
 }
