@@ -10,7 +10,11 @@
     "backgroundColor": "#0A1F3C",
     "ios": {
       "icon": "./assets/images/app-icon/ios-default.png",
-      "bundleIdentifier": "com.beonedeveloper1.DQA"
+      "bundleIdentifier": "com.beonedeveloper1.DQA",
+      "buildNumber": "1",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "adaptiveIcon": {
