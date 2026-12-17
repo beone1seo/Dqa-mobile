@@ -54,3 +54,6 @@ example
 *.bak-*
 coverage/
 .claude/settings.local.json
+
+# EAS build downloads (AAB / APK)
+/builds/
